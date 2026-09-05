@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Eisenhower Note — Style Directions</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; }
+  body { background: #e5e7eb; padding: 32px 16px; }
+  .page { max-width: 1100px; margin: 0 auto; }
+  h1 { font-size: 24px; margin-bottom: 4px; color: #111; }
+  .sub { color: #555; font-size: 14px; margin-bottom: 32px; }
+  .direction-label { font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #444; margin: 36px 0 10px; display: flex; align-items: center; gap: 10px; }
+  .direction-label .tag { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 99px; background: #111; color: #fff; text-transform: none; letter-spacing: 0; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 800px) { .pair { grid-template-columns: 1fr; } }
+
+  /* ═══════ shared mockup skeleton ═══════ */
+  .mock { overflow: hidden; font-size: 13px; display: flex; flex-direction: column; height: 340px; }
+  .mock .topbar { display: flex; align-items: center; gap: 10px; padding: 10px 14px; }
+  .mock .logo { font-weight: 700; font-size: 14px; }
+  .mock .btn-new { font-size: 12px; font-weight: 600; padding: 5px 10px; border: none; cursor: pointer; }
+  .mock .body { flex: 1; display: grid; grid-template-columns: 1.1fr .9fr; min-height: 0; }
+  .mock .matrix { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 12px; min-height: 0; }
+  .mock .quad { padding: 8px; display: flex; flex-direction: column; gap: 6px; min-height: 0; }
+  .mock .q-label { font-size: 10px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; display: flex; align-items: center; gap: 5px; }
+  .mock .dot { width: 7px; height: 7px; border-radius: 99px; }
+  .mock .card { padding: 7px 9px; font-size: 12px; font-weight: 500; line-height: 1.3; }
+  .mock .card small { display: block; font-size: 10px; font-weight: 400; margin-top: 2px; opacity: .65; }
+  .mock .cal { padding: 12px; display: flex; flex-direction: column; gap: 6px; }
+  .mock .cal-head { font-size: 11px; font-weight: 600; display: flex; justify-content: space-between; }
+  .mock .cal-grid { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); gap: 1px; min-height: 0; }
+  .mock .cell { position: relative; }
+  .mock .block { position: absolute; inset: 2px 3px; font-size: 9px; font-weight: 600; padding: 3px 5px; color: #fff; line-height: 1.2; }
+
+  /* ═══════ A · LINEAR-STYLE MINIMAL (light) ═══════ */
+  .a-light { background: #fafafa; border: 1px solid #e4e4e7; border-radius: 12px; color: #18181b; box-shadow: 0 1px 2px rgba(0,0,0,.04); }
+  .a-light .topbar { border-bottom: 1px solid #e4e4e7; }
+  .a-light .btn-new { background: #6366f1; color: #fff; border-radius: 6px; }
+  .a-light .matrix { background: #fafafa; }
+  .a-light .quad { background: #fff; border: 1px solid #e4e4e7; border-radius: 8px; }
+  .a-light .card { background: #fff; border: 1px solid #e4e4e7; border-radius: 6px; box-shadow: 0 1px 2px rgba(0,0,0,.03); }
+  .a-light .q1 .q-label { color: #dc2626; } .a-light .q1 .dot { background: #dc2626; }
+  .a-light .q2 .q-label { color: #2563eb; } .a-light .q2 .dot { background: #2563eb; }
+  .a-light .q3 .q-label { color: #d97706; } .a-light .q3 .dot { background: #d97706; }
+  .a-light .q4 .q-label { color: #71717a; } .a-light .q4 .dot { background: #a1a1aa; }
+  .a-light .q1 .card { border-left: 3px solid #dc2626; }
+  .a-light .q2 .card { border-left: 3px solid #2563eb; }
+  .a-light .q3 .card { border-left: 3px solid #d97706; }
+  .a-light .q4 .card { border-left: 3px solid #a1a1aa; color: #71717a; }
+  .a-light .cal { border-left: 1px solid #e4e4e7; background: #fff; }
+  .a-light .cal-grid { background: #f4f4f5; border: 1px solid #e4e4e7; border-radius: 6px; }
+  .a-light .cell { background: #fff; }
+  .a-light .block { background: #2563eb; border-radius: 4px; }
+  .a-light .block.b2 { background: #dc2626; }
+
+  /* ═══════ A · LINEAR-STYLE (dark) ═══════ */
+  .a-dark { background: #09090b; border: 1px solid #27272a; border-radius: 12px; color: #e4e4e7; box-shadow: 0 1px 2px rgba(0,0,0,.4); }
+  .a-dark .topbar { border-bottom: 1px solid #27272a; }
+  .a-dark .btn-new { background: #6366f1; color: #fff; border-radius: 6px; }
+  .a-dark .matrix { background: #09090b; }
+  .a-dark .quad { background: #131316; border: 1px solid #27272a; border-radius: 8px; }
+  .a-dark .card { background: #1c1c21; border: 1px solid #2e2e34; border-radius: 6px; color: #e4e4e7; }
+  .a-dark .q1 .q-label { color: #f87171; } .a-dark .q1 .dot { background: #f87171; }
+  .a-dark .q2 .q-label { color: #60a5fa; } .a-dark .q2 .dot { background: #60a5fa; }
+  .a-dark .q3 .q-label { color: #fbbf24; } .a-dark .q3 .dot { background: #fbbf24; }
+  .a-dark .q4 .q-label { color: #71717a; } .a-dark .q4 .dot { background: #52525b; }
+  .a-dark .q1 .card { border-left: 3px solid #f87171; }
+  .a-dark .q2 .card { border-left: 3px solid #60a5fa; }
+  .a-dark .q3 .card { border-left: 3px solid #fbbf24; }
+  .a-dark .q4 .card { border-left: 3px solid #52525b; color: #a1a1aa; }
+  .a-dark .cal { border-left: 1px solid #27272a; background: #0e0e11; }
+  .a-dark .cal-head { color: #a1a1aa; }
+  .a-dark .cal-grid { background: #27272a; border: 1px solid #2e2e34; border-radius: 6px; }
+  .a-dark .cell { background: #131316; }
+  .a-dark .block { background: #2563eb; border-radius: 4px; }
+  .a-dark .block.b2 { background: #dc2626; }
+
+  /* ═══════ B · NOTION-STYLE SOFT (light) ═══════ */
+  .b-light { background: #f7f6f3; border: 1px solid #e9e5de; border-radius: 16px; color: #37352f; box-shadow: 0 4px 16px rgba(0,0,0,.05); }
+  .b-light .topbar { border-bottom: 1px solid #ece8e0; }
+  .b-light .btn-new { background: #37352f; color: #f7f6f3; border-radius: 8px; }
+  .b-light .matrix { background: #f7f6f3; }
+  .b-light .quad { background: #fff; border: 1px solid #ece8e0; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,.03); }
+  .b-light .card { background: #fff; border: 1px solid #ece8e0; border-radius: 8px; box-shadow: 0 1px 2px rgba(0,0,0,.04); }
+  .b-light .q1 { background: #fdf3f2; } .b-light .q1 .q-label { color: #d3453d; } .b-light .q1 .dot { background: #e16259; }
+  .b-light .q2 { background: #f1f5fb; } .b-light .q2 .q-label { color: #337ea9; } .b-light .q2 .dot { background: #5a9bd4; }
+  .b-light .q3 { background: #fbf3e8; } .b-light .q3 .q-label { color: #c29343; } .b-light .q3 .dot { background: #d9a959; }
+  .b-light .q4 { background: #f1f1ef; } .b-light .q4 .q-label { color: #9b9a97; } .b-light .q4 .dot { background: #c4c3be; }
+  .b-light .q4 .card { color: #9b9a97; }
+  .b-light .cal { border-left: 1px solid #ece8e0; background: #fffefb; }
+  .b-light .cal-head { color: #9b9a97; }
+  .b-light .cal-grid { background: #f0ede7; border: 1px solid #ece8e0; border-radius: 10px; }
+  .b-light .cell { background: #fffefb; }
+  .b-light .block { background: #5a9bd4; border-radius: 6px; }
+  .b-light .block.b2 { background: #e16259; }
+
+  /* ═══════ C · BOLD & COLORFUL ═══════ */
+  .c-bold { background: #fff; border: 2px solid #111827; border-radius: 14px; color: #111827; box-shadow: 6px 6px 0 #111827; }
+  .c-bold .topbar { border-bottom: 2px solid #111827; }
+  .c-bold .btn-new { background: #111827; color: #fff; border-radius: 8px; }
+  .c-bold .matrix { background: #fff; }
+  .c-bold .quad { border-radius: 10px; border: 2px solid transparent; }
+  .c-bold .q1 { background: #fee2e2; border-color: #ef4444; } .c-bold .q1 .q-label { color: #b91c1c; } .c-bold .q1 .dot { background: #ef4444; }
+  .c-bold .q2 { background: #dbeafe; border-color: #3b82f6; } .c-bold .q2 .q-label { color: #1d4ed8; } .c-bold .q2 .dot { background: #3b82f6; }
+  .c-bold .q3 { background: #fef3c7; border-color: #f59e0b; } .c-bold .q3 .q-label { color: #b45309; } .c-bold .q3 .dot { background: #f59e0b; }
+  .c-bold .q4 { background: #e5e7eb; border-color: #9ca3af; } .c-bold .q4 .q-label { color: #4b5563; } .c-bold .q4 .dot { background: #9ca3af; }
+  .c-bold .card { background: #fff; border: 2px solid currentColor; border-radius: 8px; font-weight: 600; }
+  .c-bold .q1 .card { color: #b91c1c; } .c-bold .q2 .card { color: #1d4ed8; }
+  .c-bold .q3 .card { color: #b45309; } .c-bold .q4 .card { color: #4b5563; }
+  .c-bold .cal { border-left: 2px solid #111827; background: #fff; }
+  .c-bold .cal-grid { background: #d1d5db; border: 2px solid #111827; border-radius: 8px; }
+  .c-bold .cell { background: #fff; }
+  .c-bold .block { background: #3b82f6; border-radius: 4px; border: 1.5px solid #1d4ed8; }
+  .c-bold .block.b2 { background: #ef4444; border-color: #b91c1c; }
+
+  /* ═══════ accent comparison ═══════ */
+  .accents { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  @media (max-width: 800px) { .accents { grid-template-columns: 1fr; } }
+  .accent-card { background: #fff; border: 1px solid #e4e4e7; border-radius: 12px; padding: 18px; }
+  .accent-card h3 { font-size: 13px; margin-bottom: 14px; color: #333; }
+  .accent-card .row { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
+  .abtn { font-size: 13px; font-weight: 600; padding: 8px 16px; border-radius: 8px; border: none; color: #fff; cursor: pointer; }
+  .alink { font-size: 13px; font-weight: 600; text-decoration: none; }
+  .abadge { font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 99px; }
+  .atabs { display: flex; gap: 4px; border-radius: 8px; padding: 3px; background: #f4f4f5; font-size: 12px; font-weight: 600; }
+  .atabs span { padding: 4px 12px; border-radius: 6px; color: #71717a; }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>Eisenhower Note — style directions</h1>
+  <p class="sub">Same screen fragment, three design languages. Light + dark shown for A. Compare and pick.</p>
+
+  <!-- ─────────── A ─────────── -->
+  <div class="direction-label">A · Linear-style minimal <span class="tag">recommended</span> — calm neutral base, one indigo accent, quadrant colors carry the meaning</div>
+  <div class="pair">
+    <div class="mock a-light">
+      <div class="topbar"><span class="logo">◧ Eisenhower</span><button class="btn-new">+ New task</button></div>
+      <div class="body">
+        <div class="matrix">
+          <div class="quad q1"><div class="q-label"><span class="dot"></span>Do</div>
+            <div class="card">Fix production bug<small>⚠ deadline today</small></div>
+            <div class="card">Submit tax documents<small>deadline Fri</small></div></div>
+          <div class="quad q2"><div class="q-label"><span class="dot"></span>Schedule</div>
+            <div class="card">Write Q3 report<small>📅 Tue 9:00 · 3h</small></div>
+            <div class="card">Plan team offsite</div></div>
+          <div class="quad q3"><div class="q-label"><span class="dot"></span>Delegate</div>
+            <div class="card">Reply to vendor invoice</div></div>
+          <div class="quad q4"><div class="q-label"><span class="dot"></span>Delete</div>
+            <div class="card">Reorganize bookmarks</div></div>
+        </div>
+        <div class="cal">
+          <div class="cal-head"><span>Sep 7–13</span><span>Day · Week · Month</span></div>
+          <div class="cal-grid">
+            <div class="cell"></div><div class="cell"><div class="block">Q3 report 9–12</div></div><div class="cell"></div>
+            <div class="cell"><div class="block b2">Fix bug 11–13</div></div><div class="cell"></div><div class="cell"></div>
+            <div class="cell"></div><div class="cell"></div><div class="cell"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="mock a-dark">
+      <div class="topbar"><span class="logo">◧ Eisenhower</span><button class="btn-new">+ New task</button></div>
+      <div class="body">
+        <div class="matrix">
+          <div class="quad q1"><div class="q-label"><span class="dot"></span>Do</div>
+            <div class="card">Fix production bug<small>⚠ deadline today</small></div>
+            <div class="card">Submit tax documents<small>deadline Fri</small></div></div>
+          <div class="quad q2"><div class="q-label"><span class="dot"></span>Schedule</div>
+            <div class="card">Write Q3 report<small>📅 Tue 9:00 · 3h</small></div>
+            <div class="card">Plan team offsite</div></div>
+          <div class="quad q3"><div class="q-label"><span class="dot"></span>Delegate</div>
+            <div class="card">Reply to vendor invoice</div></div>
+          <div class="quad q4"><div class="q-label"><span class="dot"></span>Delete</div>
+            <div class="card">Reorganize bookmarks</div></div>
+        </div>
+        <div class="cal">
+          <div class="cal-head"><span>Sep 7–13</span><span>Day · Week · Month</span></div>
+          <div class="cal-grid">
+            <div class="cell"></div><div class="cell"><div class="block">Q3 report 9–12</div></div><div class="cell"></div>
+            <div class="cell"><div class="block b2">Fix bug 11–13</div></div><div class="cell"></div><div class="cell"></div>
+            <div class="cell"></div><div class="cell"></div><div class="cell"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─────────── B ─────────── -->
+  <div class="direction-label">B · Notion-style soft — warm paper tones, rounded, friendly, relaxed</div>
+  <div class="pair">
+    <div class="mock b-light">
+      <div class="topbar"><span class="logo">◧ Eisenhower</span><button class="btn-new">+ New task</button></div>
+      <div class="body">
+        <div class="matrix">
+          <div class="quad q1"><div class="q-label"><span class="dot"></span>Do</div>
+            <div class="card">Fix production bug<small>⚠ deadline today</small></div>
+            <div class="card">Submit tax documents<small>deadline Fri</small></div></div>
+          <div class="quad q2"><div class="q-label"><span class="dot"></span>Schedule</div>
+            <div class="card">Write Q3 report<small>📅 Tue 9:00 · 3h</small></div>
+            <div class="card">Plan team offsite</div></div>
+          <div class="quad q3"><div class="q-label"><span class="dot"></span>Delegate</div>
+            <div class="card">Reply to vendor invoice</div></div>
+          <div class="quad q4"><div class="q-label"><span class="dot"></span>Delete</div>
+            <div class="card">Reorganize bookmarks</div></div>
+        </div>
+        <div class="cal">
+          <div class="cal-head"><span>Sep 7–13</span><span>Day · Week · Month</span></div>
+          <div class="cal-grid">
+            <div class="cell"></div><div class="cell"><div class="block">Q3 report 9–12</div></div><div class="cell"></div>
+            <div class="cell"><div class="block b2">Fix bug 11–13</div></div><div class="cell"></div><div class="cell"></div>
+            <div class="cell"></div><div class="cell"></div><div class="cell"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div></div>
+  </div>
+
+  <!-- ─────────── C ─────────── -->
+  <div class="direction-label">C · Bold &amp; colorful — quadrant colors dominate, playful, high energy</div>
+  <div class="pair">
+    <div class="mock c-bold">
+      <div class="topbar"><span class="logo">◧ Eisenhower</span><button class="btn-new">+ New task</button></div>
+      <div class="body">
+        <div class="matrix">
+          <div class="quad q1"><div class="q-label"><span class="dot"></span>Do</div>
+            <div class="card">Fix production bug<small>⚠ deadline today</small></div>
+            <div class="card">Submit tax documents<small>deadline Fri</small></div></div>
+          <div class="quad q2"><div class="q-label"><span class="dot"></span>Schedule</div>
+            <div class="card">Write Q3 report<small>📅 Tue 9:00 · 3h</small></div>
+            <div class="card">Plan team offsite</div></div>
+          <div class="quad q3"><div class="q-label"><span class="dot"></span>Delegate</div>
+            <div class="card">Reply to vendor invoice</div></div>
+          <div class="quad q4"><div class="q-label"><span class="dot"></span>Delete</div>
+            <div class="card">Reorganize bookmarks</div></div>
+        </div>
+        <div class="cal">
+          <div class="cal-head"><span>Sep 7–13</span><span>Day · Week · Month</span></div>
+          <div class="cal-grid">
+            <div class="cell"></div><div class="cell"><div class="block">Q3 report 9–12</div></div><div class="cell"></div>
+            <div class="cell"><div class="block b2">Fix bug 11–13</div></div><div class="cell"></div><div class="cell"></div>
+            <div class="cell"></div><div class="cell"></div><div class="cell"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div></div>
+  </div>
+
+  <!-- ─────────── accents ─────────── -->
+  <div class="direction-label">Accent color — applied to buttons, links, badges, active tabs (shown in direction A)</div>
+  <div class="accents">
+    <div class="accent-card">
+      <h3>Indigo / violet <small style="color:#888">— classic modern SaaS</small></h3>
+      <div class="row"><button class="abtn" style="background:#6366f1">+ New task</button><a href="#" class="alink" style="color:#6366f1">View all →</a></div>
+      <div class="row"><span class="abadge" style="background:#eef2ff;color:#4f46e5">scheduled</span>
+        <span class="atabs"><span style="background:#fff;color:#4f46e5;box-shadow:0 1px 2px rgba(0,0,0,.08)">Week</span><span>Day</span><span>Month</span></span></div>
+    </div>
+    <div class="accent-card">
+      <h3>Emerald / teal <small style="color:#888">— calm, wellbeing</small></h3>
+      <div class="row"><button class="abtn" style="background:#0d9488">+ New task</button><a href="#" class="alink" style="color:#0d9488">View all →</a></div>
+      <div class="row"><span class="abadge" style="background:#f0fdfa;color:#0f766e">scheduled</span>
+        <span class="atabs"><span style="background:#fff;color:#0f766e;box-shadow:0 1px 2px rgba(0,0,0,.08)">Week</span><span>Day</span><span>Month</span></span></div>
+    </div>
+    <div class="accent-card">
+      <h3>Neutral monochrome <small style="color:#888">— quadrant colors only</small></h3>
+      <div class="row"><button class="abtn" style="background:#18181b">+ New task</button><a href="#" class="alink" style="color:#18181b">View all →</a></div>
+      <div class="row"><span class="abadge" style="background:#f4f4f5;color:#3f3f46">scheduled</span>
+        <span class="atabs"><span style="background:#fff;color:#18181b;box-shadow:0 1px 2px rgba(0,0,0,.08)">Week</span><span>Day</span><span>Month</span></span></div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

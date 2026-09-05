@@ -1,0 +1,42 @@
+import type { WorkspaceNotice } from "@/components/workspace/workspace";
+import { isSupabaseConfigured } from "@/lib/supabase/config";
+import { createClient } from "@/lib/supabase/server";
+
+export type AuthResolution =
+  | { kind: "authed"; userEmail: string | null }
+  | { kind: "notice"; notice: Exclude<WorkspaceNotice, null> }
+  | { kind: "redirect" };
+
+/**
+ * Shared guard for authed routes (server components only). Definitive
+ * sign-out → "redirect"; unreachable Supabase → render the shell with a
+ * visible connection state instead of crashing.
+ */
+export async function resolveAuth(): Promise<AuthResolution> {
+  if (!isSupabaseConfigured()) {
+    return { kind: "notice", notice: "not-configured" };
+  }
+
+  const supabase = await createClient();
+
+  let signedIn = false;
+  let userEmail: string | null = null;
+  let errorName: string | null = null;
+  try {
+    const {
+      data: { user },
+      error,
+    } = await supabase.auth.getUser();
+    signedIn = user !== null;
+    userEmail = user?.email ?? null;
+    errorName = error?.name ?? null;
+  } catch {
+    errorName = "AuthRetryableFetchError";
+  }
+
+  if (signedIn) return { kind: "authed", userEmail };
+  if (!errorName || errorName === "AuthSessionMissingError") {
+    return { kind: "redirect" };
+  }
+  return { kind: "notice", notice: "connection-error" };
+}

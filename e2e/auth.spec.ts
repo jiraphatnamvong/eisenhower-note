@@ -1,0 +1,73 @@
+import { loadEnvConfig } from "@next/env";
+import { expect, test } from "@playwright/test";
+
+loadEnvConfig(process.cwd());
+
+const SUPABASE_READY =
+  Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL) &&
+  !process.env.NEXT_PUBLIC_SUPABASE_URL?.includes("placeholder");
+
+// These flows need a real Supabase project (docs/SUPABASE_SETUP.md) with the
+// 0001_init migration applied. Email confirmation should be disabled for the
+// sign-up flow to land directly in the workspace.
+test.skip(!SUPABASE_READY, "requires real Supabase credentials in .env.local");
+
+function uniqueEmail() {
+  return `e2e-${Date.now()}-${Math.random().toString(36).slice(2, 8)}@example.com`;
+}
+
+const PASSWORD = "e2e-test-password-123";
+
+test.describe("auth", () => {
+  test("unauthenticated visit to / redirects to /login", async ({ page }) => {
+    await page.goto("/");
+    await expect(page).toHaveURL(/\/login/);
+    await expect(
+      page.getByRole("heading", { name: "Eisenhower Note" }),
+    ).toBeVisible();
+  });
+
+  test("sign up → workspace, sign out → login, sign in → workspace", async ({
+    page,
+  }) => {
+    const email = uniqueEmail();
+
+    await page.goto("/login");
+    await page.getByRole("button", { name: "Sign up" }).click();
+    await page.getByLabel("Email").fill(email);
+    await page.getByLabel("Password").fill(PASSWORD);
+    await page.getByRole("button", { name: "Create account" }).click();
+
+    // If the project enforces email confirmation there is no session yet.
+    if (
+      await page
+        .getByRole("status")
+        .isVisible()
+        .catch(() => false)
+    ) {
+      test.skip(true, "email confirmation is enabled on this project");
+    }
+
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.getByRole("heading", { name: /Inbox/ })).toBeVisible();
+
+    // Sign out via the header menu.
+    await page.getByRole("button", { name: "Account menu" }).click();
+    await page.getByRole("menuitem", { name: "Sign out" }).click();
+    await expect(page).toHaveURL(/\/login/);
+
+    // Sign back in.
+    await page.getByLabel("Email").fill(email);
+    await page.getByLabel("Password").fill(PASSWORD);
+    await page.getByRole("button", { name: "Sign in", exact: true }).click();
+    await expect(page).toHaveURL(/\/$/);
+  });
+
+  test("wrong password shows an error", async ({ page }) => {
+    await page.goto("/login");
+    await page.getByLabel("Email").fill(uniqueEmail());
+    await page.getByLabel("Password").fill("wrong-password");
+    await page.getByRole("button", { name: "Sign in", exact: true }).click();
+    await expect(page.getByRole("alert")).toBeVisible();
+  });
+});
