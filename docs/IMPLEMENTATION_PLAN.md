@@ -79,7 +79,7 @@ e2e/{auth,tasks}.spec.ts                 # self-skip without credentials
 
 ---
 
-## 3. Milestone M2 — Matrix core (NEXT)
+## 3. Milestone M2 — Matrix core ✅ DONE (shipped in v1.0)
 
 **Requirements covered:** FR-M3, FR-M5, FR-M4, FR-M6, FR-B3, FR-A2
 
@@ -94,7 +94,7 @@ e2e/{auth,tasks}.spec.ts                 # self-skip without credentials
 
 ---
 
-## 4. Milestone M3 — Calendar core
+## 4. Milestone M3 — Calendar core ✅ DONE (shipped in v1.0)
 
 **Requirements covered:** FR-C1, FR-C2, FR-C3, FR-C4, FR-B4
 
@@ -108,7 +108,7 @@ e2e/{auth,tasks}.spec.ts                 # self-skip without credentials
 
 **Exit criteria:** FR-C1–C5 acceptance criteria pass; signature gesture works with mouse and touch.
 
-## 5. Milestone M4 — Notes & polish
+## 5. Milestone M4 — Notes & polish ✅ DONE (shipped in v1.0)
 
 **Requirements covered:** FR-N1, FR-N2, FR-N3, FR-P2, FR-P3, FR-B5, FR-A3
 
@@ -119,7 +119,7 @@ e2e/{auth,tasks}.spec.ts                 # self-skip without credentials
 5. PWA: manifest + service worker; offline shows the graceful offline state (FR-A3) — see Next 16 guide `02-guides/progressive-web-apps.md`
 6. Real-device pass: iOS Safari + Android Chrome, touch targets, long-press drag feel
 
-## 6. Milestone M5 — Review & export
+## 6. Milestone M5 — Review & export ✅ DONE (shipped in v1.0)
 
 **Requirements covered:** FR-R1, FR-R2, FR-P1, FR-C6
 
