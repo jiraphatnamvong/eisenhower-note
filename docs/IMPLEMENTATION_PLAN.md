@@ -10,11 +10,11 @@
 ## 0. Current status (update this section after every work session)
 
 - ✅ **M1 — Walking skeleton: DONE and verified live** (user signed up, created tasks, 2026-09-05)
-- ✅ **M2 — Matrix core: code complete** (2026-09-05) — build/lint/unit green (20 tests); drag-and-drop (mouse + long-press touch + keyboard via grip handle), task status flow with done animation, `/triage` mode (keys 1–4 / tap), Q1 overload warning, realtime wired. Live UX verification by user pending.
-- ⬜ M3 — Calendar core: **code complete** (2026-09-05) — 42/42 unit tests, build/lint green; custom day/week/month grid, drag-from-matrix timeboxing, mobile schedule picker, deadline markers, move/resize/unlink, daily/weekly recurrence presets. Live UX verification pending.
-- ✅ **M3.5 — Design decisions D10–D12: code complete** (2026-09-06) — 65/65 unit tests, build/lint green; overlap lanes, done/archived block styles, routine type with per-day check-off, archive/delete confirm dialogs. ⚠️ **User must apply `supabase/migrations/0002_routines.sql`** in the Supabase SQL editor before routine features work. Live UX verification pending.
+- ✅ **M2 — Matrix core: DONE** (2026-09-05) — drag-and-drop (mouse + long-press touch + keyboard via grip handle), task status flow with done animation, `/triage` mode (keys 1–4 / tap), Q1 overload warning, realtime wired.
+- ✅ **M3 — Calendar core: DONE** (2026-09-05) — custom day/week/month grid, drag-from-matrix timeboxing, mobile schedule picker, deadline markers, move/resize/unlink, daily/weekly recurrence presets.
+- ✅ **M3.5 — Design decisions D10–D12: DONE** (2026-09-06) — overlap lanes, done/archived block styles, routine type with per-day check-off, archive/delete confirm dialogs. Migration `0002_routines.sql` applied.
 - ✅ **M4 — Notes & polish: DONE** (2026-09-06) — user verified. Also fixed a font bug found during review: `--font-sans` self-referenced in globals.css, so Geist never applied; now mapped to `var(--font-geist-sans)`.
-- ⬜ M5 — Review & export: **code complete** (2026-09-06) — 91/91 unit tests, build/lint green; `/review` weekly dashboard (hours/quadrant, completions, deleted-win count, routine day counts), Q2 Focus Score + 8-week trend, JSON export + re-import, Markdown export, ICS export. Live UX verification pending.
+- ✅ **M5 — Review & export: DONE** (2026-09-06) — `/review` weekly dashboard (hours/quadrant, completions, deleted-win count, routine day counts), Q2 Focus Score + 8-week trend, JSON export + re-import, Markdown export, ICS export.
 - ✅ **Phase 4 (testing gate): PASSED** (2026-09-06) — 62 e2e pass / 0 fail (both viewports, production build), axe WCAG 2.1 AA: 0 critical/serious, Lighthouse 95/100/100/100. Bugs fixed: keyboard-DnD collision, mobile review link, AA contrast, Tabs→ToggleGroup semantics. Test accounts `e2e-*@example.com` exist in Supabase (deletable via dashboard → Authentication → Users).
 - ✅ **Phase 5 (deploy): SHIPPED** (2026-09-06) — live at https://eisenhower-note.vercel.app (Vercel + Supabase integration, Site URL/redirects configured), tagged **v1.0** on GitHub.
 
@@ -26,8 +26,8 @@
 
 **Environment state:**
 
-- Supabase project `aslteupqdgszguqwdslx` created; schema applied via `supabase/migrations/0001_init.sql`; credentials in `.env.local` (git-ignored). Email confirmation should be OFF for dev (Supabase dashboard → Authentication → Providers → Email).
-- Playwright e2e **cannot run on this machine** — system browser libs missing (`libnspr4`). Fix with `sudo npx playwright install-deps`, or run e2e in CI.
+- Supabase project `aslteupqdgszguqwdslx`; migrations 0001+0002 applied; credentials in `.env.local` (git-ignored). Email confirmation OFF for dev. Production Site URL + redirect URLs configured for https://eisenhower-note.vercel.app. e2e test accounts `e2e-*@example.com` exist (deletable via dashboard → Authentication → Users).
+- Playwright system deps **installed** (2026-09-06) — e2e runs locally. Note: user shell is zsh with Node 24 via nvm; `sudo` resets PATH to system Node 18, so root commands need `sudo -E env "PATH=$PATH" ...`.
 - Next.js **16.3.4** — has breaking changes vs older Next. Before writing app code, read the relevant guide in `node_modules/next/dist/docs/01-app/` (this is enforced by `AGENTS.md`). Known gotchas already hit: `middleware.ts` → `src/proxy.ts`; `cookies()` is awaited; TanStack Query v5 `mutationFn(variables, context)`.
 
 **Verify-the-app commands:**

@@ -1,8 +1,8 @@
 # Eisenhower Note — Requirements Document
 
-**Version:** 0.3 (Revised: all scope decisions locked)
-**Date:** 2026-09-05
-**Status:** Requirements phase (SDLC Stage 1) — pending final approval
+**Version:** 1.0 (Shipped)
+**Date:** 2026-09-05 (updated 2026-09-06)
+**Status:** ✅ All M-priority requirements implemented, tested, and shipped as v1.0 — https://eisenhower-note.vercel.app
 
 ---
 

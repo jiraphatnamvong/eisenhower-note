@@ -3,7 +3,7 @@
 **Version:** 0.1
 **Date:** 2026-09-05
 **Status:** Design phase (SDLC Stage 2)
-**Input:** [REQUIREMENTS.md](REQUIREMENTS.md) v0.3 (requirements referenced below as FR-*, NFR-*, US-*)
+**Input:** [REQUIREMENTS.md](REQUIREMENTS.md) v0.3 (requirements referenced below as FR-_, NFR-_, US-*)
 
 ---
 
@@ -31,6 +31,7 @@
 ```
 
 **Principles:**
+
 - The app is behind auth → no SEO/SSR value; App Router is used lightly. Server components handle the auth shell; everything interactive is a client component (ADR-003).
 - **All** data access goes through one module (`src/lib/data/`) (ADR-002). Components never call Supabase directly — this is what keeps a future offline layer possible.
 - Supabase Realtime pushes changes from other devices into the TanStack Query cache (FR-A2).
@@ -41,13 +42,13 @@
 
 Decided: **Option A — single workspace** with matrix and calendar side by side (makes drag-to-timebox one literal gesture).
 
-| Route | Content | Access |
-|---|---|---|
-| `/login` | Email + password and Google sign-in | public |
-| `/` | **Workspace**: matrix pane + calendar pane | authed |
-| `/triage` | Full-screen Inbox Zero mode | authed |
-| `/review` | Weekly dashboard + Q2 Focus Score | authed (v1.1) |
-| `/settings` | Theme, export, account | authed |
+| Route       | Content                                    | Access        |
+| ----------- | ------------------------------------------ | ------------- |
+| `/login`    | Email + password and Google sign-in        | public        |
+| `/`         | **Workspace**: matrix pane + calendar pane | authed        |
+| `/triage`   | Full-screen Inbox Zero mode                | authed        |
+| `/review`   | Weekly dashboard + Q2 Focus Score          | authed (v1.1) |
+| `/settings` | Theme, export, account                     | authed        |
 
 Task detail is a **slide-over panel** on top of the workspace (not a route) — keeps matrix/calendar context visible. Offline is an **overlay state**, not a page (FR-A3).
 
@@ -104,6 +105,7 @@ Task detail is a **slide-over panel** on top of the workspace (not a route) — 
 ```
 
 Mobile timeboxing picker (FR-B4):
+
 ```
 ┌─────────────────────────────┐
 │ Schedule "Renew passport"   │
@@ -175,11 +177,11 @@ Mobile timeboxing picker (FR-B4):
 
 ## 4. Responsive Behavior
 
-| Breakpoint | Width | Layout |
-|---|---|---|
-| Phone | 360–767px | Workspace = tabs (Matrix / Calendar); quadrants stacked collapsible; timeboxing via picker (FR-B4) |
-| Tablet | 768–1023px | Split view allowed; narrower matrix pane |
-| Desktop | ≥1024px | Full split view; drag-to-timebox primary gesture |
+| Breakpoint | Width      | Layout                                                                                             |
+| ---------- | ---------- | -------------------------------------------------------------------------------------------------- |
+| Phone      | 360–767px  | Workspace = tabs (Matrix / Calendar); quadrants stacked collapsible; timeboxing via picker (FR-B4) |
+| Tablet     | 768–1023px | Split view allowed; narrower matrix pane                                                           |
+| Desktop    | ≥1024px    | Full split view; drag-to-timebox primary gesture                                                   |
 
 - All interactive targets ≥ 44×44px on touch (FR-B2).
 - Touch DnD: long-press to lift (dnd-kit `TouchSensor`, ADR-004).
@@ -248,21 +250,25 @@ exportMarkdown(): Promise<Blob>
 ## 7. ADRs (Architecture Decision Records)
 
 ### ADR-001 — Custom calendar time grid
+
 - **Context:** FR-C2 requires dragging tasks from outside the calendar into time slots; shadcn's calendar is a date picker; FullCalendar's external-drag UX is clunky and theming fights shadcn.
 - **Decision:** Build day/week/month grid from shadcn primitives + date-fns; dnd-kit provides the cross-pane drag.
 - **Consequences:** ~1 week of extra build; full control over the signature interaction and styling. Mitigation: keep the grid strictly presentational, all logic in hooks.
 
 ### ADR-002 — Online-only data layer behind a single module
+
 - **Context:** Decided online-only (D5). Risk: offline demand appears post-launch.
 - **Decision:** All reads/writes through `src/lib/data/`; TanStack Query for caching; no component calls Supabase directly.
 - **Consequences:** Conflicts structurally impossible; offline can later be added inside the module (e.g., Dexie-backed) without touching UI.
 
 ### ADR-003 — Next.js used client-heavy
+
 - **Context:** Team familiarity drove Next.js (D8), but the app is authenticated and fully interactive — SSR adds nothing.
 - **Decision:** Server components limited to the auth shell/layout/metadata; all feature UI is client components. No Route Handlers for app data — Supabase is the only backend.
 - **Consequences:** Simple mental model for the team; if public pages appear later (landing, shared views), the framework already supports SSR.
 
 ### ADR-004 — Drag-and-drop strategy
+
 - **Context:** Must work with mouse, touch, and keyboard (NFR-4), plus a mobile picker alternative (FR-B4).
 - **Decision:** dnd-kit with Pointer, Touch (long-press), and Keyboard sensors; drop targets = quadrants + calendar slots. On phone breakpoints, the schedule picker is the primary timeboxing path.
 - **Consequences:** Accessible DnD without custom sensor code; picker flow reuses `scheduleTask()` — same code path as drag (single source of truth).
@@ -271,30 +277,30 @@ exportMarkdown(): Promise<Blob>
 
 ## 8. Interaction Spec (summary)
 
-| Action | Desktop | Mobile |
-|---|---|---|
-| New task | `+` button, `N` key, ⌘K | `+` FAB |
-| Triage quadrant | Drag, or keys 1–4 in triage mode | Long-press drag, or buttons in triage mode |
-| Timebox | Drag onto calendar slot | Tap ⏰ → picker |
-| Move/resize block | Drag / drag edge | Drag / picker edit |
-| Task detail | Click card → slide-over | Tap card → full-sheet |
-| Complete | `E` key or checkbox | Checkbox |
+| Action            | Desktop                          | Mobile                                     |
+| ----------------- | -------------------------------- | ------------------------------------------ |
+| New task          | `+` button, `N` key, ⌘K          | `+` FAB                                    |
+| Triage quadrant   | Drag, or keys 1–4 in triage mode | Long-press drag, or buttons in triage mode |
+| Timebox           | Drag onto calendar slot          | Tap ⏰ → picker                            |
+| Move/resize block | Drag / drag edge                 | Drag / picker edit                         |
+| Task detail       | Click card → slide-over          | Tap card → full-sheet                      |
+| Complete          | `E` key or checkbox              | Checkbox                                   |
 
 ---
 
 ## 9. Traceability
 
-| Design element | Requirements |
-|---|---|
-| Workspace split view + tabs | FR-M1, FR-C1, FR-C2, FR-B1 |
-| Triage screen | FR-M4 |
-| Slide-over task panel | FR-N1, FR-N2 |
-| Mobile picker | FR-B4 |
-| `scheduled_blocks` table + recurrence enum | FR-C2, FR-C4, FR-C5 |
-| Realtime invalidation | FR-A2 |
-| Offline overlay | FR-A3, NFR-2 |
-| RLS policies | NFR-8 |
-| Quadrant colors / counts / warnings | FR-C2, FR-M6 |
+| Design element                             | Requirements               |
+| ------------------------------------------ | -------------------------- |
+| Workspace split view + tabs                | FR-M1, FR-C1, FR-C2, FR-B1 |
+| Triage screen                              | FR-M4                      |
+| Slide-over task panel                      | FR-N1, FR-N2               |
+| Mobile picker                              | FR-B4                      |
+| `scheduled_blocks` table + recurrence enum | FR-C2, FR-C4, FR-C5        |
+| Realtime invalidation                      | FR-A2                      |
+| Offline overlay                            | FR-A3, NFR-2               |
+| RLS policies                               | NFR-8                      |
+| Quadrant colors / counts / warnings        | FR-C2, FR-M6               |
 
 ## 10. Design Language (decided 2026-09-05)
 
@@ -302,20 +308,20 @@ exportMarkdown(): Promise<Blob>
 
 ### Tokens
 
-| Token | Light | Dark |
-|---|---|---|
-| Background | `#fafafa` (zinc-50) | `#09090b` (zinc-950) |
-| Surface | `#ffffff` | `#131316` |
-| Border | `#e4e4e7` (zinc-200) | `#27272a` (zinc-800) |
-| **Accent (primary)** | `#6366f1` (indigo-500) | `#818cf8` (indigo-400) |
-| Q1 Do | red-600 / left-edge on cards | red-400 |
-| Q2 Schedule | blue-600 / left-edge on cards | blue-400 |
-| Q3 Delegate | amber-600 / left-edge on cards | amber-400 |
-| Q4 Delete | zinc-400, de-emphasized text | zinc-500 |
+| Token                | Light                          | Dark                   |
+| -------------------- | ------------------------------ | ---------------------- |
+| Background           | `#fafafa` (zinc-50)            | `#09090b` (zinc-950)   |
+| Surface              | `#ffffff`                      | `#131316`              |
+| Border               | `#e4e4e7` (zinc-200)           | `#27272a` (zinc-800)   |
+| **Accent (primary)** | `#6366f1` (indigo-500)         | `#818cf8` (indigo-400) |
+| Q1 Do                | red-600 / left-edge on cards   | red-400                |
+| Q2 Schedule          | blue-600 / left-edge on cards  | blue-400               |
+| Q3 Delegate          | amber-600 / left-edge on cards | amber-400              |
+| Q4 Delete            | zinc-400, de-emphasized text   | zinc-500               |
 
 - **Radius:** 6–8px cards, 12px containers. **Shadows:** subtle, single-layer.
 - **Typography:** Inter or Geist; `tabular-nums` for calendar times; 11–12px uppercase tracking-wide section labels.
-- **Color discipline:** base UI stays neutral; color carries *meaning* (quadrants, deadlines, the one accent). No decorative color.
+- **Color discipline:** base UI stays neutral; color carries _meaning_ (quadrants, deadlines, the one accent). No decorative color.
 - **Motion:** 150–200ms ease-out transitions; spring physics on drag-and-drop; check animation on task completion; small celebration on Q4 "delete is a win".
 - **Dark mode:** first-class, via shadcn CSS variables; respects OS preference with manual override (FR-P2).
 
@@ -330,4 +336,4 @@ All general UI uses **real shadcn/ui components** (Button, Dialog, Sheet for the
 - [x] Data model + RLS approach
 - [x] Data-access module contract
 - [x] ADRs for custom calendar, online-only layer, Next.js usage, DnD
-- [ ] **Stakeholder approval** ← pending your review
+- [x] **Stakeholder approval** — approved; design validated via `prototype/` ballpark UI and shipped in v1.0 (2026-09-06)
