@@ -15,7 +15,10 @@
 - ✅ **M3.5 — Design decisions D10–D12: code complete** (2026-09-06) — 65/65 unit tests, build/lint green; overlap lanes, done/archived block styles, routine type with per-day check-off, archive/delete confirm dialogs. ⚠️ **User must apply `supabase/migrations/0002_routines.sql`** in the Supabase SQL editor before routine features work. Live UX verification pending.
 - ✅ **M4 — Notes & polish: DONE** (2026-09-06) — user verified. Also fixed a font bug found during review: `--font-sans` self-referenced in globals.css, so Geist never applied; now mapped to `var(--font-geist-sans)`.
 - ⬜ M5 — Review & export: **code complete** (2026-09-06) — 91/91 unit tests, build/lint green; `/review` weekly dashboard (hours/quadrant, completions, deleted-win count, routine day counts), Q2 Focus Score + 8-week trend, JSON export + re-import, Markdown export, ICS export. Live UX verification pending.
-- ⬜ Phase 4 (testing gate) · Phase 5 (deploy): pending — **all feature milestones code-complete**
+- ⬜ Phase 4 (testing gate): **NEXT** — blocked on `sudo npx playwright install-deps chromium` (user step)
+- ⬜ Phase 5 (deploy): Vercel import + env vars + Supabase redirect URLs + tag v1.0
+
+**Git:** all work committed and pushed to `github.com:jiraphatnamvong/eisenhower-note` (private), branch `main` (2026-09-06).
 
 **Sequencing decision (2026-09-05):** polish after calendar — M4 includes the single big visual polish pass (typography, spacing rhythm, motion, empty states, dark-mode toggle). M1–M3 ship functional, not polished.
 

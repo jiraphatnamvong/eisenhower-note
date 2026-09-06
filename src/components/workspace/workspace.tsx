@@ -20,7 +20,7 @@ import { CalendarPane } from "@/components/calendar/calendar-pane";
 import { SchedulePicker } from "@/components/calendar/schedule-picker";
 import { OfflineOverlay } from "@/components/offline-overlay";
 import { CommandPalette } from "@/components/palette/command-palette";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import {
   DEFAULT_DURATION_MIN,
   slotStart,
@@ -45,9 +45,36 @@ type Dragged =
 
 // Slot cells are small: prefer the pointer position, fall back to rect
 // intersection so the big quadrant containers still catch drags.
+// Keyboard drags have no pointer coordinates: a wide inbox card translated by
+// top-left leaks into the neighbouring quadrant under rectIntersection, so
+// resolve by the collision rect's center against quadrant containers.
 const collisionDetection: CollisionDetection = (args) => {
   const within = pointerWithin(args);
-  return within.length > 0 ? within : rectIntersection(args);
+  if (within.length > 0) return within;
+
+  if (!args.pointerCoordinates) {
+    // Keyboard drags: the coordinate getter aims the collision rect's
+    // top-left corner at the target container — resolve against that corner,
+    // not the center (a wide inbox card's center leaks into the next column).
+    const { collisionRect, droppableContainers, droppableRects } = args;
+    const corner = { x: collisionRect.left, y: collisionRect.top };
+    const hit = droppableContainers
+      .filter((c) => typeof c.data.current?.quadrant === "number")
+      .filter((c) => {
+        const rect = droppableRects.get(c.id);
+        return (
+          rect &&
+          corner.x >= rect.left &&
+          corner.x <= rect.left + rect.width &&
+          corner.y >= rect.top &&
+          corner.y <= rect.top + rect.height
+        );
+      })
+      .map((c) => ({ id: c.id, data: { value: 1 } }));
+    if (hit.length > 0) return hit;
+  }
+
+  return rectIntersection(args);
 };
 
 export function Workspace({
@@ -142,27 +169,30 @@ export function Workspace({
       <div className="bg-muted/40 text-foreground flex h-dvh flex-col overflow-hidden">
         <AppHeader userEmail={userEmail} />
 
-        {/* Pane switcher — phones/tablets only (FR-B1) */}
-        <Tabs
+        {/* Pane switcher — phones/tablets only (FR-B1). ToggleGroup, not
+            Tabs: it switches panes but owns no tab panels. */}
+        <ToggleGroup
+          type="single"
           value={mobileTab}
-          onValueChange={(v) => setMobileTab(v as "matrix" | "calendar")}
-          className="bg-card shrink-0 border-b lg:hidden"
+          onValueChange={(v) => v && setMobileTab(v as "matrix" | "calendar")}
+          className="bg-card grid w-full shrink-0 grid-cols-2 gap-0 rounded-none border-b lg:hidden"
+          spacing={0}
         >
-          <TabsList className="grid w-full grid-cols-2 rounded-none bg-transparent p-0">
-            <TabsTrigger
-              value="matrix"
-              className="data-[state=active]:border-primary data-[state=active]:text-primary min-h-11 rounded-none border-b-2 border-transparent data-[state=active]:bg-transparent data-[state=active]:shadow-none"
-            >
-              Matrix
-            </TabsTrigger>
-            <TabsTrigger
-              value="calendar"
-              className="data-[state=active]:border-primary data-[state=active]:text-primary min-h-11 rounded-none border-b-2 border-transparent data-[state=active]:bg-transparent data-[state=active]:shadow-none"
-            >
-              Calendar
-            </TabsTrigger>
-          </TabsList>
-        </Tabs>
+          <ToggleGroupItem
+            value="matrix"
+            variant="default"
+            className="data-[state=on]:border-primary data-[state=on]:text-primary min-h-11 rounded-none border-b-2 border-transparent bg-transparent shadow-none data-[state=on]:bg-transparent"
+          >
+            Matrix
+          </ToggleGroupItem>
+          <ToggleGroupItem
+            value="calendar"
+            variant="default"
+            className="data-[state=on]:border-primary data-[state=on]:text-primary min-h-11 rounded-none border-b-2 border-transparent bg-transparent shadow-none data-[state=on]:bg-transparent"
+          >
+            Calendar
+          </ToggleGroupItem>
+        </ToggleGroup>
 
         <main className="flex min-h-0 flex-1">
           <section

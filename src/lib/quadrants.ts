@@ -34,7 +34,7 @@ export const QUADRANTS: QuadrantStyle[] = [
       "border-red-200 bg-red-50/60 dark:border-red-900/50 dark:bg-red-950/20",
     dot: "bg-red-500",
     title: "text-red-700 dark:text-red-400",
-    hintText: "text-red-400 dark:text-red-500/80",
+    hintText: "text-red-700 dark:text-red-400",
     count: "bg-red-200/70 text-red-800 dark:bg-red-900/60 dark:text-red-300",
     edge: "border-l-red-500",
     ring: "ring-red-400 dark:ring-red-500",
@@ -51,7 +51,7 @@ export const QUADRANTS: QuadrantStyle[] = [
       "border-blue-200 bg-blue-50/60 dark:border-blue-900/50 dark:bg-blue-950/20",
     dot: "bg-blue-500",
     title: "text-blue-700 dark:text-blue-400",
-    hintText: "text-blue-400 dark:text-blue-500/80",
+    hintText: "text-blue-700 dark:text-blue-400",
     count:
       "bg-blue-200/70 text-blue-800 dark:bg-blue-900/60 dark:text-blue-300",
     edge: "border-l-blue-500",
@@ -69,7 +69,7 @@ export const QUADRANTS: QuadrantStyle[] = [
       "border-amber-200 bg-amber-50/60 dark:border-amber-900/50 dark:bg-amber-950/20",
     dot: "bg-amber-500",
     title: "text-amber-700 dark:text-amber-400",
-    hintText: "text-amber-500 dark:text-amber-500/80",
+    hintText: "text-amber-700 dark:text-amber-400/80",
     count:
       "bg-amber-200/70 text-amber-800 dark:bg-amber-900/60 dark:text-amber-300",
     edge: "border-l-amber-500",
@@ -85,8 +85,9 @@ export const QUADRANTS: QuadrantStyle[] = [
     hint: "neither",
     container: "border-border bg-muted/60",
     dot: "bg-zinc-400",
-    title: "text-muted-foreground",
-    hintText: "text-muted-foreground/70",
+    // zinc-600: AA contrast for the section label on the muted container.
+    title: "text-zinc-600 dark:text-zinc-400",
+    hintText: "text-zinc-600 dark:text-zinc-400",
     count: "bg-zinc-200 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400",
     edge: "border-l-zinc-400",
     ring: "ring-zinc-400 dark:ring-zinc-500",

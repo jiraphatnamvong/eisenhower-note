@@ -48,7 +48,10 @@ export function MatrixPane({ notice }: { notice: WorkspaceNotice }) {
       <InboxSection tasks={inbox} />
 
       {/* Quadrants */}
-      <div className="grid min-h-0 flex-1 grid-cols-1 gap-2 overflow-y-auto p-3 pt-2 lg:grid-cols-2 lg:overflow-hidden">
+      <div
+        className="grid min-h-0 flex-1 grid-cols-1 gap-2 overflow-y-auto p-3 pt-2 lg:grid-cols-2 lg:overflow-hidden"
+        tabIndex={0}
+      >
         {([1, 2, 3, 4] as const).map((id) => (
           <QuadrantSection key={id} quadrantId={id} tasks={active} />
         ))}

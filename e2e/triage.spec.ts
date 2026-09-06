@@ -1,32 +1,20 @@
-import { loadEnvConfig } from "@next/env";
-import { expect, test, type Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
 
-loadEnvConfig(process.cwd());
-
-const SUPABASE_READY =
-  Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL) &&
-  !process.env.NEXT_PUBLIC_SUPABASE_URL?.includes("placeholder");
+import {
+  addTask,
+  expect,
+  signInAndWipe,
+  SUPABASE_READY,
+  test,
+} from "./fixtures";
 
 test.skip(!SUPABASE_READY, "requires real Supabase credentials in .env.local");
 
-const PASSWORD = "e2e-test-password-123";
-
-/** Fresh account with two inbox tasks ready to triage. */
-async function signUpWithInbox(page: Page, titles: string[]) {
-  const email = `e2e-${Date.now()}-${Math.random().toString(36).slice(2, 8)}@example.com`;
-  await page.goto("/login");
-  await page.getByRole("button", { name: "Sign up" }).click();
-  await page.getByLabel("Email").fill(email);
-  await page.getByLabel("Password").fill(PASSWORD);
-  await page.getByRole("button", { name: "Create account" }).click();
-  await expect(page).toHaveURL(/\/$/);
-
+/** Clean slate with inbox tasks ready to triage. */
+async function signInWithInbox(page: Page, titles: string[]) {
+  await signInAndWipe(page);
   for (const title of titles) {
-    await page.getByLabel("Add a task to inbox").fill(title);
-    await page.keyboard.press("Enter");
-    await expect(
-      page.getByRole("button", { name: `Drag "${title}"` }),
-    ).toBeVisible();
+    await addTask(page, title);
   }
 }
 
@@ -36,7 +24,7 @@ test.describe("triage mode (FR-M4)", () => {
     isMobile,
   }) => {
     test.skip(Boolean(isMobile), "desktop viewport only");
-    await signUpWithInbox(page, ["Renew passport", "Book dentist"]);
+    await signInWithInbox(page, ["Renew passport", "Book dentist"]);
 
     await page.getByRole("link", { name: /Triage/ }).click();
     await expect(page).toHaveURL(/\/triage/);
@@ -70,7 +58,7 @@ test.describe("triage mode (FR-M4)", () => {
 
   test("Esc exits triage back to the workspace", async ({ page, isMobile }) => {
     test.skip(Boolean(isMobile), "desktop viewport only");
-    await signUpWithInbox(page, ["Plan offsite"]);
+    await signInWithInbox(page, ["Plan offsite"]);
 
     await page.getByRole("link", { name: /Triage/ }).click();
     await expect(page).toHaveURL(/\/triage/);
@@ -84,7 +72,7 @@ test.describe("triage mode (FR-M4)", () => {
 
   test("mobile: tap the big quadrant buttons", async ({ page, isMobile }) => {
     test.skip(!isMobile, "mobile viewport only");
-    await signUpWithInbox(page, ["Reply to vendor"]);
+    await signInWithInbox(page, ["Reply to vendor"]);
 
     await page.getByRole("link", { name: /Triage/ }).click();
     await expect(page.getByText("1 remaining")).toBeVisible();

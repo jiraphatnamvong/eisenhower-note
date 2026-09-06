@@ -1,34 +1,14 @@
-import { loadEnvConfig } from "@next/env";
-import { expect, test, type Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
 
-loadEnvConfig(process.cwd());
-
-const SUPABASE_READY =
-  Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL) &&
-  !process.env.NEXT_PUBLIC_SUPABASE_URL?.includes("placeholder");
+import {
+  addTask,
+  expect,
+  signInAndWipe,
+  SUPABASE_READY,
+  test,
+} from "./fixtures";
 
 test.skip(!SUPABASE_READY, "requires real Supabase credentials in .env.local");
-
-const PASSWORD = "e2e-test-password-123";
-
-/** Fresh account per test so the matrix starts empty. */
-async function signUp(page: Page) {
-  const email = `e2e-${Date.now()}-${Math.random().toString(36).slice(2, 8)}@example.com`;
-  await page.goto("/login");
-  await page.getByRole("button", { name: "Sign up" }).click();
-  await page.getByLabel("Email").fill(email);
-  await page.getByLabel("Password").fill(PASSWORD);
-  await page.getByRole("button", { name: "Create account" }).click();
-  await expect(page).toHaveURL(/\/$/);
-}
-
-async function addTask(page: Page, title: string) {
-  await page.getByLabel("Add a task to inbox").fill(title);
-  await page.keyboard.press("Enter");
-  await expect(
-    page.getByRole("button", { name: `Drag "${title}"` }),
-  ).toBeVisible();
-}
 
 /** The card body button (not the drag handle / checkbox). */
 function card(page: Page, title: string) {
@@ -37,7 +17,7 @@ function card(page: Page, title: string) {
 
 test.describe("tasks (M1 CRUD)", () => {
   test("quick-add creates a task in the inbox", async ({ page }) => {
-    await signUp(page);
+    await signInAndWipe(page);
     await addTask(page, "Renew passport");
 
     await expect(card(page, "Renew passport")).toBeVisible();
@@ -45,13 +25,13 @@ test.describe("tasks (M1 CRUD)", () => {
   });
 
   test("edit sheet moves a task to a quadrant", async ({ page }) => {
-    await signUp(page);
+    await signInAndWipe(page);
     await addTask(page, "Write Q3 report");
 
     await card(page, "Write Q3 report").click();
     await expect(page.getByRole("dialog")).toBeVisible();
 
-    await page.getByLabel("Quadrant").click();
+    await page.getByRole("combobox", { name: "Quadrant" }).click();
     await page.getByRole("option", { name: "2 · Schedule" }).click();
     await page.getByLabel("Est. duration").click();
     await page.getByRole("option", { name: "1h" }).click();
@@ -65,7 +45,7 @@ test.describe("tasks (M1 CRUD)", () => {
   });
 
   test("mark done removes the task from the matrix", async ({ page }) => {
-    await signUp(page);
+    await signInAndWipe(page);
     await addTask(page, "Submit taxes");
 
     await card(page, "Submit taxes").click();
@@ -76,18 +56,18 @@ test.describe("tasks (M1 CRUD)", () => {
 
   test("mobile shows Matrix/Calendar tabs", async ({ page, isMobile }) => {
     test.skip(!isMobile, "mobile viewport only");
-    await signUp(page);
+    await signInAndWipe(page);
 
-    await page.getByRole("tab", { name: "Calendar" }).click();
-    await expect(page.getByText("Calendar arrives in M3")).toBeVisible();
-    await page.getByRole("tab", { name: "Matrix" }).click();
+    await page.getByRole("radio", { name: "Calendar" }).click();
+    await expect(page.getByText(/^Week \d+ · /)).toBeVisible();
+    await page.getByRole("radio", { name: "Matrix" }).click();
     await expect(page.getByRole("heading", { name: /Inbox/ })).toBeVisible();
   });
 });
 
 test.describe("tasks (M2 matrix core)", () => {
   test("card checkbox marks the task done (FR-M5)", async ({ page }) => {
-    await signUp(page);
+    await signInAndWipe(page);
     await addTask(page, "Book dentist");
 
     await page
@@ -101,7 +81,7 @@ test.describe("tasks (M2 matrix core)", () => {
   test("status can start in_progress from the sheet (FR-M5)", async ({
     page,
   }) => {
-    await signUp(page);
+    await signInAndWipe(page);
     await addTask(page, "Fix login bug");
 
     await card(page, "Fix login bug").click();
@@ -120,7 +100,7 @@ test.describe("tasks (M2 matrix core)", () => {
     isMobile,
   }) => {
     test.skip(Boolean(isMobile), "mouse drag runs on the desktop viewport");
-    await signUp(page);
+    await signInAndWipe(page);
     await addTask(page, "Write Q3 report");
 
     const handle = page.getByRole("button", {
@@ -148,14 +128,16 @@ test.describe("tasks (M2 matrix core)", () => {
     isMobile,
   }) => {
     test.skip(Boolean(isMobile), "desktop viewport only");
-    await signUp(page);
+    await signInAndWipe(page);
     await addTask(page, "Plan offsite");
 
     const handle = page.getByRole("button", { name: 'Drag "Plan offsite"' });
     await handle.focus();
     await page.keyboard.press("Space");
+    await page.waitForTimeout(250); // lift + measure
     // Containers are ordered inbox → Q1 → Q2 → Q3 → Q4.
     await page.keyboard.press("ArrowRight");
+    await page.waitForTimeout(250);
     await page.keyboard.press("Space");
 
     await expect(
@@ -168,7 +150,7 @@ test.describe("tasks (M2 matrix core)", () => {
   test("Q1 overload warning appears above 5 tasks (FR-M6)", async ({
     page,
   }) => {
-    await signUp(page);
+    await signInAndWipe(page);
     for (let i = 1; i <= 6; i++) {
       await addTask(page, `Urgent thing ${i}`);
     }
@@ -177,7 +159,7 @@ test.describe("tasks (M2 matrix core)", () => {
     const q1 = page.getByRole("region", { name: /Quadrant 1/ });
     for (let i = 1; i <= 6; i++) {
       await card(page, `Urgent thing ${i}`).click();
-      await page.getByLabel("Quadrant").click();
+      await page.getByRole("combobox", { name: "Quadrant" }).click();
       await page.getByRole("option", { name: "1 · Do" }).click();
       await page.getByRole("button", { name: "Save" }).click();
     }
@@ -189,7 +171,7 @@ test.describe("tasks (M2 matrix core)", () => {
 
 test.describe("routines (D12)", () => {
   test("routine check-off: done today, stays in matrix", async ({ page }) => {
-    await signUp(page);
+    await signInAndWipe(page);
     await addTask(page, "Take medicine");
 
     // Convert to a daily routine via the sheet.
@@ -209,7 +191,7 @@ test.describe("routines (D12)", () => {
   });
 
   test("archiving a routine asks for confirmation (D12)", async ({ page }) => {
-    await signUp(page);
+    await signInAndWipe(page);
     await addTask(page, "Water plants");
 
     await card(page, "Water plants").click();
@@ -220,20 +202,22 @@ test.describe("routines (D12)", () => {
     await card(page, "Water plants").click();
     await page.getByRole("button", { name: "Archive" }).click();
     await expect(
-      page.getByRole("alertdialog").getByText("End this routine?"),
+      page.getByRole("dialog").getByText("End this routine?"),
     ).toBeVisible();
     await page.getByRole("button", { name: "Cancel" }).click();
-    await expect(card(page, "Water plants")).toBeVisible();
+    // Cancel closes the dialog without archiving; the sheet stays open.
+    await expect(
+      page.getByRole("dialog").getByText("End this routine?"),
+    ).toHaveCount(0);
 
-    // Confirming archives it.
-    await card(page, "Water plants").click();
+    // Confirming archives it (sheet closes, card leaves the matrix).
     await page.getByRole("button", { name: "Archive" }).click();
     await page.getByRole("button", { name: "End routine" }).click();
     await expect(card(page, "Water plants")).toHaveCount(0);
   });
 
   test("permanent delete asks for confirmation (D12)", async ({ page }) => {
-    await signUp(page);
+    await signInAndWipe(page);
     await addTask(page, "Read newsletter");
 
     await card(page, "Read newsletter").click();

@@ -68,9 +68,9 @@ export function QuadrantSection({
         </div>
       )}
 
-      <div className="flex-1 space-y-2 overflow-y-auto px-3 pb-3">
+      <div className="flex-1 space-y-2 overflow-y-auto px-3 pb-3" tabIndex={0}>
         {quadrantTasks.length === 0 ? (
-          <p className="text-muted-foreground/70 flex min-h-12 items-center justify-center py-2 text-center text-xs text-balance">
+          <p className="flex min-h-12 items-center justify-center py-2 text-center text-xs text-balance text-zinc-600 dark:text-zinc-300">
             {style.emptyHint}
           </p>
         ) : (

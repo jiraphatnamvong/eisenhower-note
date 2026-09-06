@@ -15,7 +15,7 @@ import {
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { expandBlocks } from "@/lib/calendar";
 import { useBlocks, useMoveBlock } from "@/lib/hooks/use-blocks";
 import { useCompletions } from "@/lib/hooks/use-completions";
@@ -116,19 +116,36 @@ export function CalendarPane() {
           </Button>
         </div>
         <div className="flex-1" />
-        <Tabs value={view} onValueChange={(v) => setView(v as CalendarView)}>
-          <TabsList>
-            <TabsTrigger value="day" className="min-h-8">
-              Day
-            </TabsTrigger>
-            <TabsTrigger value="week" className="min-h-8">
-              Week
-            </TabsTrigger>
-            <TabsTrigger value="month" className="min-h-8">
-              Month
-            </TabsTrigger>
-          </TabsList>
-        </Tabs>
+        {/* Segmented switcher (no tab panels → ToggleGroup, not Tabs) */}
+        <ToggleGroup
+          type="single"
+          variant="outline"
+          spacing={0}
+          value={view}
+          onValueChange={(v) => v && setView(v as CalendarView)}
+        >
+          <ToggleGroupItem
+            value="day"
+            aria-label="Day view"
+            className="min-h-8 px-3"
+          >
+            Day
+          </ToggleGroupItem>
+          <ToggleGroupItem
+            value="week"
+            aria-label="Week view"
+            className="min-h-8 px-3"
+          >
+            Week
+          </ToggleGroupItem>
+          <ToggleGroupItem
+            value="month"
+            aria-label="Month view"
+            className="min-h-8 px-3"
+          >
+            Month
+          </ToggleGroupItem>
+        </ToggleGroup>
       </div>
 
       {view === "month" ? (

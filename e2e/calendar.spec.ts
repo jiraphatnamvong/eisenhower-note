@@ -1,50 +1,35 @@
-import { loadEnvConfig } from "@next/env";
-import { expect, test, type Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
 
-loadEnvConfig(process.cwd());
-
-const SUPABASE_READY =
-  Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL) &&
-  !process.env.NEXT_PUBLIC_SUPABASE_URL?.includes("placeholder");
+import {
+  addTask,
+  expect,
+  signInAndWipe,
+  SUPABASE_READY,
+  test,
+} from "./fixtures";
 
 test.skip(!SUPABASE_READY, "requires real Supabase credentials in .env.local");
-
-const PASSWORD = "e2e-test-password-123";
-
-async function signUp(page: Page) {
-  const email = `e2e-${Date.now()}-${Math.random().toString(36).slice(2, 8)}@example.com`;
-  await page.goto("/login");
-  await page.getByRole("button", { name: "Sign up" }).click();
-  await page.getByLabel("Email").fill(email);
-  await page.getByLabel("Password").fill(PASSWORD);
-  await page.getByRole("button", { name: "Create account" }).click();
-  await expect(page).toHaveURL(/\/$/);
-}
-
-async function addTask(page: Page, title: string) {
-  await page.getByLabel("Add a task to inbox").fill(title);
-  await page.keyboard.press("Enter");
-  await expect(
-    page.getByRole("button", { name: `Drag "${title}"` }),
-  ).toBeVisible();
-}
 
 test.describe("calendar (M3)", () => {
   test("week view renders with time axis, navigation, and view switcher", async ({
     page,
+    isMobile,
   }) => {
-    await signUp(page);
+    await signInAndWipe(page);
+
+    // On mobile the calendar lives behind the pane switcher.
+    if (isMobile) await page.getByRole("radio", { name: "Calendar" }).click();
 
     await expect(page.getByText(/^Week \d+ · /)).toBeVisible();
     await expect(page.getByText("9:00").first()).toBeVisible();
 
-    await page.getByRole("button", { name: "Next" }).click();
+    await page.getByRole("button", { name: "Next", exact: true }).click();
     await expect(page.getByRole("button", { name: "Today" })).toBeEnabled();
     await page.getByRole("button", { name: "Today" }).click();
     await expect(page.getByRole("button", { name: "Today" })).toBeDisabled();
 
-    await page.getByRole("tab", { name: "Day" }).click();
-    await page.getByRole("tab", { name: "Month" }).click();
+    await page.getByRole("radio", { name: "Day view" }).click();
+    await page.getByRole("radio", { name: "Month view" }).click();
     await expect(page.getByText("Mon", { exact: true })).toBeVisible();
   });
 
@@ -53,7 +38,7 @@ test.describe("calendar (M3)", () => {
     isMobile,
   }) => {
     test.skip(Boolean(isMobile), "drag runs on the desktop viewport");
-    await signUp(page);
+    await signInAndWipe(page);
     await addTask(page, "Write Q3 report");
 
     const handle = page.getByRole("button", { name: 'Drag "Write Q3 report"' });
@@ -82,7 +67,7 @@ test.describe("calendar (M3)", () => {
     isMobile,
   }) => {
     test.skip(Boolean(isMobile), "desktop viewport only");
-    await signUp(page);
+    await signInAndWipe(page);
     await addTask(page, "Plan offsite");
 
     const handle = page.getByRole("button", { name: 'Drag "Plan offsite"' });
@@ -114,21 +99,42 @@ test.describe("calendar (M3)", () => {
     ).toBeVisible();
   });
 
-  test("deadline tasks appear as markers (FR-C3)", async ({ page }) => {
-    await signUp(page);
-    await addTask(page, "Submit tax documents");
+  test("deadline tasks appear as markers (FR-C3)", async ({
+    page,
+    isMobile,
+  }) => {
+    await signInAndWipe(page);
 
+    const today = new Date().toISOString().slice(0, 10);
+    const lastWeek = new Date(Date.now() - 7 * 86_400_000)
+      .toISOString()
+      .slice(0, 10);
+
+    // Due today → marker in the current week strip.
+    await addTask(page, "Submit tax documents");
     await page.getByRole("button", { name: /^Submit tax documents/ }).click();
-    await page.getByLabel("Deadline").fill("2020-01-01"); // overdue
+    await page.getByLabel("Deadline").fill(today);
     await page.getByRole("button", { name: "Save" }).click();
+    // Wait for the sheet to fully close before the next addTask.
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+
+    // Overdue (due a week ago) → red ⚠ marker when viewing that week.
+    await addTask(page, "File overdue report");
+    await page.getByRole("button", { name: /^File overdue report/ }).click();
+    await page.getByLabel("Deadline").fill(lastWeek);
+    await page.getByRole("button", { name: "Save" }).click();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+
+    // On mobile the calendar lives behind the pane switcher.
+    if (isMobile) await page.getByRole("radio", { name: "Calendar" }).click();
 
     await expect(
-      page.getByText("⚠ deadline: Submit tax documents").first(),
+      page.getByText("deadline: Submit tax documents"),
     ).toBeVisible();
 
-    await page.getByRole("tab", { name: "Month" }).click();
+    await page.getByRole("button", { name: "Previous", exact: true }).click();
     await expect(
-      page.getByText("⚠ Submit tax documents").first(),
+      page.getByText("⚠ deadline: File overdue report"),
     ).toBeVisible();
   });
 
@@ -137,7 +143,7 @@ test.describe("calendar (M3)", () => {
     isMobile,
   }) => {
     test.skip(!isMobile, "mobile viewport only");
-    await signUp(page);
+    await signInAndWipe(page);
     await addTask(page, "Renew passport");
 
     await page
@@ -175,7 +181,7 @@ test.describe("calendar (D10/D11/D12)", () => {
     isMobile,
   }) => {
     test.skip(Boolean(isMobile), "desktop viewport only");
-    await signUp(page);
+    await signInAndWipe(page);
     await addTask(page, "Morning run");
     await addTask(page, "Team standup");
 
@@ -204,11 +210,11 @@ test.describe("calendar (D10/D11/D12)", () => {
     isMobile,
   }) => {
     test.skip(Boolean(isMobile), "desktop viewport only");
-    await signUp(page);
+    await signInAndWipe(page);
     await addTask(page, "Write Q3 report");
 
     // Schedule next week so the block is definitely in the future.
-    await page.getByRole("button", { name: "Next" }).click();
+    await page.getByRole("button", { name: "Next", exact: true }).click();
     await dragTaskToSlot(page, "Write Q3 report", 10);
     await expect(
       page.getByRole("button", { name: "Scheduled block: Write Q3 report" }),
@@ -235,7 +241,7 @@ test.describe("calendar (D10/D11/D12)", () => {
     isMobile,
   }) => {
     test.skip(Boolean(isMobile), "desktop viewport only");
-    await signUp(page);
+    await signInAndWipe(page);
     await addTask(page, "Plan offsite");
     await dragTaskToSlot(page, "Plan offsite", 14);
 

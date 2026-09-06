@@ -1,29 +1,10 @@
-import { loadEnvConfig } from "@next/env";
-import { expect, test, type Page } from "@playwright/test";
-
-loadEnvConfig(process.cwd());
-
-const SUPABASE_READY =
-  Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL) &&
-  !process.env.NEXT_PUBLIC_SUPABASE_URL?.includes("placeholder");
+import { expect, signInAndWipe, SUPABASE_READY, test } from "./fixtures";
 
 test.skip(!SUPABASE_READY, "requires real Supabase credentials in .env.local");
 
-const PASSWORD = "e2e-test-password-123";
-
-async function signUp(page: Page) {
-  const email = `e2e-${Date.now()}-${Math.random().toString(36).slice(2, 8)}@example.com`;
-  await page.goto("/login");
-  await page.getByRole("button", { name: "Sign up" }).click();
-  await page.getByLabel("Email").fill(email);
-  await page.getByLabel("Password").fill(PASSWORD);
-  await page.getByRole("button", { name: "Create account" }).click();
-  await expect(page).toHaveURL(/\/$/);
-}
-
 test.describe("command palette (FR-P3) + search (FR-N3)", () => {
   test("⌘K opens the palette with actions", async ({ page }) => {
-    await signUp(page);
+    await signInAndWipe(page);
 
     await page.keyboard.press("Control+K");
     await expect(page.getByRole("dialog")).toBeVisible();
@@ -38,7 +19,7 @@ test.describe("command palette (FR-P3) + search (FR-N3)", () => {
   });
 
   test("search finds a task and opens its sheet", async ({ page }) => {
-    await signUp(page);
+    await signInAndWipe(page);
     await page.getByLabel("Add a task to inbox").fill("Buy birthday gift");
     await page.keyboard.press("Enter");
 
@@ -52,7 +33,7 @@ test.describe("command palette (FR-P3) + search (FR-N3)", () => {
   });
 
   test("'Go to triage' action navigates", async ({ page }) => {
-    await signUp(page);
+    await signInAndWipe(page);
     await page.keyboard.press("Control+K");
     await page.getByRole("option", { name: /Go to triage/ }).click();
     await expect(page).toHaveURL(/\/triage/);
@@ -61,7 +42,7 @@ test.describe("command palette (FR-P3) + search (FR-N3)", () => {
 
 test.describe("theme (FR-P2)", () => {
   test("palette theme toggle switches the html class", async ({ page }) => {
-    await signUp(page);
+    await signInAndWipe(page);
 
     await page.keyboard.press("Control+K");
     await page.getByRole("option", { name: /Dark theme/ }).click();
@@ -73,7 +54,7 @@ test.describe("theme (FR-P2)", () => {
   });
 
   test("header menu theme toggle persists across reload", async ({ page }) => {
-    await signUp(page);
+    await signInAndWipe(page);
 
     await page.getByRole("button", { name: "Account menu" }).click();
     await page.getByRole("menuitem", { name: /Dark theme/ }).click();

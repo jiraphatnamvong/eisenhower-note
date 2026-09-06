@@ -173,7 +173,7 @@ export function TriageClient({ notice }: { notice: WorkspaceNotice }) {
             ))}
           </div>
 
-          <p className="mt-8 text-xs text-zinc-500">
+          <p className="mt-8 text-xs text-zinc-400">
             desktop: press 1–4 · mobile: tap · Esc to exit
           </p>
         </>

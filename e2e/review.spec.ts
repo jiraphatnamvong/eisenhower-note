@@ -1,33 +1,15 @@
-import { loadEnvConfig } from "@next/env";
-import { expect, test, type Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
 
-loadEnvConfig(process.cwd());
-
-const SUPABASE_READY =
-  Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL) &&
-  !process.env.NEXT_PUBLIC_SUPABASE_URL?.includes("placeholder");
+import {
+  addTask,
+  expect,
+  goToReview,
+  signInAndWipe,
+  SUPABASE_READY,
+  test,
+} from "./fixtures";
 
 test.skip(!SUPABASE_READY, "requires real Supabase credentials in .env.local");
-
-const PASSWORD = "e2e-test-password-123";
-
-async function signUp(page: Page) {
-  const email = `e2e-${Date.now()}-${Math.random().toString(36).slice(2, 8)}@example.com`;
-  await page.goto("/login");
-  await page.getByRole("button", { name: "Sign up" }).click();
-  await page.getByLabel("Email").fill(email);
-  await page.getByLabel("Password").fill(PASSWORD);
-  await page.getByRole("button", { name: "Create account" }).click();
-  await expect(page).toHaveURL(/\/$/);
-}
-
-async function addTask(page: Page, title: string) {
-  await page.getByLabel("Add a task to inbox").fill(title);
-  await page.keyboard.press("Enter");
-  await expect(
-    page.getByRole("button", { name: `Drag "${title}"` }),
-  ).toBeVisible();
-}
 
 async function dragTaskToSlot(page: Page, title: string, hour: number) {
   const handle = page.getByRole("button", { name: `Drag "${title}"` });
@@ -47,9 +29,9 @@ test.describe("weekly review (FR-R1/R2)", () => {
   test("shows the dashboard with week navigation and empty state", async ({
     page,
   }) => {
-    await signUp(page);
+    await signInAndWipe(page);
 
-    await page.getByRole("link", { name: /Review/ }).click();
+    await goToReview(page);
     await expect(page).toHaveURL(/\/review/);
     await expect(page.getByText(/Week of/)).toBeVisible();
     await expect(page.getByText("Nothing scheduled this week")).toBeVisible();
@@ -64,25 +46,25 @@ test.describe("weekly review (FR-R1/R2)", () => {
     isMobile,
   }) => {
     test.skip(Boolean(isMobile), "drag runs on the desktop viewport");
-    await signUp(page);
+    await signInAndWipe(page);
 
     // Q2 task scheduled for 1h this week.
     await addTask(page, "Deep work block");
     await page.getByRole("button", { name: /^Deep work block/ }).click();
-    await page.getByLabel("Quadrant").click();
+    await page.getByRole("combobox", { name: "Quadrant" }).click();
     await page.getByRole("option", { name: "2 · Schedule" }).click();
     await page.getByRole("button", { name: "Save" }).click();
     await dragTaskToSlot(page, "Deep work block", 10);
 
-    await page.getByRole("link", { name: /Review/ }).click();
+    await goToReview(page);
     await expect(page.getByText("100%")).toBeVisible(); // all time is Q2
     await expect(page.getByText("Q2 Schedule")).toBeVisible();
     await expect(page.getByText(/Completed: 0/)).toBeVisible();
   });
 
   test("score tooltip documents the definition", async ({ page }) => {
-    await signUp(page);
-    await page.getByRole("link", { name: /Review/ }).click();
+    await signInAndWipe(page);
+    await goToReview(page);
     await page
       .getByRole("button", { name: "What is the Q2 Focus Score?" })
       .click();
@@ -92,14 +74,14 @@ test.describe("weekly review (FR-R1/R2)", () => {
 
 test.describe("export (FR-P1, FR-C6)", () => {
   test("JSON, Markdown and ICS downloads work", async ({ page }) => {
-    await signUp(page);
+    await signInAndWipe(page);
     await addTask(page, "Exportable task");
 
-    await page.getByRole("link", { name: /Review/ }).click();
+    await goToReview(page);
 
     for (const label of ["JSON", "Markdown", "Calendar (.ics)"]) {
       const downloadPromise = page.waitForEvent("download");
-      await page.getByRole("button", { name: label }).click();
+      await page.getByRole("button", { name: label, exact: true }).click();
       const download = await downloadPromise;
       expect(download.suggestedFilename()).toMatch(
         /^eisenhower-note-\d{4}-\d{2}-\d{2}\.(json|md|ics)$/,

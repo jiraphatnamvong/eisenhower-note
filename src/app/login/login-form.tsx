@@ -96,7 +96,7 @@ export function LoginForm({ configured }: { configured: boolean }) {
           <button
             type="button"
             onClick={() => setMode(mode === "sign-in" ? "sign-up" : "sign-in")}
-            className="text-primary min-h-11 font-medium hover:underline sm:min-h-0"
+            className="min-h-11 font-medium text-indigo-600 hover:underline sm:min-h-0 dark:text-indigo-400"
           >
             {mode === "sign-in" ? "Sign up" : "Sign in"}
           </button>

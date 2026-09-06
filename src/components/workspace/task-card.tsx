@@ -126,14 +126,14 @@ export function TaskCard({ task, index = 0 }: { task: Task; index?: number }) {
         type="button"
         aria-label={`Schedule "${task.title}"`}
         onClick={() => openSchedulePicker(task.id)}
-        className="text-muted-foreground/70 hover:text-foreground grid min-h-11 min-w-11 place-items-center lg:hidden"
+        className="text-muted-foreground hover:text-foreground grid min-h-11 min-w-11 place-items-center lg:hidden"
       >
         <CalendarClockIcon className="size-4" />
       </button>
       <button
         type="button"
         aria-label={`Drag "${task.title}"`}
-        className="text-muted-foreground/50 hover:text-muted-foreground grid min-w-11 cursor-grab touch-none place-items-center active:cursor-grabbing"
+        className="text-muted-foreground/70 hover:text-foreground grid min-w-11 cursor-grab touch-none place-items-center active:cursor-grabbing"
         {...listeners}
         {...attributes}
       >
@@ -167,7 +167,7 @@ export function TaskCardBody({
         {task.type === "routine" && (
           <RepeatIcon
             className="text-muted-foreground mr-1 inline size-3 align-baseline"
-            aria-label="Routine"
+            aria-hidden
           />
         )}
         {task.title}

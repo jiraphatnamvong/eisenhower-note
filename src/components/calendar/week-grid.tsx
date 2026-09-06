@@ -72,7 +72,7 @@ export function WeekGrid({
         className="grid shrink-0 border-b"
         style={{ gridTemplateColumns: columns }}
       >
-        <div className="text-muted-foreground/70 pr-2 text-right text-[10px] leading-6">
+        <div className="text-muted-foreground pr-2 text-right text-[10px] leading-6">
           all-day
         </div>
         {days.map((day) => (
@@ -94,7 +94,12 @@ export function WeekGrid({
       </div>
 
       {/* Time grid */}
-      <div className="relative min-h-0 flex-1 overflow-y-auto">
+      <div
+        className="relative min-h-0 flex-1 overflow-y-auto"
+        role="region"
+        aria-label="Time grid"
+        tabIndex={0}
+      >
         {blocks.length === 0 && deadlineTasks.length === 0 && (
           <div className="pointer-events-none absolute inset-x-0 top-1/3 z-10 flex flex-col items-center gap-2 text-center">
             <span className="bg-primary/10 text-primary grid size-10 place-items-center rounded-xl">
@@ -120,7 +125,7 @@ export function WeekGrid({
             {GRID_HOURS.map((hour) => (
               <div
                 key={hour}
-                className="text-muted-foreground/70 h-14 pr-2 text-right text-[11px] leading-none tabular-nums"
+                className="text-muted-foreground h-14 pr-2 text-right text-[11px] leading-none tabular-nums"
               >
                 {hour}:00
               </div>

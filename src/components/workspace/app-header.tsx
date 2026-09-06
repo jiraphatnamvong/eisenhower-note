@@ -59,7 +59,7 @@ export function AppHeader({ userEmail }: { userEmail: string | null }) {
       <button
         type="button"
         onClick={() => setPaletteOpen(true)}
-        className="bg-muted text-muted-foreground hover:text-foreground hidden h-8 w-56 items-center rounded-md px-3 text-sm transition-colors md:flex"
+        className="bg-muted hover:text-foreground hidden h-8 w-56 items-center rounded-md px-3 text-sm text-zinc-600 transition-colors md:flex dark:text-zinc-400"
       >
         <SearchIcon className="size-3.5" />
         <span className="ml-2">Search…</span>
@@ -115,6 +115,12 @@ export function AppHeader({ userEmail }: { userEmail: string | null }) {
             {userEmail ?? "Not signed in"}
           </DropdownMenuLabel>
           <DropdownMenuSeparator />
+          <DropdownMenuItem asChild>
+            <Link href="/review">
+              <ChartColumnIcon data-icon="inline-start" />
+              Weekly review
+            </Link>
+          </DropdownMenuItem>
           <DropdownMenuItem
             onSelect={() =>
               setTheme(resolvedTheme === "dark" ? "light" : "dark")
