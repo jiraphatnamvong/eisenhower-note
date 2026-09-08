@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { isSupabaseConfigured } from "@/lib/supabase/config";
@@ -77,6 +78,77 @@ export async function signup(
 
   revalidatePath("/", "layout");
   redirect("/");
+}
+
+export async function requestPasswordReset(
+  _prevState: AuthFormState,
+  formData: FormData,
+): Promise<AuthFormState> {
+  if (!isSupabaseConfigured()) return NOT_CONFIGURED;
+
+  const email = String(formData.get("email") ?? "").trim();
+  if (!email) return { error: "Enter your email address." };
+
+  const headerStore = await headers();
+  const origin =
+    headerStore.get("origin") ??
+    `${headerStore.get("x-forwarded-proto") ?? "http"}://${headerStore.get("host")}`;
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: `${origin}/auth/confirm?next=/reset-password`,
+  });
+
+  if (
+    error &&
+    (error.name === "AuthRetryableFetchError" ||
+      error.message === "Failed to fetch")
+  ) {
+    return {
+      error:
+        "Could not reach Supabase. Check your connection and .env.local values.",
+    };
+  }
+
+  // Generic message regardless of outcome — don't reveal whether the email exists.
+  return {
+    message: "If that email has an account, a reset link is on its way.",
+  };
+}
+
+export async function updatePassword(
+  _prevState: AuthFormState,
+  formData: FormData,
+): Promise<AuthFormState> {
+  if (!isSupabaseConfigured()) return NOT_CONFIGURED;
+
+  const password = String(formData.get("password") ?? "");
+  const confirm = String(formData.get("confirm") ?? "");
+
+  if (password.length < 6) {
+    return { error: "Password must be at least 6 characters." };
+  }
+  if (password !== confirm) {
+    return { error: "Passwords do not match." };
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.updateUser({ password });
+
+  if (error) {
+    return {
+      error:
+        error.name === "AuthRetryableFetchError" ||
+        error.message === "Failed to fetch"
+          ? "Could not reach Supabase. Check your connection and .env.local values."
+          : error.message,
+    };
+  }
+
+  // End the one-time recovery session — the user signs in with the new password.
+  await supabase.auth.signOut().catch(() => undefined);
+  revalidatePath("/", "layout");
+  return { message: "Password updated. Sign in with your new password." };
 }
 
 export async function signOut() {
