@@ -54,6 +54,8 @@ export function SchedulePicker() {
             taskId={task.id}
             title={task.title}
             estMinutes={task.est_minutes}
+            // A routine pre-selects its own cadence (D12); still overridable.
+            defaultRecurrence={task.type === "routine" ? task.repeats : "none"}
           />
         )}
       </SheetContent>
@@ -65,10 +67,12 @@ function PickerForm({
   taskId,
   title,
   estMinutes,
+  defaultRecurrence,
 }: {
   taskId: string;
   title: string;
   estMinutes: number | null;
+  defaultRecurrence: Recurrence;
 }) {
   const closeSchedulePicker = useUIStore((s) => s.closeSchedulePicker);
   const setMobileTab = useUIStore((s) => s.setMobileTab);
@@ -88,7 +92,7 @@ function PickerForm({
         : DEFAULT_DURATION_MIN,
     ),
   );
-  const [recurrence, setRecurrence] = useState<Recurrence>("none");
+  const [recurrence, setRecurrence] = useState<Recurrence>(defaultRecurrence);
 
   function save() {
     const start = new Date(`${date}T${time}:00`);

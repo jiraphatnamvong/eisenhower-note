@@ -136,13 +136,15 @@ export function Workspace({
     const block = data?.block as ExpandedBlock | undefined;
 
     if (over.type === "slot") {
-      // Timeboxing (FR-C2) or moving a block (FR-C4).
+      // Timeboxing (FR-C2) or moving a block (FR-C4). A routine keeps its
+      // cadence: the block recurs daily/weekly (D12) instead of one-off.
       const start = slotStart(new Date(`${over.day}T00:00:00`), over.hour);
       if (task) {
         scheduleTask.mutate({
           taskId: task.id,
           start,
           durationMin: task.est_minutes ?? DEFAULT_DURATION_MIN,
+          recurrence: task.type === "routine" ? task.repeats : "none",
         });
       } else if (block) {
         const durationMs =
