@@ -1,6 +1,6 @@
 "use client";
 
-import { useDraggable } from "@dnd-kit/core";
+import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { addDays, format, startOfWeek } from "date-fns";
 import { CalendarClockIcon, GripVerticalIcon, RepeatIcon } from "lucide-react";
@@ -32,7 +32,7 @@ export function TaskCard({ task, index = 0 }: { task: Task; index?: number }) {
   const notifyFutureBlocks = useFutureBlocksToast();
   const [completing, setCompleting] = useState(false);
   const { attributes, listeners, setNodeRef, transform, isDragging } =
-    useDraggable({ id: task.id, data: { task } });
+    useSortable({ id: task.id, data: { task } });
 
   // Badge showing the task's next slot in the currently viewed week.
   const weekStart = startOfWeek(new Date(calendarAnchorMs), {

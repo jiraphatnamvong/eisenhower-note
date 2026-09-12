@@ -21,6 +21,7 @@ function task(partial: Partial<Task>): Task {
     est_minutes: null,
     type: "routine",
     repeats: "daily",
+    position: 0,
     created_at: "2026-09-01T08:00:00Z",
     updated_at: "2026-09-01T08:00:00Z",
     ...partial,

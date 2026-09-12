@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
+import { POSITION_GAP } from "@/lib/ordering";
 import { createClient } from "@/lib/supabase/client";
 
 import type { Task, TaskPatch } from "./types";
@@ -15,6 +16,7 @@ export async function listTasks(
     .from("tasks")
     .select("*")
     .neq("status", "archived")
+    .order("position", { ascending: true })
     .order("created_at", { ascending: true });
   if (error) throw new Error(error.message);
   return (data ?? []) as Task[];
@@ -24,9 +26,22 @@ export async function createTask(
   input: { title: string },
   client: SupabaseClient = createClient(),
 ): Promise<Task> {
+  // Append after the user's last task so new items land at the bottom of the
+  // inbox (same visible order as before positions existed).
+  const { data: last, error: lastError } = await client
+    .from("tasks")
+    .select("position")
+    .order("position", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (lastError) throw new Error(lastError.message);
+
   const { data, error } = await client
     .from("tasks")
-    .insert({ title: input.title.trim() }) // lands in inbox (quadrant 0) by default
+    .insert({
+      title: input.title.trim(), // lands in inbox (quadrant 0) by default
+      position: ((last?.position as number | undefined) ?? 0) + POSITION_GAP,
+    })
     .select()
     .single();
   if (error) throw new Error(error.message);

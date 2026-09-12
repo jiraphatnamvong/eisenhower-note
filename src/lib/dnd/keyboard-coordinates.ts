@@ -1,5 +1,7 @@
 import type { KeyboardCoordinateGetter } from "@dnd-kit/core";
 
+import type { Task } from "@/lib/data/types";
+
 const MOVE_KEYS: Record<string, number> = {
   ArrowRight: 1,
   ArrowDown: 1,
@@ -49,3 +51,55 @@ export const containerKeyboardCoordinates: KeyboardCoordinateGetter = (
     y: next.rect.top + Math.min(next.rect.height / 2, 60),
   };
 };
+
+/** Up/Down during a keyboard drag: aim at the next/previous card in the
+ *  dragged card's quadrant, so Space drops it into a new position. */
+export const reorderKeyboardCoordinates: KeyboardCoordinateGetter = (
+  event,
+  {
+    context: { active, droppableContainers, droppableRects },
+    currentCoordinates,
+  },
+) => {
+  const delta = MOVE_KEYS[event.key];
+  if (delta === undefined) return undefined;
+
+  const activeTask = active?.data.current?.task as Task | undefined;
+  if (!activeTask) return undefined;
+
+  const siblings = Array.from(droppableContainers.values())
+    .map((container) => ({
+      task: container.data.current?.task as Task | undefined,
+      rect: droppableRects.get(container.id),
+    }))
+    .filter((s): s is { task: Task; rect: NonNullable<typeof s.rect> } =>
+      Boolean(
+        s.task &&
+        s.rect &&
+        s.task.id !== activeTask.id &&
+        s.task.quadrant === activeTask.quadrant,
+      ),
+    )
+    .sort((a, b) => a.rect.top - b.rect.top);
+
+  const target =
+    delta === 1
+      ? siblings.find((s) => s.rect.top > currentCoordinates.y)
+      : [...siblings].reverse().find((s) => s.rect.top < currentCoordinates.y);
+  if (!target) return undefined;
+
+  return {
+    x: target.rect.left + target.rect.width / 2,
+    y: target.rect.top + target.rect.height / 2,
+  };
+};
+
+/** Keyboard DnD for the matrix: Up/Down reorders within the list,
+ *  Left/Right jumps between inbox → Q1 → … → Q4. */
+export const matrixKeyboardCoordinates: KeyboardCoordinateGetter = (
+  event,
+  args,
+) =>
+  event.key === "ArrowUp" || event.key === "ArrowDown"
+    ? reorderKeyboardCoordinates(event, args)
+    : containerKeyboardCoordinates(event, args);

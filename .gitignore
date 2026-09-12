@@ -45,3 +45,6 @@ next-env.d.ts
 e2e/.auth/
 test-results/
 playwright-report/
+
+# Supabase CLI local state
+supabase/.temp/

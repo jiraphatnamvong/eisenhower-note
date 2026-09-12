@@ -30,6 +30,8 @@ export interface Task {
   type: TaskType;
   /** Repeat cadence for routines ('none' for plain tasks). */
   repeats: Recurrence;
+  /** Manual order within a quadrant; fractional inserts average neighbours. */
+  position: number;
   created_at: string;
   updated_at: string;
 }
@@ -45,6 +47,7 @@ export type TaskPatch = Partial<
     | "est_minutes"
     | "type"
     | "repeats"
+    | "position"
   >
 >;
 

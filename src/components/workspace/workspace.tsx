@@ -14,6 +14,7 @@ import {
   type DragEndEvent,
   type DragStartEvent,
 } from "@dnd-kit/core";
+import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
 import { CalendarPane } from "@/components/calendar/calendar-pane";
@@ -27,9 +28,10 @@ import {
   type ExpandedBlock,
 } from "@/lib/calendar";
 import type { QuadrantId, Task } from "@/lib/data";
-import { containerKeyboardCoordinates } from "@/lib/dnd/keyboard-coordinates";
+import { matrixKeyboardCoordinates } from "@/lib/dnd/keyboard-coordinates";
 import { useMoveBlock, useScheduleTask } from "@/lib/hooks/use-blocks";
-import { useUpdateTask } from "@/lib/hooks/use-tasks";
+import { taskKeys, useUpdateTask } from "@/lib/hooks/use-tasks";
+import { computeDropPosition } from "@/lib/ordering";
 import { useUIStore } from "@/lib/store/ui";
 import { cn } from "@/lib/utils";
 
@@ -54,23 +56,34 @@ const collisionDetection: CollisionDetection = (args) => {
 
   if (!args.pointerCoordinates) {
     // Keyboard drags: the coordinate getter aims the collision rect's
-    // top-left corner at the target container — resolve against that corner,
-    // not the center (a wide inbox card's center leaks into the next column).
+    // top-left corner at the target — resolve against that corner, not the
+    // center (a wide inbox card's center leaks into the next column).
+    // Cards win over their quadrant container so Up/Down reorders land.
     const { collisionRect, droppableContainers, droppableRects } = args;
     const corner = { x: collisionRect.left, y: collisionRect.top };
-    const hit = droppableContainers
-      .filter((c) => typeof c.data.current?.quadrant === "number")
-      .filter((c) => {
-        const rect = droppableRects.get(c.id);
-        return (
-          rect &&
-          corner.x >= rect.left &&
-          corner.x <= rect.left + rect.width &&
-          corner.y >= rect.top &&
-          corner.y <= rect.top + rect.height
-        );
-      })
-      .map((c) => ({ id: c.id, data: { value: 1 } }));
+    const underCorner = (
+      pred: (c: (typeof droppableContainers)[number]) => boolean,
+    ) =>
+      droppableContainers
+        .filter(pred)
+        .filter((c) => {
+          const rect = droppableRects.get(c.id);
+          return (
+            rect &&
+            corner.x >= rect.left &&
+            corner.x <= rect.left + rect.width &&
+            corner.y >= rect.top &&
+            corner.y <= rect.top + rect.height
+          );
+        })
+        .map((c) => ({ id: c.id, data: { value: 1 } }));
+
+    const cards = underCorner((c) => Boolean(c.data.current?.task));
+    if (cards.length > 0) return cards;
+
+    const hit = underCorner(
+      (c) => typeof c.data.current?.quadrant === "number",
+    );
     if (hit.length > 0) return hit;
   }
 
@@ -86,6 +99,7 @@ export function Workspace({
 }) {
   const mobileTab = useUIStore((s) => s.mobileTab);
   const setMobileTab = useUIStore((s) => s.setMobileTab);
+  const queryClient = useQueryClient();
   const updateTask = useUpdateTask();
   const scheduleTask = useScheduleTask();
   const moveBlock = useMoveBlock();
@@ -93,15 +107,15 @@ export function Workspace({
 
   // Mouse/pen: small movement threshold so clicks still open the task.
   // Touch: long-press to lift, so scrolling still works (FR-B3).
-  // Keyboard: focus the drag handle, Space to lift, arrows jump between
-  // containers, Space to drop (NFR-4).
+  // Keyboard: focus the drag handle, Space to lift, Up/Down to reorder within
+  // a list, Left/Right to jump between containers, Space to drop (NFR-4).
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
     useSensor(TouchSensor, {
       activationConstraint: { delay: 200, tolerance: 8 },
     }),
     useSensor(KeyboardSensor, {
-      coordinateGetter: containerKeyboardCoordinates,
+      coordinateGetter: matrixKeyboardCoordinates,
     }),
   );
 
@@ -142,10 +156,56 @@ export function Workspace({
       return;
     }
 
+    if (!task) return;
+
+    // Neighbour lookup for fractional positions: the target quadrant's
+    // cards in display order (the dragged card stays in the list so
+    // computeDropPosition can tell "moving down" from "moving up").
+    const all = queryClient.getQueryData<Task[]>(taskKeys.all) ?? [];
+    const quadrantList = (quadrant: QuadrantId) =>
+      all
+        .filter(
+          (t) =>
+            t.quadrant === quadrant &&
+            (t.status === "open" || t.status === "in_progress"),
+        )
+        .sort((a, b) => a.position - b.position);
+
+    // Dropped on another card → reorder (same quadrant) or move into that
+    // card's slot (other quadrant).
+    const overTask = over.task as Task | undefined;
+    if (overTask && overTask.id !== task.id) {
+      const patch =
+        overTask.quadrant === task.quadrant
+          ? {
+              position: computeDropPosition(
+                quadrantList(task.quadrant),
+                task.id,
+                overTask.id,
+              ),
+            }
+          : {
+              quadrant: overTask.quadrant,
+              position: computeDropPosition(
+                quadrantList(overTask.quadrant),
+                task.id,
+                overTask.id,
+              ),
+            };
+      updateTask.mutate({ id: task.id, patch });
+      return;
+    }
+
     const quadrant = over.quadrant as QuadrantId | undefined;
     if (task && quadrant !== undefined && quadrant !== task.quadrant) {
       // Optimistic cache update lives in useUpdateTask (rollback on error).
-      updateTask.mutate({ id: task.id, patch: { quadrant } });
+      updateTask.mutate({
+        id: task.id,
+        patch: {
+          quadrant,
+          position: computeDropPosition(quadrantList(quadrant), task.id, null),
+        },
+      });
     }
   }
 

@@ -1,6 +1,10 @@
 "use client";
 
 import { useDroppable } from "@dnd-kit/core";
+import {
+  SortableContext,
+  verticalListSortingStrategy,
+} from "@dnd-kit/sortable";
 import { TriangleAlertIcon } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
@@ -32,7 +36,9 @@ export function QuadrantSection({
       ref={setNodeRef}
       aria-label={`Quadrant ${quadrantId}: ${style.label}`}
       className={cn(
-        "flex min-h-0 flex-col rounded-lg border transition-shadow",
+        // Below lg the box grows with its content and the pane scrolls;
+        // on desktop the grid is fixed-height and the list scrolls inside.
+        "flex flex-col rounded-lg border transition-shadow lg:min-h-0",
         style.container,
         isOver && cn("ring-2", style.ring),
       )}
@@ -68,16 +74,24 @@ export function QuadrantSection({
         </div>
       )}
 
-      <div className="flex-1 space-y-2 overflow-y-auto px-3 pb-3" tabIndex={0}>
-        {quadrantTasks.length === 0 ? (
-          <p className="flex min-h-12 items-center justify-center py-2 text-center text-xs text-balance text-zinc-600 dark:text-zinc-300">
-            {style.emptyHint}
-          </p>
-        ) : (
-          quadrantTasks.map((task, i) => (
-            <TaskCard key={task.id} task={task} index={i} />
-          ))
-        )}
+      <div
+        className="space-y-2 px-3 pb-3 lg:min-h-0 lg:flex-1 lg:overflow-y-auto"
+        tabIndex={0}
+      >
+        <SortableContext
+          items={quadrantTasks.map((t) => t.id)}
+          strategy={verticalListSortingStrategy}
+        >
+          {quadrantTasks.length === 0 ? (
+            <p className="flex min-h-12 items-center justify-center py-2 text-center text-xs text-balance text-zinc-600 dark:text-zinc-300">
+              {style.emptyHint}
+            </p>
+          ) : (
+            quadrantTasks.map((task, i) => (
+              <TaskCard key={task.id} task={task} index={i} />
+            ))
+          )}
+        </SortableContext>
       </div>
     </section>
   );

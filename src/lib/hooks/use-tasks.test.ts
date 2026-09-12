@@ -15,6 +15,7 @@ const base: Task = {
   est_minutes: null,
   type: "task",
   repeats: "none",
+  position: 0,
   created_at: "2026-09-05T10:00:00Z",
   updated_at: "2026-09-05T10:00:00Z",
 };

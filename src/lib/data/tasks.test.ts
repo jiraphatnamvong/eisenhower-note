@@ -18,7 +18,9 @@ function mockClient(result: Result) {
     "neq",
     "in",
     "order",
+    "limit",
     "single",
+    "maybeSingle",
   ]) {
     builder[m] = vi.fn(() => builder);
   }
@@ -42,6 +44,7 @@ const taskRow: Task = {
   est_minutes: null,
   type: "task",
   repeats: "none",
+  position: 1024,
   created_at: "2026-09-05T10:00:00Z",
   updated_at: "2026-09-05T10:00:00Z",
 };
@@ -68,10 +71,13 @@ describe("listTasks", () => {
 });
 
 describe("createTask", () => {
-  it("inserts only the trimmed title (inbox quadrant is the DB default)", async () => {
+  it("inserts the trimmed title positioned after the user's last task", async () => {
     const { client, builder } = mockClient({ data: taskRow, error: null });
     const task = await createTask({ title: "  Renew passport  " }, client);
-    expect(builder.insert).toHaveBeenCalledWith({ title: "Renew passport" });
+    expect(builder.insert).toHaveBeenCalledWith({
+      title: "Renew passport",
+      position: 2048, // mock resolves the max-position lookup with taskRow
+    });
     expect(task).toEqual(taskRow);
   });
 });

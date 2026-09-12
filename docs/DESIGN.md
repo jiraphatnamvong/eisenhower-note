@@ -207,6 +207,7 @@ Mobile timeboxing picker (FR-B4):
 │ status      enum            │  ← open | in_progress | done | archived
 │ deadline    date NULL       │         │ end_at        timestamptz│
 │ est_minutes smallint NULL   │         │ recurrence    enum       │
+│ position    float8 NOT NULL │  ← manual order within a quadrant
 │ created_at  timestamptz     │         │   none|daily|weekly      │
 │ updated_at  timestamptz     │         │ created_at    timestamptz│
 └───────┬─────────────────────┘         └─────────────────────────┘

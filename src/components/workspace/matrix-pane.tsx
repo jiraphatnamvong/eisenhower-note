@@ -1,6 +1,10 @@
 "use client";
 
 import { useDroppable } from "@dnd-kit/core";
+import {
+  SortableContext,
+  verticalListSortingStrategy,
+} from "@dnd-kit/sortable";
 import { InboxIcon } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
@@ -21,9 +25,11 @@ export function MatrixPane({ notice }: { notice: WorkspaceNotice }) {
   useTasksRealtime();
 
   const tasks = tasksQuery.data ?? [];
-  const active = tasks.filter(
-    (t) => t.status === "open" || t.status === "in_progress",
-  );
+  // Sort by position so optimistic reorder patches show immediately (the
+  // cached array order only refreshes on the next fetch).
+  const active = tasks
+    .filter((t) => t.status === "open" || t.status === "in_progress")
+    .sort((a, b) => a.position - b.position);
   const inbox = active.filter((t) => t.quadrant === 0);
 
   return (
@@ -101,16 +107,21 @@ function InboxSection({ tasks }: { tasks: Task[] }) {
         </div>
         <div className="space-y-2 px-3 pb-3">
           <QuickAdd />
-          {tasks.length === 0 ? (
-            <p className="text-muted-foreground flex items-center justify-center gap-1.5 py-2 text-center text-xs">
-              <InboxIcon className="size-3.5" />
-              Inbox zero ✨ — dump a thought above, sort it later.
-            </p>
-          ) : (
-            tasks.map((task, i) => (
-              <TaskCard key={task.id} task={task} index={i} />
-            ))
-          )}
+          <SortableContext
+            items={tasks.map((t) => t.id)}
+            strategy={verticalListSortingStrategy}
+          >
+            {tasks.length === 0 ? (
+              <p className="text-muted-foreground flex items-center justify-center gap-1.5 py-2 text-center text-xs">
+                <InboxIcon className="size-3.5" />
+                Inbox zero ✨ — dump a thought above, sort it later.
+              </p>
+            ) : (
+              tasks.map((task, i) => (
+                <TaskCard key={task.id} task={task} index={i} />
+              ))
+            )}
+          </SortableContext>
         </div>
       </div>
     </div>
