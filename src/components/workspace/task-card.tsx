@@ -27,15 +27,16 @@ const COMPLETE_ANIMATION_MS = 220;
 export function TaskCard({ task, index = 0 }: { task: Task; index?: number }) {
   const openTask = useUIStore((s) => s.openTask);
   const openSchedulePicker = useUIStore((s) => s.openSchedulePicker);
-  const calendarAnchorMs = useUIStore((s) => s.calendarAnchorMs);
   const updateTask = useUpdateTask();
   const notifyFutureBlocks = useFutureBlocksToast();
   const [completing, setCompleting] = useState(false);
   const { attributes, listeners, setNodeRef, transform, isDragging } =
     useSortable({ id: task.id, data: { task } });
 
-  // Badge showing the task's next slot in the currently viewed week.
-  const weekStart = startOfWeek(new Date(calendarAnchorMs), {
+  // Badge + check-off anchor to the real current week — not the week the
+  // calendar pane happens to be viewing, so paging the calendar never
+  // rewrites the card.
+  const weekStart = startOfWeek(new Date(), {
     weekStartsOn: 1,
   });
   const { data: blocks } = useBlocks(weekStart);
