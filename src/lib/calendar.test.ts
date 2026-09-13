@@ -171,6 +171,7 @@ describe("scheduledLabel", () => {
       "t1",
       [block({})],
       new Date("2026-09-07T00:00:00"),
+      new Date("2026-09-07T08:00:00"), // Monday morning
     );
     expect(label).toBe("Mon 9:00");
   });
@@ -185,9 +186,43 @@ describe("scheduledLabel", () => {
     const label = scheduledLabel(
       "t1",
       [block({ recurrence: "daily" })],
-      new Date("2026-09-09T00:00:00"), // range starts Wednesday
+      new Date("2026-09-07T00:00:00"),
+      new Date("2026-09-09T08:00:00"), // Wednesday
     );
     expect(label).toBe("Wed 9:00");
+  });
+
+  it("rolls a weekly series to next week once this week's slot has passed", () => {
+    // Weekly block on Saturday; today is Sunday — the badge must show the
+    // upcoming Saturday, not yesterday's occurrence.
+    const label = scheduledLabel(
+      "t1",
+      [
+        block({
+          recurrence: "weekly",
+          start_at: "2026-09-12T09:00:00", // Saturday
+          end_at: "2026-09-12T10:00:00",
+        }),
+      ],
+      new Date("2026-09-07T00:00:00"), // current week (Mon)
+      new Date("2026-09-13T08:00:00"), // Sunday
+    );
+    expect(label).toBe("Sat 9:00");
+  });
+
+  it("still shows a past one-off block from this week", () => {
+    const label = scheduledLabel(
+      "t1",
+      [
+        block({
+          start_at: "2026-09-08T09:00:00", // Tuesday, already past
+          end_at: "2026-09-08T10:00:00",
+        }),
+      ],
+      new Date("2026-09-07T00:00:00"),
+      new Date("2026-09-13T08:00:00"), // Sunday
+    );
+    expect(label).toBe("Tue 9:00");
   });
 });
 

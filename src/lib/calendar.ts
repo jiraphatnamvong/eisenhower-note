@@ -245,20 +245,27 @@ export function blockTimeRange(start: Date, end: Date): string {
 }
 
 /**
- * Short badge text for a task's next scheduled slot within the 7 days from
- * `rangeStart` (e.g. "Tue 9:00"), or null when unscheduled.
+ * Short badge text for a task's next scheduled slot (e.g. "Tue 9:00"), or
+ * null when unscheduled. "Next" means the first occurrence at/after today —
+ * a recurring block whose slot already passed this week rolls to the next
+ * one (hence the 14-day expansion). A one-off block from earlier this week
+ * still shows its (past) slot rather than vanishing.
  */
 export function scheduledLabel(
   taskId: string,
   blocks: Block[],
   rangeStart: Date,
+  now: Date = new Date(),
 ): string | null {
   const occurrences = expandBlocks(
     blocks,
     rangeStart,
-    addDays(rangeStart, 7),
+    addDays(rangeStart, 14),
   ).filter((b) => b.task_id === taskId);
-  const next = occurrences[0];
+  const todayStart = new Date(now);
+  todayStart.setHours(0, 0, 0, 0);
+  const next =
+    occurrences.find((b) => b.occurrenceStart >= todayStart) ?? occurrences[0];
   if (!next) return null;
   const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
   const d = next.occurrenceStart;
