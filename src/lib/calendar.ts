@@ -8,8 +8,8 @@ import {
 import type { Block, Task } from "@/lib/data";
 
 // Time-axis constants for the custom week/day grid (ADR-001).
-export const HOUR_START = 6; // 6:00
-export const HOUR_END = 22; // 22:00
+export const HOUR_START = 0; // 0:00 — full 24-hour axis
+export const HOUR_END = 24; // 24:00
 export const PX_PER_HOUR = 56; // matches h-14 rows
 export const SNAP_MINUTES = 30;
 export const DEFAULT_DURATION_MIN = 60;
@@ -43,14 +43,18 @@ export function blockGeometry(
   end: Date,
 ): { top: number; height: number } {
   const axisMinutes = (HOUR_END - HOUR_START) * 60;
+  const wall = (d: Date) => (d.getHours() - HOUR_START) * 60 + d.getMinutes();
   const startMin = Math.min(
-    Math.max((start.getHours() - HOUR_START) * 60 + start.getMinutes(), 0),
+    Math.max(wall(start), 0),
     axisMinutes - SNAP_MINUTES,
   );
-  const endMin = Math.min(
-    Math.max((end.getHours() - HOUR_START) * 60 + end.getMinutes(), 0),
-    axisMinutes,
-  );
+  // An end at/after midnight (00:00 next day) must map to the axis end,
+  // not to wall-clock 0.
+  let endMin = wall(end);
+  if (end.getTime() > start.getTime() && endMin <= wall(start)) {
+    endMin += 24 * 60;
+  }
+  endMin = Math.min(Math.max(endMin, 0), axisMinutes);
   const durationMin = Math.max(endMin - startMin, SNAP_MINUTES);
   return {
     top: startMin * PX_PER_MINUTE,

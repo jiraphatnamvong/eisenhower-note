@@ -38,22 +38,32 @@ describe("snapToInterval", () => {
 });
 
 describe("blockGeometry", () => {
-  it("positions a block below the axis start (6:00) proportionally", () => {
-    // 9:30–10:30 → 3.5h below axis start, 1h tall.
+  it("positions a block below the axis start (0:00) proportionally", () => {
+    // 9:30–10:30 → 9.5h below axis start, 1h tall.
     const { top, height } = blockGeometry(
       new Date("2026-09-07T09:30:00"),
       new Date("2026-09-07T10:30:00"),
     );
-    expect(top).toBe(3.5 * PX_PER_HOUR);
+    expect(top).toBe(9.5 * PX_PER_HOUR);
     expect(height).toBe(PX_PER_HOUR);
   });
 
-  it("clamps blocks starting before the axis", () => {
-    const { top } = blockGeometry(
-      new Date("2026-09-07T04:00:00"),
-      new Date("2026-09-07T07:00:00"),
+  it("renders a block ending at midnight through to the axis end", () => {
+    const { top, height } = blockGeometry(
+      new Date("2026-09-07T23:00:00"),
+      new Date("2026-09-08T00:00:00"),
     );
-    expect(top).toBe(0);
+    expect(top).toBe(23 * PX_PER_HOUR);
+    expect(height).toBe(PX_PER_HOUR);
+  });
+
+  it("clamps blocks ending past midnight into the axis", () => {
+    const { top, height } = blockGeometry(
+      new Date("2026-09-07T23:30:00"),
+      new Date("2026-09-08T00:30:00"),
+    );
+    expect(top).toBe(23.5 * PX_PER_HOUR);
+    expect(height).toBe(PX_PER_HOUR / 2);
   });
 
   it("enforces a minimum visible height of 30 minutes", () => {
