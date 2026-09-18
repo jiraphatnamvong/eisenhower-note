@@ -48,3 +48,7 @@ playwright-report/
 
 # Supabase CLI local state
 supabase/.temp/
+
+# AI tool harness state (impeccable skill installs)
+.claude/
+.cursor/
