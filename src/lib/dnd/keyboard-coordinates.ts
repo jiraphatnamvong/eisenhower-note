@@ -53,7 +53,7 @@ export const containerKeyboardCoordinates: KeyboardCoordinateGetter = (
 };
 
 /** Up/Down during a keyboard drag: aim at the next/previous card in the
- *  dragged card's quadrant, so Space drops it into a new position. */
+ *  dragged card's list (its quadrant, or the routines lane). */
 export const reorderKeyboardCoordinates: KeyboardCoordinateGetter = (
   event,
   {
@@ -77,7 +77,10 @@ export const reorderKeyboardCoordinates: KeyboardCoordinateGetter = (
         s.task &&
         s.rect &&
         s.task.id !== activeTask.id &&
-        s.task.quadrant === activeTask.quadrant,
+        // Routines reorder in their own lane, one-offs in their quadrant.
+        (s.task.type === "routine") === (activeTask.type === "routine") &&
+        (activeTask.type === "routine" ||
+          s.task.quadrant === activeTask.quadrant),
       ),
     )
     .sort((a, b) => a.rect.top - b.rect.top);

@@ -21,6 +21,7 @@ import type { QuadrantId, Task } from "@/lib/data";
 import { matrixKeyboardCoordinates } from "@/lib/dnd/keyboard-coordinates";
 import { taskKeys, useUpdateTask } from "@/lib/hooks/use-tasks";
 import { computeDropPosition } from "@/lib/ordering";
+import { isRoutine } from "@/lib/routines";
 
 import { MatrixPane } from "./matrix-pane";
 import { TaskCardBody } from "./task-card";
@@ -102,23 +103,44 @@ export function Workspace() {
     const task = data?.task as Task | undefined;
     if (!task) return;
 
-    // Neighbour lookup for fractional positions: the target quadrant's
-    // cards in display order (the dragged card stays in the list so
+    // Neighbour lookup for fractional positions: the target list's cards in
+    // display order — quadrants hold one-off tasks only; routines live in
+    // their own lane (the dragged card stays in the list so
     // computeDropPosition can tell "moving down" from "moving up").
     const all = queryClient.getQueryData<Task[]>(taskKeys.all) ?? [];
     const quadrantList = (quadrant: QuadrantId) =>
       all
         .filter(
           (t) =>
+            !isRoutine(t) &&
             t.quadrant === quadrant &&
             (t.status === "open" || t.status === "in_progress"),
         )
         .sort((a, b) => a.position - b.position);
+    const routineList = () =>
+      all
+        .filter(
+          (t) =>
+            isRoutine(t) && (t.status === "open" || t.status === "in_progress"),
+        )
+        .sort((a, b) => a.position - b.position);
 
-    // Dropped on another card → reorder (same quadrant) or move into that
-    // card's slot (other quadrant).
+    // Dropped on another card → reorder (same list) or move into that
+    // card's quadrant (one-off tasks only — a routine dropped on a quadrant
+    // card does not join the grid).
     const overTask = over.task as Task | undefined;
     if (overTask && overTask.id !== task.id) {
+      if (isRoutine(task)) {
+        if (!isRoutine(overTask)) return; // routines only reorder in the lane
+        updateTask.mutate({
+          id: task.id,
+          patch: {
+            position: computeDropPosition(routineList(), task.id, overTask.id),
+          },
+        });
+        return;
+      }
+      if (isRoutine(overTask)) return; // lane cards are not drop targets
       const patch =
         overTask.quadrant === task.quadrant
           ? {
@@ -139,6 +161,8 @@ export function Workspace() {
       updateTask.mutate({ id: task.id, patch });
       return;
     }
+
+    if (isRoutine(task)) return; // quadrant containers are not routine targets
 
     const quadrant = over.quadrant as QuadrantId | undefined;
     if (quadrant !== undefined && quadrant !== task.quadrant) {

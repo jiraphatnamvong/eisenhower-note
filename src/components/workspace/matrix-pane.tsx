@@ -5,12 +5,13 @@ import {
   SortableContext,
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
-import { InboxIcon, SparklesIcon } from "lucide-react";
+import { InboxIcon, RepeatIcon, SparklesIcon } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import type { Task } from "@/lib/data";
 import { useTasks } from "@/lib/hooks/use-tasks";
 import { useTasksRealtime } from "@/lib/hooks/use-tasks-realtime";
+import { isRoutine } from "@/lib/routines";
 import { cn } from "@/lib/utils";
 
 import { QuickAdd } from "./quick-add";
@@ -29,11 +30,16 @@ export function MatrixPane() {
   const active = tasks
     .filter((t) => t.status === "open" || t.status === "in_progress")
     .sort((a, b) => a.position - b.position);
-  const inbox = active.filter((t) => t.quadrant === 0);
+  // Routines are recurring commitments, not decisions — they live in their
+  // own lane, out of the priority grid (2026-09: no 5th quadrant).
+  const routines = active.filter(isRoutine);
+  const oneOff = active.filter((t) => !isRoutine(t));
+  const inbox = oneOff.filter((t) => t.quadrant === 0);
 
   return (
     <div className="mx-auto flex min-h-0 w-full max-w-6xl flex-1 flex-col">
       <InboxSection tasks={inbox} />
+      {routines.length > 0 && <RoutinesSection tasks={routines} />}
 
       {/* Quadrants */}
       <div
@@ -41,7 +47,7 @@ export function MatrixPane() {
         tabIndex={0}
       >
         {([1, 2, 3, 4] as const).map((id) => (
-          <QuadrantSection key={id} quadrantId={id} tasks={active} />
+          <QuadrantSection key={id} quadrantId={id} tasks={oneOff} />
         ))}
       </div>
 
@@ -103,6 +109,40 @@ function InboxSection({ tasks }: { tasks: Task[] }) {
                 <TaskCard key={task.id} task={task} index={i} />
               ))
             )}
+          </SortableContext>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** Recurring commitments live here — sortable among themselves, but the lane
+ *  is not a drop target and routines can't drop into quadrants (a routine's
+ *  cadence, not a priority box, defines it). */
+function RoutinesSection({ tasks }: { tasks: Task[] }) {
+  return (
+    <div className="shrink-0 p-3 pb-1">
+      <div
+        aria-label="Routines"
+        className="bg-card rounded-lg border shadow-sm"
+      >
+        <div className="flex items-center justify-between px-3 py-2">
+          <h2 className="text-muted-foreground flex items-center gap-1.5 text-xs font-bold tracking-wider uppercase">
+            <RepeatIcon className="size-3.5" />
+            Routines
+          </h2>
+          <Badge variant="secondary" className="rounded-full">
+            {tasks.length}
+          </Badge>
+        </div>
+        <div className="space-y-2 px-3 pb-3">
+          <SortableContext
+            items={tasks.map((t) => t.id)}
+            strategy={verticalListSortingStrategy}
+          >
+            {tasks.map((task, i) => (
+              <TaskCard key={task.id} task={task} index={i} />
+            ))}
           </SortableContext>
         </div>
       </div>
