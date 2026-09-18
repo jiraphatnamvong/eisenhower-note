@@ -20,11 +20,11 @@ Success is measurable: capture < 3s, triage < 3s, timebox in one drag / two taps
 
 ## Positioning
 
-Single-user and opinionated: no collaboration, no project-management sprawl, no external calendar sync in v1. The mechanism a neighboring todo app cannot truthfully copy is the literal gesture from priority to scheduled time in one view.
+Single-user and opinionated: no collaboration, no project-management sprawl, no external calendar sync in v1. Four focused pages (Matrix, Notes, Calendar, Dashboard) instead of one crowded workspace (v2, 2026-09). Timeboxing is explicit — start/end times on the task — chosen over drag-to-calendar for clarity.
 
 ## Operating Context
 
-Daily rituals: dump thoughts into the inbox, fast triage (keyboard on desktop, one-tap on phone), drag tasks onto the week, check off routines per day. Weekly review with analytics (Q2 Focus Score). Used on desktop and phone browsers; requires an internet connection in v1 (offline deferred by design).
+Daily rituals: dump thoughts into the inbox, fast triage (keyboard on desktop, one-tap on phone), schedule tasks by setting start/end times, jot free-form notes, check off routines per day. The dashboard answers "what needs attention right now" (due & overdue, today's schedule and routines). Used on desktop and phone browsers; requires an internet connection in v1 (offline deferred by design).
 
 ## Capabilities and Constraints
 

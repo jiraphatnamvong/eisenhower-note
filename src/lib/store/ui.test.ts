@@ -10,12 +10,10 @@ describe("UI store", () => {
     expect(useUIStore.getState().selectedTaskId).toBeNull();
   });
 
-  it("requestQuickAddFocus switches to the matrix tab and bumps the token", () => {
+  it("requestQuickAddFocus bumps the token", () => {
     const store = useUIStore.getState();
-    store.setMobileTab("calendar");
     const before = useUIStore.getState().quickAddFocusToken;
     store.requestQuickAddFocus();
-    expect(useUIStore.getState().mobileTab).toBe("matrix");
     expect(useUIStore.getState().quickAddFocusToken).toBe(before + 1);
   });
 });

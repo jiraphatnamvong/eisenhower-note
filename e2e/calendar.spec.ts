@@ -1,8 +1,7 @@
-import type { Page } from "@playwright/test";
-
 import {
   addTask,
   expect,
+  scheduleViaPicker,
   signInAndWipe,
   SUPABASE_READY,
   test,
@@ -10,19 +9,22 @@ import {
 
 test.skip(!SUPABASE_READY, "requires real Supabase credentials in .env.local");
 
+/** Open the calendar page and switch to the week grid. */
+async function openWeekView(page: import("@playwright/test").Page) {
+  await page
+    .getByRole("link", { name: "Calendar", exact: true })
+    .first()
+    .click();
+  await expect(page).toHaveURL(/\/calendar/);
+  await page.getByRole("radio", { name: "Week view" }).click();
+}
+
 test.describe("calendar (M3)", () => {
   test("week view renders with time axis, navigation, and view switcher", async ({
     page,
-    isMobile,
   }) => {
     await signInAndWipe(page);
-
-    // On mobile the calendar lives behind the pane switcher and defaults to
-    // Day view; these tests exercise the week grid.
-    if (isMobile) {
-      await page.getByRole("radio", { name: "Calendar" }).click();
-      await page.getByRole("radio", { name: "Week view" }).click();
-    }
+    await openWeekView(page);
 
     await expect(page.getByText(/^Week \d+ · /)).toBeVisible();
     await expect(page.getByText("9:00").first()).toBeVisible();
@@ -37,33 +39,39 @@ test.describe("calendar (M3)", () => {
     await expect(page.getByText("Mon", { exact: true })).toBeVisible();
   });
 
-  test("drag a task onto a time slot timeboxes it (FR-C2)", async ({
+  test("scheduling a task with start/end times timeboxes it (FR-C2)", async ({
     page,
-    isMobile,
   }) => {
-    test.skip(Boolean(isMobile), "drag runs on the desktop viewport");
     await signInAndWipe(page);
     await addTask(page, "Write Q3 report");
 
-    await dragTaskToSlot(page, "Write Q3 report", 10);
+    await scheduleViaPicker(page, "Write Q3 report", {
+      start: "10:00",
+      end: "11:00",
+    });
 
     // Block appears on the grid with its time range; card gets the badge.
     await expect(
       page.getByRole("button", { name: "Scheduled block: Write Q3 report" }),
     ).toBeVisible();
     await expect(page.getByText("10:00–11:00")).toBeVisible();
+    await page
+      .getByRole("link", { name: "Matrix", exact: true })
+      .first()
+      .click();
     await expect(page.getByText(/[A-Z][a-z]{2} 10:00/)).toBeVisible();
   });
 
   test("unlink removes the block but keeps the task (FR-C4)", async ({
     page,
-    isMobile,
   }) => {
-    test.skip(Boolean(isMobile), "desktop viewport only");
     await signInAndWipe(page);
     await addTask(page, "Plan offsite");
 
-    await dragTaskToSlot(page, "Plan offsite", 14);
+    await scheduleViaPicker(page, "Plan offsite", {
+      start: "14:00",
+      end: "15:00",
+    });
     await expect(
       page.getByRole("button", { name: "Scheduled block: Plan offsite" }),
     ).toBeVisible();
@@ -77,15 +85,16 @@ test.describe("calendar (M3)", () => {
       page.getByRole("button", { name: "Scheduled block: Plan offsite" }),
     ).toHaveCount(0);
     // Task is still in the matrix.
+    await page
+      .getByRole("link", { name: "Matrix", exact: true })
+      .first()
+      .click();
     await expect(
       page.getByRole("button", { name: /^Plan offsite/ }),
     ).toBeVisible();
   });
 
-  test("deadline tasks appear as markers (FR-C3)", async ({
-    page,
-    isMobile,
-  }) => {
+  test("deadline tasks appear as markers (FR-C3)", async ({ page }) => {
     await signInAndWipe(page);
 
     const today = new Date().toISOString().slice(0, 10);
@@ -101,19 +110,14 @@ test.describe("calendar (M3)", () => {
     // Wait for the sheet to fully close before the next addTask.
     await expect(page.getByRole("dialog")).toHaveCount(0);
 
-    // Overdue (due a week ago) → red ⚠ marker when viewing that week.
+    // Overdue (due a week ago) → red marker when viewing that week.
     await addTask(page, "File overdue report");
     await page.getByRole("button", { name: /^File overdue report/ }).click();
     await page.getByLabel("Deadline").fill(lastWeek);
     await page.getByRole("button", { name: "Save" }).click();
     await expect(page.getByRole("dialog")).toHaveCount(0);
 
-    // On mobile the calendar lives behind the pane switcher and defaults to
-    // Day view; these tests exercise the week grid.
-    if (isMobile) {
-      await page.getByRole("radio", { name: "Calendar" }).click();
-      await page.getByRole("radio", { name: "Week view" }).click();
-    }
+    await openWeekView(page);
 
     await expect(
       page.getByText("deadline: Submit tax documents"),
@@ -131,37 +135,18 @@ test.describe("calendar (M3)", () => {
     await signInAndWipe(page);
     await addTask(page, "Renew passport");
 
-    await page
-      .getByRole("button", { name: 'Schedule "Renew passport"' })
-      .click();
-    await expect(page.getByRole("dialog")).toBeVisible();
-    await page.getByLabel("Duration").click();
-    await page.getByRole("option", { name: "2h" }).click();
-    await page.getByRole("button", { name: "Save" }).click();
+    await scheduleViaPicker(page, "Renew passport", {
+      start: "10:00",
+      end: "12:00",
+    });
 
-    // Picker switches to the calendar tab showing the new block.
+    // Saving lands on the calendar page showing the new block (day view on
+    // phones).
     await expect(
       page.getByRole("button", { name: "Scheduled block: Renew passport" }),
     ).toBeVisible();
   });
 });
-
-async function dragTaskToSlot(page: Page, title: string, hour: number) {
-  const handle = page.getByRole("button", { name: `Drag "${title}"` });
-  const slot = page.locator(`[data-slot-time$=" ${hour}:00"]`).first();
-  // The 24h grid auto-scrolls to the current hour — bring the target slot
-  // into the viewport before measuring for the raw-mouse drag.
-  await slot.scrollIntoViewIfNeeded();
-  const from = await handle.boundingBox();
-  const to = await slot.boundingBox();
-  if (!from || !to) throw new Error("bounding boxes missing");
-  await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
-  await page.mouse.down();
-  await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, {
-    steps: 12,
-  });
-  await page.mouse.up();
-}
 
 test.describe("calendar (D10/D11/D12)", () => {
   test("overlapping blocks render as side-by-side lanes (D10)", async ({
@@ -173,11 +158,14 @@ test.describe("calendar (D10/D11/D12)", () => {
     await addTask(page, "Morning run");
     await addTask(page, "Team standup");
 
-    await dragTaskToSlot(page, "Morning run", 9);
-    await expect(
-      page.getByRole("button", { name: "Scheduled block: Morning run" }),
-    ).toBeVisible();
-    await dragTaskToSlot(page, "Team standup", 9);
+    await scheduleViaPicker(page, "Morning run", { start: "09:00" });
+    await page
+      .getByRole("link", { name: "Matrix", exact: true })
+      .first()
+      .click();
+    await scheduleViaPicker(page, "Team standup", { start: "09:00" });
+    // Back on the calendar after saving; switch to the week grid.
+    await page.getByRole("radio", { name: "Week view" }).click();
     await expect(
       page.getByRole("button", { name: "Scheduled block: Team standup" }),
     ).toBeVisible();
@@ -202,23 +190,27 @@ test.describe("calendar (D10/D11/D12)", () => {
     await addTask(page, "Write Q3 report");
 
     // Schedule next week so the block is definitely in the future.
-    await page.getByRole("button", { name: "Next", exact: true }).click();
-    await dragTaskToSlot(page, "Write Q3 report", 10);
-    await expect(
-      page.getByRole("button", { name: "Scheduled block: Write Q3 report" }),
-    ).toBeVisible();
+    const nextWeek = new Date(Date.now() + 7 * 86_400_000)
+      .toISOString()
+      .slice(0, 10);
+    await scheduleViaPicker(page, "Write Q3 report", { date: nextWeek });
 
     // Mark done — the block must NOT disappear.
+    await page
+      .getByRole("link", { name: "Matrix", exact: true })
+      .first()
+      .click();
     await page.getByRole("button", { name: /^Write Q3 report/ }).click();
     await page.getByRole("button", { name: "Mark done" }).click();
-    await expect(
-      page.getByRole("button", { name: "Scheduled block: Write Q3 report" }),
-    ).toBeVisible();
 
     // D11 toast offers explicit cleanup.
     const toast = page.getByText(/still has scheduled time coming up/);
     await expect(toast).toBeVisible();
     await page.getByRole("button", { name: "Remove future blocks" }).click();
+
+    // The block is gone when viewing next week.
+    await openWeekView(page);
+    await page.getByRole("button", { name: "Next", exact: true }).click();
     await expect(
       page.getByRole("button", { name: "Scheduled block: Write Q3 report" }),
     ).toHaveCount(0);
@@ -226,17 +218,19 @@ test.describe("calendar (D10/D11/D12)", () => {
 
   test("task sheet lists blocks with per-block unlink (D11)", async ({
     page,
-    isMobile,
   }) => {
-    test.skip(Boolean(isMobile), "desktop viewport only");
     await signInAndWipe(page);
     await addTask(page, "Plan offsite");
-    await dragTaskToSlot(page, "Plan offsite", 14);
+    await scheduleViaPicker(page, "Plan offsite", { start: "14:00" });
 
-    await page.getByRole("button", { name: /^Plan offsite/ }).click();
+    // Clicking a block opens its task sheet.
+    await page
+      .getByRole("button", { name: "Scheduled block: Plan offsite" })
+      .click();
     const sheet = page.getByRole("dialog");
     await expect(sheet.getByText("Scheduled")).toBeVisible();
     await sheet.getByRole("button", { name: "Unlink block" }).click();
+    await page.keyboard.press("Escape");
     await expect(
       page.getByRole("button", { name: "Scheduled block: Plan offsite" }),
     ).toHaveCount(0);

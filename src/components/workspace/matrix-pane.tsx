@@ -16,11 +16,10 @@ import { cn } from "@/lib/utils";
 import { QuickAdd } from "./quick-add";
 import { QuadrantSection } from "./quadrant-section";
 import { TaskCard } from "./task-card";
-import type { WorkspaceNotice } from "./workspace";
 
-// The DndContext lives in Workspace so matrix cards can also drop onto
-// calendar time slots (FR-C2).
-export function MatrixPane({ notice }: { notice: WorkspaceNotice }) {
+// The DndContext lives in Workspace so cards can drop between quadrants and
+// reorder within them.
+export function MatrixPane() {
   const tasksQuery = useTasks();
   useTasksRealtime();
 
@@ -33,24 +32,7 @@ export function MatrixPane({ notice }: { notice: WorkspaceNotice }) {
   const inbox = active.filter((t) => t.quadrant === 0);
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
-      {notice && (
-        <div
-          role="alert"
-          className="m-3 mb-0 shrink-0 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800 dark:border-amber-900/50 dark:bg-amber-950/40 dark:text-amber-300"
-        >
-          {notice === "not-configured" ? (
-            <>
-              Supabase is not configured — set real credentials in{" "}
-              <code>.env.local</code> (see <code>docs/SUPABASE_SETUP.md</code>).
-              Task data won’t load until then.
-            </>
-          ) : (
-            "Can’t reach Supabase right now. Your data is safe; retry below."
-          )}
-        </div>
-      )}
-
+    <div className="mx-auto flex min-h-0 w-full max-w-6xl flex-1 flex-col">
       <InboxSection tasks={inbox} />
 
       {/* Quadrants */}

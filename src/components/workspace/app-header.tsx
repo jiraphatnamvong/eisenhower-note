@@ -1,14 +1,15 @@
 "use client";
 
 import {
-  ChartColumnIcon,
   MoonIcon,
   PlusIcon,
+  RadarIcon,
   SearchIcon,
   SunIcon,
   ZapIcon,
 } from "lucide-react";
 import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
 import { useTransition } from "react";
 
@@ -32,6 +33,8 @@ export function AppHeader({ userEmail }: { userEmail: string | null }) {
   const requestQuickAddFocus = useUIStore((s) => s.requestQuickAddFocus);
   const setPaletteOpen = useUIStore((s) => s.setPaletteOpen);
   const [signingOut, startSignOut] = useTransition();
+  const router = useRouter();
+  const pathname = usePathname();
   const { data: tasks } = useTasks();
   const inboxCount = triageQueue(tasks ?? []).length;
   // Dropdown content renders on open (client-only), so no hydration gate
@@ -40,16 +43,26 @@ export function AppHeader({ userEmail }: { userEmail: string | null }) {
 
   const initial = (userEmail?.[0] ?? "?").toUpperCase();
 
+  // Capture lives on the matrix page — go there first when elsewhere.
+  function onNewTask() {
+    requestQuickAddFocus();
+    if (pathname !== "/") router.push("/");
+  }
+
   return (
     <header className="bg-card flex shrink-0 items-center gap-3 border-b px-4 py-2.5">
-      <div className="flex items-center gap-2 text-lg font-bold tracking-tight">
+      {/* Brand mark — mobile only; the sidebar carries it on desktop. */}
+      <Link
+        href="/"
+        className="flex items-center gap-2 text-lg font-bold tracking-tight lg:hidden"
+      >
         <span className="bg-primary text-primary-foreground grid size-7 place-items-center rounded-md text-sm font-black">
           E
         </span>
         <span className="hidden sm:inline">Eisenhower Note</span>
-      </div>
+      </Link>
 
-      <Button size="sm" className="ml-2 min-h-9" onClick={requestQuickAddFocus}>
+      <Button size="sm" className="ml-2 min-h-9" onClick={onNewTask}>
         <PlusIcon data-icon="inline-start" />
         New task
       </Button>
@@ -91,9 +104,9 @@ export function AppHeader({ userEmail }: { userEmail: string | null }) {
         asChild
         className="text-muted-foreground hover:text-foreground hidden min-h-9 sm:flex"
       >
-        <Link href="/review">
-          <ChartColumnIcon data-icon="inline-start" />
-          Review
+        <Link href="/dashboard">
+          <RadarIcon data-icon="inline-start" />
+          Dashboard
         </Link>
       </Button>
 
@@ -116,9 +129,9 @@ export function AppHeader({ userEmail }: { userEmail: string | null }) {
           </DropdownMenuLabel>
           <DropdownMenuSeparator />
           <DropdownMenuItem asChild>
-            <Link href="/review">
-              <ChartColumnIcon data-icon="inline-start" />
-              Weekly review
+            <Link href="/dashboard">
+              <RadarIcon data-icon="inline-start" />
+              Dashboard
             </Link>
           </DropdownMenuItem>
           <DropdownMenuItem

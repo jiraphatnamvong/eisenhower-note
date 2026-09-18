@@ -1,6 +1,6 @@
 import { addDays, format } from "date-fns";
 
-import type { Block, Task, TaskCompletion, Tag } from "@/lib/data";
+import type { Block, Note, Task, TaskCompletion, Tag } from "@/lib/data";
 import { expandBlocks } from "@/lib/calendar";
 import { QUADRANTS } from "@/lib/quadrants";
 
@@ -14,6 +14,7 @@ export interface ExportPayload {
   scheduled_blocks: Block[];
   task_completions: TaskCompletion[];
   tags: Tag[];
+  notes: Note[];
 }
 
 export function buildExportPayload(
@@ -21,6 +22,7 @@ export function buildExportPayload(
   blocks: Block[],
   completions: TaskCompletion[],
   tags: Tag[],
+  notes: Note[],
   now = new Date(),
 ): ExportPayload {
   return {
@@ -30,6 +32,7 @@ export function buildExportPayload(
     scheduled_blocks: blocks,
     task_completions: completions,
     tags,
+    notes,
   };
 }
 
@@ -38,6 +41,7 @@ export function buildExportPayload(
 export function buildMarkdown(
   tasks: Task[],
   blocks: Block[],
+  notes: Note[],
   now = new Date(),
 ): string {
   const tasksById = new Map(tasks.map((t) => [t.id, t]));
@@ -94,6 +98,13 @@ export function buildMarkdown(
       }
     }
     lines.push("");
+  }
+
+  lines.push(`## Notes (${notes.length})`, "");
+  if (notes.length === 0) lines.push("_empty_", "");
+  for (const note of notes) {
+    lines.push(`### ${note.title.trim() || "Untitled note"}`, "");
+    if (note.content_md) lines.push(note.content_md, "");
   }
 
   return lines.join("\n");

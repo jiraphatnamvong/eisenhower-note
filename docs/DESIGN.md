@@ -40,17 +40,19 @@
 
 ## 2. Sitemap & Navigation
 
-Decided: **Option A — single workspace** with matrix and calendar side by side (makes drag-to-timebox one literal gesture).
+**v2 (2026-09-18): split into four pages** — the single workspace became cluttered; scheduling moved from drag-to-timebox to explicit start/end fields on the task (user decision). Drag-and-drop remains only inside the matrix (quadrant moves + manual reorder). Navigation: slim left sidebar on desktop, bottom tab bar on phones.
 
-| Route       | Content                                    | Access        |
-| ----------- | ------------------------------------------ | ------------- |
-| `/login`    | Email + password and Google sign-in        | public        |
-| `/`         | **Workspace**: matrix pane + calendar pane | authed        |
-| `/triage`   | Full-screen Inbox Zero mode                | authed        |
-| `/review`   | Weekly dashboard + Q2 Focus Score          | authed (v1.1) |
-| `/settings` | Theme, export, account                     | authed        |
+| Route        | Content                                             | Access |
+| ------------ | --------------------------------------------------- | ------ |
+| `/login`     | Email + password and Google sign-in                 | public |
+| `/`          | **Matrix**: inbox + quadrants                       | authed |
+| `/notes`     | **Notes**: free-form markdown notes (list + editor) | authed |
+| `/calendar`  | **Calendar**: day/week/month grids, read-rendered   | authed |
+| `/dashboard` | **Dashboard**: status radar (due & overdue, today)  | authed |
+| `/triage`    | Full-screen Inbox Zero mode                         | authed |
+| `/review`    | Redirects to `/dashboard`                           | authed |
 
-Task detail is a **slide-over panel** on top of the workspace (not a route) — keeps matrix/calendar context visible. Offline is an **overlay state**, not a page (FR-A3).
+Task detail is a **slide-over panel** available on every page (not a route). Offline is an **overlay state**, not a page (FR-A3).
 
 ---
 
@@ -217,10 +219,15 @@ Mobile timeboxing picker (FR-B4):
 │ task_id, tag_id │   │ id, user_id,    │
 └─────────────────┘   │ name, color     │
                       └─────────────────┘
+┌─────────────────────────┐
+│ notes                   │  ← v2: free-form markdown notes
+│ id, user_id, title,     │
+│ content_md, timestamps  │
+└─────────────────────────┘
 ```
 
 - **RLS:** every table has `user_id = auth.uid()` policies for select/insert/update/delete (NFR-8).
-- Indexes: `(user_id, quadrant, status)`, `(user_id, deadline)`, `(user_id, start_at)`.
+- Indexes: `(user_id, quadrant, status)`, `(user_id, deadline)`, `(user_id, start_at)`, `(user_id, occurrence_date)`, notes `(user_id, updated_at desc)`.
 - Full DB DDL + RLS policies are an M1 deliverable.
 
 ---

@@ -173,7 +173,8 @@ async function accessToken(page: Page): Promise<string> {
 
 /**
  * Delete every task of the signed-in worker account (blocks and completions
- * cascade via FK). RLS scopes the delete to the user's own rows.
+ * cascade via FK). RLS scopes the delete to the user's own rows. Notes are
+ * wiped too; tolerated missing while migration 0004 is unpushed.
  */
 export async function wipeUserData(page: Page) {
   const token = await accessToken(page);
@@ -185,6 +186,13 @@ export async function wipeUserData(page: Page) {
   });
   if (!res.ok()) {
     throw new Error(`wipe failed: ${res.status()} ${await res.text()}`);
+  }
+  const notesRes = await page.request.delete(
+    `${url}/rest/v1/notes?id=not.is.null`,
+    { headers },
+  );
+  if (!notesRes.ok()) {
+    console.warn(`notes wipe skipped: ${notesRes.status()} (0004 pushed?)`);
   }
 }
 
@@ -214,14 +222,36 @@ export async function addTask(page: Page, title: string) {
   ).toBeVisible({ timeout: 15_000 });
 }
 
-/** Review lives in the header on desktop and in the account menu on mobile. */
-export async function goToReview(page: Page) {
-  const headerLink = page.getByRole("link", { name: "Review" });
-  if (await headerLink.isVisible()) {
-    await headerLink.click();
-  } else {
-    await page.getByRole("button", { name: "Account menu" }).click();
-    await page.getByRole("menuitem", { name: "Weekly review" }).click();
-  }
-  await expect(page).toHaveURL(/\/review/);
+/** Schedule a task via the picker dialog (the universal timeboxing path). */
+export async function scheduleViaPicker(
+  page: Page,
+  title: string,
+  {
+    date,
+    start = "10:00",
+    end,
+  }: { date?: string; start?: string; end?: string } = {},
+) {
+  // Default end: one hour after start.
+  const endTime =
+    end ??
+    `${String(Number(start.split(":")[0]) + 1).padStart(2, "0")}:${start.split(":")[1]}`;
+  await page.getByRole("button", { name: `Schedule "${title}"` }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeVisible();
+  if (date) await dialog.getByLabel("Date").fill(date);
+  await dialog.getByLabel("Start").fill(start);
+  await dialog.getByLabel("End").fill(endTime);
+  await dialog.getByRole("button", { name: "Save" }).click();
+  // Saving navigates to the calendar page showing the new block.
+  await expect(page).toHaveURL(/\/calendar/);
+}
+
+/** Dashboard lives in the sidebar on desktop and the bottom tabs on mobile. */
+export async function goToDashboard(page: Page) {
+  await page
+    .getByRole("link", { name: "Dashboard", exact: true })
+    .first()
+    .click();
+  await expect(page).toHaveURL(/\/dashboard/);
 }

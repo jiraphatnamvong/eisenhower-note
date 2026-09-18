@@ -10,25 +10,27 @@ import {
 
 import { listAllBlocks } from "./blocks";
 import { listAllCompletions } from "./completions";
+import { listNotes } from "./notes";
 import { listTags } from "./tags";
 import { listAllTasks } from "./tasks";
 
 // DESIGN.md §6 export contract. Pure builders are in src/lib/export.ts.
 
 async function gather(client: SupabaseClient) {
-  const [tasks, blocks, completions, tags] = await Promise.all([
+  const [tasks, blocks, completions, tags, notes] = await Promise.all([
     listAllTasks(client),
     listAllBlocks(client),
     listAllCompletions(client),
     listTags(client),
+    listNotes(client),
   ]);
-  return { tasks, blocks, completions, tags };
+  return { tasks, blocks, completions, tags, notes };
 }
 
 export async function exportJson(): Promise<Blob> {
   const client = createClient();
-  const { tasks, blocks, completions, tags } = await gather(client);
-  const payload = buildExportPayload(tasks, blocks, completions, tags);
+  const { tasks, blocks, completions, tags, notes } = await gather(client);
+  const payload = buildExportPayload(tasks, blocks, completions, tags, notes);
   return new Blob([JSON.stringify(payload, null, 2)], {
     type: "application/json",
   });
@@ -36,8 +38,10 @@ export async function exportJson(): Promise<Blob> {
 
 export async function exportMarkdown(): Promise<Blob> {
   const client = createClient();
-  const { tasks, blocks } = await gather(client);
-  return new Blob([buildMarkdown(tasks, blocks)], { type: "text/markdown" });
+  const { tasks, blocks, notes } = await gather(client);
+  return new Blob([buildMarkdown(tasks, blocks, notes)], {
+    type: "text/markdown",
+  });
 }
 
 export async function exportIcs(): Promise<Blob> {
@@ -65,10 +69,12 @@ export async function importJson(text: string): Promise<void> {
     return rest;
   };
 
-  // Parents first (FK order): tags and tasks, then dependent rows.
+  // Parents first (FK order): tags and tasks, then dependent rows. Notes
+  // have no FK to other tables and can upsert anywhere.
   const jobs: [string, Record<string, unknown>[]][] = [
     ["tags", (payload.tags ?? []).map(strip)],
     ["tasks", payload.tasks.map(strip)],
+    ["notes", (payload.notes ?? []).map(strip)],
     ["scheduled_blocks", (payload.scheduled_blocks ?? []).map(strip)],
     ["task_completions", (payload.task_completions ?? []).map(strip)],
   ];

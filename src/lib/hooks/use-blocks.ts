@@ -6,7 +6,6 @@ import { format } from "date-fns";
 import {
   listBlocks,
   listTaskBlocks,
-  moveBlock,
   scheduleTask,
   unlinkBlock,
 } from "@/lib/data";
@@ -90,23 +89,6 @@ export function useScheduleTask() {
         created_at: new Date().toISOString(),
       },
     ],
-  );
-}
-
-export function useMoveBlock() {
-  return useBlocksMutation(
-    (args: { id: string; start: Date; end: Date }) =>
-      moveBlock(args.id, args.start, args.end),
-    (blocks, args) =>
-      blocks?.map((b) =>
-        b.id === args.id
-          ? {
-              ...b,
-              start_at: args.start.toISOString(),
-              end_at: args.end.toISOString(),
-            }
-          : b,
-      ),
   );
 }
 

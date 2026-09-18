@@ -17,48 +17,26 @@ import {
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
-import { CalendarPane } from "@/components/calendar/calendar-pane";
-import { SchedulePicker } from "@/components/calendar/schedule-picker";
-import { OfflineOverlay } from "@/components/offline-overlay";
-import { CommandPalette } from "@/components/palette/command-palette";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import {
-  DEFAULT_DURATION_MIN,
-  slotStart,
-  type ExpandedBlock,
-} from "@/lib/calendar";
 import type { QuadrantId, Task } from "@/lib/data";
 import { matrixKeyboardCoordinates } from "@/lib/dnd/keyboard-coordinates";
-import { useMoveBlock, useScheduleTask } from "@/lib/hooks/use-blocks";
 import { taskKeys, useUpdateTask } from "@/lib/hooks/use-tasks";
 import { computeDropPosition } from "@/lib/ordering";
-import { useUIStore } from "@/lib/store/ui";
-import { cn } from "@/lib/utils";
 
-import { AppHeader } from "./app-header";
 import { MatrixPane } from "./matrix-pane";
 import { TaskCardBody } from "./task-card";
-import { TaskSheet } from "./task-sheet";
 
-export type WorkspaceNotice = "not-configured" | "connection-error" | null;
+type Dragged = { kind: "task"; task: Task } | null;
 
-type Dragged =
-  { kind: "task"; task: Task } | { kind: "block"; block: ExpandedBlock } | null;
-
-// Slot cells are small: prefer the pointer position, fall back to rect
+// Cards are small targets: prefer the pointer position, fall back to rect
 // intersection so the big quadrant containers still catch drags.
 // Keyboard drags have no pointer coordinates: a wide inbox card translated by
 // top-left leaks into the neighbouring quadrant under rectIntersection, so
-// resolve by the collision rect's center against quadrant containers.
+// resolve by the collision rect's corner against cards, then containers.
 const collisionDetection: CollisionDetection = (args) => {
   const within = pointerWithin(args);
   if (within.length > 0) return within;
 
   if (!args.pointerCoordinates) {
-    // Keyboard drags: the coordinate getter aims the collision rect's
-    // top-left corner at the target — resolve against that corner, not the
-    // center (a wide inbox card's center leaks into the next column).
-    // Cards win over their quadrant container so Up/Down reorders land.
     const { collisionRect, droppableContainers, droppableRects } = args;
     const corner = { x: collisionRect.left, y: collisionRect.top };
     const underCorner = (
@@ -90,19 +68,10 @@ const collisionDetection: CollisionDetection = (args) => {
   return rectIntersection(args);
 };
 
-export function Workspace({
-  userEmail,
-  notice = null,
-}: {
-  userEmail: string | null;
-  notice?: WorkspaceNotice;
-}) {
-  const mobileTab = useUIStore((s) => s.mobileTab);
-  const setMobileTab = useUIStore((s) => s.setMobileTab);
+/** Matrix page (/) — inbox + quadrants with drag-triage and reorder. */
+export function Workspace() {
   const queryClient = useQueryClient();
   const updateTask = useUpdateTask();
-  const scheduleTask = useScheduleTask();
-  const moveBlock = useMoveBlock();
   const [dragged, setDragged] = useState<Dragged>(null);
 
   // Mouse/pen: small movement threshold so clicks still open the task.
@@ -122,8 +91,6 @@ export function Workspace({
   function onDragStart(event: DragStartEvent) {
     const data = event.active.data.current;
     if (data?.task) setDragged({ kind: "task", task: data.task as Task });
-    else if (data?.block)
-      setDragged({ kind: "block", block: data.block as ExpandedBlock });
   }
 
   function onDragEnd(event: DragEndEvent) {
@@ -133,31 +100,6 @@ export function Workspace({
     if (!over) return;
 
     const task = data?.task as Task | undefined;
-    const block = data?.block as ExpandedBlock | undefined;
-
-    if (over.type === "slot") {
-      // Timeboxing (FR-C2) or moving a block (FR-C4). A routine keeps its
-      // cadence: the block recurs daily/weekly (D12) instead of one-off.
-      const start = slotStart(new Date(`${over.day}T00:00:00`), over.hour);
-      if (task) {
-        scheduleTask.mutate({
-          taskId: task.id,
-          start,
-          durationMin: task.est_minutes ?? DEFAULT_DURATION_MIN,
-          recurrence: task.type === "routine" ? task.repeats : "none",
-        });
-      } else if (block) {
-        const durationMs =
-          block.occurrenceEnd.getTime() - block.occurrenceStart.getTime();
-        moveBlock.mutate({
-          id: block.id,
-          start,
-          end: new Date(start.getTime() + durationMs),
-        });
-      }
-      return;
-    }
-
     if (!task) return;
 
     // Neighbour lookup for fractional positions: the target quadrant's
@@ -199,7 +141,7 @@ export function Workspace({
     }
 
     const quadrant = over.quadrant as QuadrantId | undefined;
-    if (task && quadrant !== undefined && quadrant !== task.quadrant) {
+    if (quadrant !== undefined && quadrant !== task.quadrant) {
       // Optimistic cache update lives in useUpdateTask (rollback on error).
       updateTask.mutate({
         id: task.id,
@@ -228,70 +170,12 @@ export function Workspace({
         },
       }}
     >
-      <div className="bg-muted/40 text-foreground flex h-dvh flex-col overflow-hidden">
-        <AppHeader userEmail={userEmail} />
-
-        {/* Pane switcher — phones/tablets only (FR-B1). ToggleGroup, not
-            Tabs: it switches panes but owns no tab panels. */}
-        <ToggleGroup
-          type="single"
-          value={mobileTab}
-          onValueChange={(v) => v && setMobileTab(v as "matrix" | "calendar")}
-          className="bg-card grid w-full shrink-0 grid-cols-2 gap-0 rounded-none border-b lg:hidden"
-          spacing={0}
-        >
-          <ToggleGroupItem
-            value="matrix"
-            variant="default"
-            className="data-[state=on]:border-primary data-[state=on]:text-primary min-h-11 rounded-none border-b-2 border-transparent bg-transparent shadow-none data-[state=on]:bg-transparent"
-          >
-            Matrix
-          </ToggleGroupItem>
-          <ToggleGroupItem
-            value="calendar"
-            variant="default"
-            className="data-[state=on]:border-primary data-[state=on]:text-primary min-h-11 rounded-none border-b-2 border-transparent bg-transparent shadow-none data-[state=on]:bg-transparent"
-          >
-            Calendar
-          </ToggleGroupItem>
-        </ToggleGroup>
-
-        <main className="flex min-h-0 flex-1">
-          <section
-            aria-label="Matrix"
-            className={cn(
-              "min-h-0 w-full flex-col border-r lg:flex lg:w-[46%] xl:w-1/2",
-              mobileTab === "matrix" ? "flex" : "hidden",
-            )}
-          >
-            <MatrixPane notice={notice} />
-          </section>
-          <section
-            aria-label="Calendar"
-            className={cn(
-              "bg-card min-h-0 w-full flex-col lg:flex lg:w-[54%] xl:w-1/2",
-              mobileTab === "calendar" ? "flex" : "hidden",
-            )}
-          >
-            <CalendarPane />
-          </section>
-        </main>
-
-        <TaskSheet />
-        <SchedulePicker />
-        <CommandPalette />
-        <OfflineOverlay />
-      </div>
+      <MatrixPane />
 
       <DragOverlay dropAnimation={null}>
         {dragged?.kind === "task" && (
           <div className="bg-card ring-primary/30 rotate-2 rounded-md border px-3 py-2 text-sm shadow-xl ring-2">
             <TaskCardBody task={dragged.task} />
-          </div>
-        )}
-        {dragged?.kind === "block" && (
-          <div className="bg-primary/90 text-primary-foreground rotate-2 rounded-md border px-2 py-1 text-xs font-medium shadow-xl">
-            Scheduled block
           </div>
         )}
       </DragOverlay>

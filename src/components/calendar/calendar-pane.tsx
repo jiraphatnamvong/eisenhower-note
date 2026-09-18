@@ -18,7 +18,7 @@ import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { expandBlocks } from "@/lib/calendar";
-import { useBlocks, useMoveBlock } from "@/lib/hooks/use-blocks";
+import { useBlocks } from "@/lib/hooks/use-blocks";
 import { useCompletions } from "@/lib/hooks/use-completions";
 import { useTasks } from "@/lib/hooks/use-tasks";
 import { completionSet } from "@/lib/routines";
@@ -58,7 +58,6 @@ export function CalendarPane() {
 
   const { data: blocks } = useBlocks(rangeStart);
   const { data: tasks } = useTasks();
-  const moveBlock = useMoveBlock();
 
   const rangeEnd =
     view === "month" ? addDays(rangeStart, 42) : addDays(weekStart, 7);
@@ -176,9 +175,6 @@ export function CalendarPane() {
           deadlineTasks={deadlineTasks}
           tasksById={tasksById}
           completions={completionSet(completions ?? [])}
-          onResizeBlock={(id, start, end) =>
-            moveBlock.mutate({ id, start, end })
-          }
         />
       )}
     </div>

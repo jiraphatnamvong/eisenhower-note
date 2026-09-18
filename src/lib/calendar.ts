@@ -12,7 +12,6 @@ export const HOUR_START = 0; // 0:00 — full 24-hour axis
 export const HOUR_END = 24; // 24:00
 export const PX_PER_HOUR = 56; // matches h-14 rows
 export const SNAP_MINUTES = 30;
-export const DEFAULT_DURATION_MIN = 60;
 
 export const GRID_HOURS: number[] = Array.from(
   { length: HOUR_END - HOUR_START },
@@ -28,13 +27,6 @@ export function snapToInterval(
 ): Date {
   const ms = intervalMin * 60_000;
   return new Date(Math.round(date.getTime() / ms) * ms);
-}
-
-/** Start time for a droppable grid cell identified by day + hour. */
-export function slotStart(day: Date, hour: number): Date {
-  const d = new Date(day);
-  d.setHours(hour, 0, 0, 0);
-  return d;
 }
 
 /** Vertical position of a block inside the time axis, clamped into view. */
@@ -60,22 +52,6 @@ export function blockGeometry(
     top: startMin * PX_PER_MINUTE,
     height: durationMin * PX_PER_MINUTE,
   };
-}
-
-/**
- * New end time after a vertical resize drag, snapped to SNAP_MINUTES and
- * never shorter than SNAP_MINUTES.
- */
-export function resizedEnd(
-  start: Date,
-  currentEnd: Date,
-  deltaYPx: number,
-): Date {
-  const deltaMin =
-    Math.round(deltaYPx / PX_PER_MINUTE / SNAP_MINUTES) * SNAP_MINUTES;
-  const next = new Date(currentEnd.getTime() + deltaMin * 60_000);
-  const min = new Date(start.getTime() + SNAP_MINUTES * 60_000);
-  return next < min ? min : next;
 }
 
 /** A block as shown on the grid: recurring blocks expand to occurrences. */

@@ -1,7 +1,5 @@
 "use client";
 
-import { useDraggable, useDroppable } from "@dnd-kit/core";
-import { CSS } from "@dnd-kit/utilities";
 import { format, isSameDay, isToday, isBefore, startOfDay } from "date-fns";
 import { CheckIcon, RepeatIcon, TriangleAlertIcon, XIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -15,7 +13,6 @@ import {
   blockGeometry,
   blockTimeRange,
   layoutLanes,
-  resizedEnd,
   type ExpandedBlock,
 } from "@/lib/calendar";
 import { useUnlinkBlock } from "@/lib/hooks/use-blocks";
@@ -32,7 +29,6 @@ interface WeekGridProps {
   tasksById: Map<string, Task>;
   /** `${taskId}:${yyyy-MM-dd}` keys for routine check-offs (D12). */
   completions: Set<string>;
-  onResizeBlock: (id: string, start: Date, end: Date) => void;
 }
 
 export function WeekGrid({
@@ -41,7 +37,6 @@ export function WeekGrid({
   deadlineTasks,
   tasksById,
   completions,
-  onResizeBlock,
 }: WeekGridProps) {
   const columns = `3rem repeat(${days.length}, minmax(0, 1fr))`;
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -169,7 +164,6 @@ export function WeekGrid({
               blocks={blocks.filter((b) => isSameDay(b.occurrenceStart, day))}
               tasksById={tasksById}
               completions={completions}
-              onResizeBlock={onResizeBlock}
             />
           ))}
         </div>
@@ -183,13 +177,11 @@ function DayColumn({
   blocks,
   tasksById,
   completions,
-  onResizeBlock,
 }: {
   day: Date;
   blocks: ExpandedBlock[];
   tasksById: Map<string, Task>;
   completions: Set<string>;
-  onResizeBlock: WeekGridProps["onResizeBlock"];
 }) {
   // D10: side-by-side lanes for overlapping blocks.
   const laidOut = layoutLanes(blocks);
@@ -214,28 +206,18 @@ function DayColumn({
           )}
           lane={lane}
           lanes={lanes}
-          onResize={onResizeBlock}
         />
       ))}
     </div>
   );
 }
 
-/** One hour cell; droppable timebox target (FR-C2). */
+/** One hour cell (read-only grid line; scheduling happens via the picker). */
 function SlotCell({ day, hour }: { day: Date; hour: number }) {
-  const { setNodeRef, isOver } = useDroppable({
-    id: `slot-${format(day, "yyyy-MM-dd")}-${hour}`,
-    data: { type: "slot", day: format(day, "yyyy-MM-dd"), hour },
-  });
-
   return (
     <div
-      ref={setNodeRef}
       data-slot-time={`${format(day, "yyyy-MM-dd")} ${hour}:00`}
-      className={cn(
-        "border-border/70 dark:border-border h-14 border-b transition-colors",
-        isOver && "bg-primary/15 ring-primary/50 ring-2 ring-inset",
-      )}
+      className="border-border/70 dark:border-border h-14 border-b"
     />
   );
 }
@@ -270,33 +252,19 @@ function WeekBlock({
   completed,
   lane,
   lanes,
-  onResize,
 }: {
   block: ExpandedBlock;
   task: Task | undefined;
   completed: boolean;
   lane: number;
   lanes: number;
-  onResize: WeekGridProps["onResizeBlock"];
 }) {
   const unlinkBlock = useUnlinkBlock();
   const openTask = useUIStore((s) => s.openTask);
-  const [previewEnd, setPreviewEnd] = useState<Date | null>(null);
   const [confirmUnlink, setConfirmUnlink] = useState(false);
-  const resizeState = useRef<{ startY: number; startEnd: Date } | null>(null);
-
-  // Moving/resizing a recurring series via an occurrence is ambiguous — only
-  // one-off blocks drag/resize; unlink works on both (series-wide, D12).
-  const interactive = !block.recurring;
-  const { attributes, listeners, setNodeRef, transform, isDragging } =
-    useDraggable({
-      id: `block-${block.id}-${block.occurrenceStart.toISOString()}`,
-      data: { block },
-      disabled: !interactive,
-    });
 
   const start = block.occurrenceStart;
-  const end = previewEnd ?? block.occurrenceEnd;
+  const end = block.occurrenceEnd;
   const { top, height } = blockGeometry(start, end);
 
   // D11: display state derives from the linked task / completion log.
@@ -311,67 +279,29 @@ function WeekBlock({
           display === "done" && "opacity-60 saturate-50",
         );
 
-  function onResizePointerDown(e: React.PointerEvent<HTMLButtonElement>) {
-    e.preventDefault();
-    e.stopPropagation();
-    resizeState.current = { startY: e.clientY, startEnd: end };
-
-    const onMove = (ev: PointerEvent) => {
-      const state = resizeState.current;
-      if (!state) return;
-      setPreviewEnd(
-        resizedEnd(start, state.startEnd, ev.clientY - state.startY),
-      );
-    };
-    const onUp = (ev: PointerEvent) => {
-      const state = resizeState.current;
-      resizeState.current = null;
-      window.removeEventListener("pointermove", onMove);
-      window.removeEventListener("pointerup", onUp);
-      if (!state) return;
-      const nextEnd = resizedEnd(
-        start,
-        state.startEnd,
-        ev.clientY - state.startY,
-      );
-      setPreviewEnd(null);
-      if (nextEnd.getTime() !== state.startEnd.getTime()) {
-        onResize(block.id, start, nextEnd);
-      }
-    };
-    window.addEventListener("pointermove", onMove);
-    window.addEventListener("pointerup", onUp);
-  }
-
+  // Blocks are read-rendered: times change via the schedule fields on the
+  // task; unlink (✕) is the only removal path (D11/D12).
   return (
     <div
-      ref={setNodeRef}
       style={{
         top,
         height,
         left: `calc(${(lane / lanes) * 100}% + 1px)`,
         width: `calc(${100 / lanes}% - 2px)`,
-        transform: CSS.Translate.toString(transform),
       }}
       className={cn(
         "group absolute z-10 flex flex-col overflow-hidden rounded-md border px-1.5 py-0.5 text-xs font-medium shadow-sm",
         fill,
-        isDragging && "opacity-40",
       )}
     >
       <button
         type="button"
-        className={cn(
-          "min-h-0 flex-1 overflow-hidden text-left",
-          interactive && "cursor-grab touch-none active:cursor-grabbing",
-        )}
+        className="min-h-0 flex-1 overflow-hidden text-left"
         aria-label={`Scheduled block: ${task?.title ?? "task"}`}
         title={
           task ? `${task.title} · ${blockTimeRange(start, end)}` : undefined
         }
         onClick={() => task && openTask(task.id)}
-        {...listeners}
-        {...attributes}
       >
         <span className="block truncate">
           {display === "done" && <CheckIcon className="mr-0.5 inline size-3" />}
@@ -404,17 +334,6 @@ function WeekBlock({
       >
         <XIcon className="size-3" />
       </button>
-
-      {interactive && (
-        <button
-          type="button"
-          aria-label={`Resize "${task?.title ?? "task"}"`}
-          onPointerDown={onResizePointerDown}
-          className="absolute inset-x-0 bottom-0 h-2 cursor-ns-resize touch-none opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100"
-        >
-          <span className="absolute inset-x-3 bottom-0.5 h-0.5 rounded bg-white/60" />
-        </button>
-      )}
 
       <ConfirmDialog
         open={confirmUnlink}

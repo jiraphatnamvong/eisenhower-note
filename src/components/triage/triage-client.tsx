@@ -12,7 +12,7 @@ import { useTasksRealtime } from "@/lib/hooks/use-tasks-realtime";
 import { triageQueue } from "@/lib/triage";
 import { cn } from "@/lib/utils";
 
-import type { WorkspaceNotice } from "../workspace/workspace";
+import type { WorkspaceNotice } from "@/components/nav/app-shell";
 
 const CHOICES: {
   quadrant: Exclude<QuadrantId, 0>;

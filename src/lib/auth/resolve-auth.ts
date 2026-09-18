@@ -1,4 +1,4 @@
-import type { WorkspaceNotice } from "@/components/workspace/workspace";
+import type { WorkspaceNotice } from "@/components/nav/app-shell";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 

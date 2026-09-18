@@ -54,17 +54,18 @@ test.describe("tasks (M1 CRUD)", () => {
     await expect(card(page, "Submit taxes")).toHaveCount(0);
   });
 
-  test("mobile shows Matrix/Calendar tabs", async ({ page, isMobile }) => {
+  test("mobile shows bottom tab navigation", async ({ page, isMobile }) => {
     test.skip(!isMobile, "mobile viewport only");
     await signInAndWipe(page);
 
-    await page.getByRole("radio", { name: "Calendar" }).click();
-    // Mobile defaults to the day agenda (the week grid doesn't fit phones).
+    await page.getByRole("link", { name: "Calendar", exact: true }).click();
+    await expect(page).toHaveURL(/\/calendar/);
+    // Phones default to the day agenda (the week grid doesn't fit phones).
     await expect(page.getByRole("radio", { name: "Day view" })).toHaveAttribute(
       "aria-checked",
       "true",
     );
-    await page.getByRole("radio", { name: "Matrix" }).click();
+    await page.getByRole("link", { name: "Matrix", exact: true }).click();
     await expect(page.getByRole("heading", { name: /Inbox/ })).toBeVisible();
   });
 });

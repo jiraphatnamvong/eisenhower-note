@@ -47,22 +47,6 @@ export async function scheduleTask(
   return data as Block;
 }
 
-export async function moveBlock(
-  id: string,
-  start: Date,
-  end: Date,
-  client: SupabaseClient = createClient(),
-): Promise<Block> {
-  const { data, error } = await client
-    .from("scheduled_blocks")
-    .update({ start_at: start.toISOString(), end_at: end.toISOString() })
-    .eq("id", id)
-    .select()
-    .single();
-  if (error) throw new Error(error.message);
-  return data as Block;
-}
-
 /** Removes the block but keeps the task (FR-C4). */
 export async function unlinkBlock(
   id: string,

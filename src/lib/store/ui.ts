@@ -1,13 +1,8 @@
 import { create } from "zustand";
 
-type MobileTab = "matrix" | "calendar";
-
 export type CalendarView = "day" | "week" | "month";
 
 interface UIState {
-  /** Which pane is visible below the lg breakpoint. */
-  mobileTab: MobileTab;
-  setMobileTab: (tab: MobileTab) => void;
   /** Task currently shown in the slide-over panel (null = closed). */
   selectedTaskId: string | null;
   openTask: (id: string) => void;
@@ -32,15 +27,12 @@ interface UIState {
 }
 
 export const useUIStore = create<UIState>((set) => ({
-  mobileTab: "matrix",
-  setMobileTab: (mobileTab) => set({ mobileTab }),
   selectedTaskId: null,
   openTask: (selectedTaskId) => set({ selectedTaskId }),
   closeTask: () => set({ selectedTaskId: null }),
   quickAddFocusToken: 0,
   requestQuickAddFocus: () =>
     set((state) => ({
-      mobileTab: "matrix",
       quickAddFocusToken: state.quickAddFocusToken + 1,
     })),
   calendarView: "week",

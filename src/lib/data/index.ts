@@ -11,7 +11,6 @@ export {
   listBlocks,
   listAllBlocks,
   scheduleTask,
-  moveBlock,
   unlinkBlock,
   listTaskBlocks,
   setBlockRecurrence,
@@ -23,4 +22,11 @@ export {
   uncompleteOccurrence,
 } from "./completions";
 export { listTags } from "./tags";
+export {
+  listNotes,
+  createNote,
+  updateNote,
+  deleteNote,
+  searchNotes,
+} from "./notes";
 export { exportJson, exportMarkdown, exportIcs, importJson } from "./export";

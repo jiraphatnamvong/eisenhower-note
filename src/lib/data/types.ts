@@ -61,6 +61,18 @@ export interface Block {
   created_at: string;
 }
 
+/** FR-N1: standalone markdown note. */
+export interface Note {
+  id: string;
+  user_id: string;
+  title: string;
+  content_md: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export type NotePatch = Partial<Pick<Note, "title" | "content_md">>;
+
 /** D12: one row per routine check-off ("done today"). */
 export interface TaskCompletion {
   id: string;

@@ -1,16 +1,16 @@
 # Eisenhower Note
 
-An Eisenhower Decision Matrix + Calendar web app — decide **what** matters in the matrix, commit **when** on the calendar by dragging tasks into time slots.
+An Eisenhower Decision Matrix + Calendar web app — decide **what** matters in the matrix, commit **when** on the calendar by setting start/end times on a task.
 
-**Live:** https://eisenhower-note.vercel.app · **Version:** v1.0 (shipped 2026-09-06)
+**Live:** https://eisenhower-note.vercel.app · **Version:** v2.0 (2026-09-18: four-page split — Matrix, Notes, Calendar, Dashboard)
 
 ## Features
 
-- **Eisenhower Matrix** — inbox + 4 quadrants (Do / Schedule / Delegate / Delete), drag-and-drop (mouse, long-press touch, keyboard), full-screen triage mode (keys 1–4)
-- **Calendar** — custom day/week/month grid, drag-to-timebox from the matrix, deadline markers, overlapping blocks in side-by-side lanes
+- **Eisenhower Matrix** — inbox + 4 quadrants (Do / Schedule / Delegate / Delete), drag-and-drop triage and manual reorder (mouse, long-press touch, keyboard), full-screen triage mode (keys 1–4)
+- **Notes** — free-form markdown notes with autosave, searchable from the ⌘K palette
+- **Calendar** — custom day/week/month 24h grid, deadline markers, overlapping blocks in side-by-side lanes; schedule tasks via an explicit start/end-time picker (works identically on desktop and phone)
 - **Routines** — recurring tasks with per-day check-off (e.g. "take medicine 7am daily"); archive ends a routine but keeps your history; delete is the only eraser
-- **Notes** — Markdown with clickable checklists on every task
-- **Review** — weekly dashboard, hours per quadrant, Q2 Focus Score with 8-week trend
+- **Dashboard** — status radar: due & overdue for the week ahead, today's schedule and routine check-offs, export & backup
 - **Platform** — email + Google auth, cross-device sync, dark mode, ⌘K command palette, PWA, JSON/Markdown/ICS export
 
 ## Tech stack

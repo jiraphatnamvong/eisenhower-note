@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { Block, Task } from "@/lib/data";
+import type { Block, Note, Task } from "@/lib/data";
 
 import { buildExportPayload, buildIcs, buildMarkdown } from "./export";
 
@@ -39,13 +39,21 @@ function block(partial: Partial<Block>): Block {
 const NOW = new Date("2026-09-07T12:00:00Z");
 
 describe("buildExportPayload (FR-P1)", () => {
-  it("contains all four tables plus metadata", () => {
-    const payload = buildExportPayload([task({})], [block({})], [], [], NOW);
+  it("contains all five tables plus metadata", () => {
+    const payload = buildExportPayload(
+      [task({})],
+      [block({})],
+      [],
+      [],
+      [],
+      NOW,
+    );
     expect(payload.version).toBe(1);
     expect(payload.tasks).toHaveLength(1);
     expect(payload.scheduled_blocks).toHaveLength(1);
     expect(payload.task_completions).toEqual([]);
     expect(payload.tags).toEqual([]);
+    expect(payload.notes).toEqual([]);
     expect(payload.exported_at).toBe(NOW.toISOString());
   });
 });
@@ -63,7 +71,7 @@ describe("buildMarkdown (FR-P1)", () => {
       }),
       task({ id: "c", quadrant: 4, title: "Old", status: "archived" }),
     ];
-    const md = buildMarkdown(tasks, [], NOW);
+    const md = buildMarkdown(tasks, [], [], NOW);
     expect(md).toContain("## Inbox (1)");
     expect(md).toContain("## Q1 · Do (1)");
     expect(md).toContain("- [ ] Urgent — _deadline 2026-09-11 · est. 60m_");
@@ -75,9 +83,26 @@ describe("buildMarkdown (FR-P1)", () => {
     const tasks = [
       task({ id: "t", notes_md: "- [ ] step one\n- [x] step two" }),
     ];
-    const md = buildMarkdown(tasks, [block({})], NOW);
+    const md = buildMarkdown(tasks, [block({})], [], NOW);
     expect(md).toContain("scheduled: Tue Sep 8");
     expect(md).toContain("  - [ ] step one");
+  });
+
+  it("appends a Notes section", () => {
+    const notes: Note[] = [
+      {
+        id: "n1",
+        user_id: "u1",
+        title: "Trip ideas",
+        content_md: "- Lisbon\n- Kyoto",
+        created_at: "2026-09-01T08:00:00Z",
+        updated_at: "2026-09-01T08:00:00Z",
+      },
+    ];
+    const md = buildMarkdown([task({})], [], notes, NOW);
+    expect(md).toContain("## Notes (1)");
+    expect(md).toContain("### Trip ideas");
+    expect(md).toContain("- Lisbon");
   });
 });
 

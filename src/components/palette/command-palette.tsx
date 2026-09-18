@@ -6,6 +6,8 @@ import {
   Grid2x2Icon,
   MoonIcon,
   PlusIcon,
+  RadarIcon,
+  StickyNoteIcon,
   SunIcon,
   ZapIcon,
 } from "lucide-react";
@@ -23,10 +25,10 @@ import {
   CommandList,
   CommandShortcut,
 } from "@/components/ui/command";
-import { searchTasks } from "@/lib/data";
+import { searchNotes, searchTasks } from "@/lib/data";
 import { useUIStore } from "@/lib/store/ui";
 
-/** ⌘K / Ctrl-K palette: actions + full-text task search (FR-P3, FR-N3). */
+/** ⌘K / Ctrl-K palette: actions + full-text task & note search (FR-P3, FR-N3). */
 export function CommandPalette() {
   const paletteOpen = useUIStore((s) => s.paletteOpen);
   const setPaletteOpen = useUIStore((s) => s.setPaletteOpen);
@@ -37,7 +39,6 @@ export function CommandPalette() {
 
   const openTask = useUIStore((s) => s.openTask);
   const requestQuickAddFocus = useUIStore((s) => s.requestQuickAddFocus);
-  const setMobileTab = useUIStore((s) => s.setMobileTab);
 
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
@@ -56,10 +57,16 @@ export function CommandPalette() {
     return () => clearTimeout(t);
   }, [query]);
 
+  const searchEnabled = debounced.trim().length >= 2;
   const { data: results } = useQuery({
     queryKey: ["search", debounced],
     queryFn: () => searchTasks(debounced),
-    enabled: debounced.trim().length >= 2,
+    enabled: searchEnabled,
+  });
+  const { data: noteResults } = useQuery({
+    queryKey: ["search-notes", debounced],
+    queryFn: () => searchNotes(debounced),
+    enabled: searchEnabled,
   });
 
   function run(action: () => void) {
@@ -74,7 +81,12 @@ export function CommandPalette() {
       label: "New task",
       icon: PlusIcon,
       shortcut: "N",
-      run: () => run(requestQuickAddFocus),
+      run: () =>
+        run(() => {
+          // Capture lives on the matrix page.
+          requestQuickAddFocus();
+          router.push("/");
+        }),
     },
     {
       label: "Go to triage",
@@ -83,16 +95,26 @@ export function CommandPalette() {
       run: () => run(() => router.push("/triage")),
     },
     {
-      label: "Show matrix",
+      label: "Go to matrix",
       icon: Grid2x2Icon,
       shortcut: "M",
-      run: () => run(() => setMobileTab("matrix")),
+      run: () => run(() => router.push("/")),
     },
     {
-      label: "Show calendar",
+      label: "Go to notes",
+      icon: StickyNoteIcon,
+      run: () => run(() => router.push("/notes")),
+    },
+    {
+      label: "Go to calendar",
       icon: CalendarIcon,
       shortcut: "C",
-      run: () => run(() => setMobileTab("calendar")),
+      run: () => run(() => router.push("/calendar")),
+    },
+    {
+      label: "Go to dashboard",
+      icon: RadarIcon,
+      run: () => run(() => router.push("/dashboard")),
     },
     {
       label: resolvedTheme === "dark" ? "Light theme" : "Dark theme",
@@ -113,15 +135,15 @@ export function CommandPalette() {
     >
       <Command shouldFilter={false}>
         <CommandInput
-          placeholder="Search tasks or type a command…"
+          placeholder="Search tasks, notes, or type a command…"
           value={query}
           onValueChange={setQuery}
         />
         <CommandList>
           <CommandEmpty>
-            {debounced.trim().length >= 2
-              ? "No tasks match."
-              : "Type to search tasks."}
+            {searchEnabled
+              ? "No tasks or notes match."
+              : "Type to search tasks and notes."}
           </CommandEmpty>
 
           {actions.length > 0 && (
@@ -154,6 +176,24 @@ export function CommandPalette() {
                         ? "inbox"
                         : `Q${task.quadrant}`}
                   </CommandShortcut>
+                </CommandItem>
+              ))}
+            </CommandGroup>
+          )}
+
+          {noteResults && noteResults.length > 0 && (
+            <CommandGroup heading="Notes">
+              {noteResults.map((note) => (
+                <CommandItem
+                  key={note.id}
+                  value={`note-${note.id}`}
+                  onSelect={() =>
+                    run(() => router.push(`/notes?note=${note.id}`))
+                  }
+                >
+                  <span className="truncate">
+                    {note.title || "Untitled note"}
+                  </span>
                 </CommandItem>
               ))}
             </CommandGroup>

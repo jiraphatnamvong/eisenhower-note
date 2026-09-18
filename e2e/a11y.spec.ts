@@ -52,11 +52,15 @@ test.describe("accessibility (NFR-4)", () => {
     await expectNoSeriousViolations(page, "triage");
   });
 
-  test("review dashboard", async ({ page }) => {
+  test("dashboard", async ({ page }) => {
     await signInAndWipe(page);
-    await page.getByRole("button", { name: "Account menu" }).click();
-    await page.getByRole("menuitem", { name: "Weekly review" }).click();
-    await expect(page.getByText(/Week of/)).toBeVisible();
-    await expectNoSeriousViolations(page, "review");
+    await page
+      .getByRole("link", { name: "Dashboard", exact: true })
+      .first()
+      .click();
+    await expect(
+      page.getByRole("heading", { name: "Due & overdue" }),
+    ).toBeVisible();
+    await expectNoSeriousViolations(page, "dashboard");
   });
 });

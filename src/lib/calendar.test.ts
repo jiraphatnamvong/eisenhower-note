@@ -6,7 +6,6 @@ import {
   blockGeometry,
   blockTimeRange,
   expandBlocks,
-  resizedEnd,
   scheduledLabel,
   snapToInterval,
   PX_PER_HOUR,
@@ -72,23 +71,6 @@ describe("blockGeometry", () => {
       new Date("2026-09-07T09:05:00"),
     );
     expect(height).toBe(PX_PER_HOUR / 2);
-  });
-});
-
-describe("resizedEnd", () => {
-  const start = new Date("2026-09-07T09:00:00");
-  const end = new Date("2026-09-07T10:00:00");
-
-  it("snaps the drag distance to 30-minute steps", () => {
-    // +56px = +1h
-    expect(resizedEnd(start, end, 56).getHours()).toBe(11);
-    // +20px ≈ +21min → snaps to +30min
-    expect(resizedEnd(start, end, 20).getMinutes()).toBe(30);
-  });
-
-  it("never shrinks below 30 minutes", () => {
-    const result = resizedEnd(start, end, -999);
-    expect(result.getTime()).toBe(start.getTime() + 30 * 60_000);
   });
 });
 

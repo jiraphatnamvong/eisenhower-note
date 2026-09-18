@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-import { listBlocks, moveBlock, scheduleTask, unlinkBlock } from "./blocks";
+import { listBlocks, scheduleTask, unlinkBlock } from "./blocks";
 import type { Block } from "./types";
 
 type Result = { data: unknown; error: { message: string } | null };
@@ -100,23 +100,6 @@ describe("scheduleTask", () => {
     expect(builder.insert).toHaveBeenCalledWith(
       expect.objectContaining({ recurrence: "none" }),
     );
-  });
-});
-
-describe("moveBlock", () => {
-  it("updates start/end by id", async () => {
-    const { client, builder } = mockClient({ data: blockRow, error: null });
-    await moveBlock(
-      "b1",
-      new Date("2026-09-09T11:00:00.000Z"),
-      new Date("2026-09-09T12:00:00.000Z"),
-      client,
-    );
-    expect(builder.update).toHaveBeenCalledWith({
-      start_at: "2026-09-09T11:00:00.000Z",
-      end_at: "2026-09-09T12:00:00.000Z",
-    });
-    expect(builder.eq).toHaveBeenCalledWith("id", "b1");
   });
 });
 
