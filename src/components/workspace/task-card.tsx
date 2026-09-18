@@ -3,13 +3,19 @@
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { addDays, format, startOfWeek } from "date-fns";
-import { CalendarClockIcon, GripVerticalIcon, RepeatIcon } from "lucide-react";
+import {
+  CalendarIcon,
+  CalendarClockIcon,
+  CheckIcon,
+  GripVerticalIcon,
+  RepeatIcon,
+} from "lucide-react";
 import { useState } from "react";
 
 import { Checkbox } from "@/components/ui/checkbox";
 import { scheduledLabel } from "@/lib/calendar";
 import type { Task } from "@/lib/data";
-import { formatDeadline, formatEst, quadrantEdge } from "@/lib/quadrants";
+import { formatDeadline, formatEst } from "@/lib/quadrants";
 import { useBlocks } from "@/lib/hooks/use-blocks";
 import {
   useCompleteOccurrence,
@@ -91,8 +97,7 @@ export function TaskCard({ task, index = 0 }: { task: Task; index?: number }) {
         animationDelay: `${Math.min(index, 8) * 30}ms`,
       }}
       className={cn(
-        "task-card-enter bg-card flex items-stretch rounded-md border border-l-4 shadow-sm transition-all duration-150 hover:-translate-y-px hover:shadow-md",
-        quadrantEdge(task.quadrant) || "border-l-border",
+        "task-card-enter bg-card flex items-stretch rounded-md border shadow-sm transition-all duration-150 hover:-translate-y-px hover:shadow-md",
         task.quadrant === 4 && "text-muted-foreground",
         isDragging && "opacity-40",
         completing && "scale-[0.98] opacity-50",
@@ -173,13 +178,15 @@ export function TaskCardBody({
         )}
         {task.title}
         {doneToday && (
-          <span className="ml-1.5 rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-medium whitespace-nowrap text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
-            ✓ today
+          <span className="ml-1.5 inline-flex items-center gap-0.5 rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-medium whitespace-nowrap text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
+            <CheckIcon className="size-2.5" aria-hidden />
+            today
           </span>
         )}
         {scheduled && (
-          <span className="bg-primary/10 text-primary ml-1.5 rounded px-1.5 py-0.5 text-[10px] font-medium whitespace-nowrap">
-            📅 {scheduled}
+          <span className="bg-primary/10 text-primary ml-1.5 inline-flex items-center gap-0.5 rounded px-1.5 py-0.5 text-[10px] font-medium whitespace-nowrap">
+            <CalendarIcon className="size-2.5" aria-hidden />
+            {scheduled}
           </span>
         )}
       </span>

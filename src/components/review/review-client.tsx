@@ -11,6 +11,7 @@ import {
   FileJsonIcon,
   FileTextIcon,
   CalendarIcon,
+  InfoIcon,
   UploadIcon,
 } from "lucide-react";
 import Link from "next/link";
@@ -198,7 +199,7 @@ export function ReviewClient({ notice }: { notice: WorkspaceNotice }) {
                   aria-label="What is the Q2 Focus Score?"
                   className="text-muted-foreground hover:text-foreground grid min-h-11 min-w-11 place-items-center sm:min-h-6 sm:min-w-6"
                 >
-                  ⓘ
+                  <InfoIcon className="size-3.5" aria-hidden />
                 </button>
               </PopoverTrigger>
               <PopoverContent className="text-xs">

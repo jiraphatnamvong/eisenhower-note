@@ -17,8 +17,12 @@ test.describe("calendar (M3)", () => {
   }) => {
     await signInAndWipe(page);
 
-    // On mobile the calendar lives behind the pane switcher.
-    if (isMobile) await page.getByRole("radio", { name: "Calendar" }).click();
+    // On mobile the calendar lives behind the pane switcher and defaults to
+    // Day view; these tests exercise the week grid.
+    if (isMobile) {
+      await page.getByRole("radio", { name: "Calendar" }).click();
+      await page.getByRole("radio", { name: "Week view" }).click();
+    }
 
     await expect(page.getByText(/^Week \d+ · /)).toBeVisible();
     await expect(page.getByText("9:00").first()).toBeVisible();
@@ -41,25 +45,14 @@ test.describe("calendar (M3)", () => {
     await signInAndWipe(page);
     await addTask(page, "Write Q3 report");
 
-    const handle = page.getByRole("button", { name: 'Drag "Write Q3 report"' });
-    const slot = page.locator('[data-slot-time$=" 10:00"]').first();
-    const from = await handle.boundingBox();
-    const to = await slot.boundingBox();
-    if (!from || !to) throw new Error("bounding boxes missing");
-
-    await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
-    await page.mouse.down();
-    await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, {
-      steps: 12,
-    });
-    await page.mouse.up();
+    await dragTaskToSlot(page, "Write Q3 report", 10);
 
     // Block appears on the grid with its time range; card gets the badge.
     await expect(
       page.getByRole("button", { name: "Scheduled block: Write Q3 report" }),
     ).toBeVisible();
     await expect(page.getByText("10:00–11:00")).toBeVisible();
-    await expect(page.getByText(/📅 .+ 10:00/)).toBeVisible();
+    await expect(page.getByText(/[A-Z][a-z]{2} 10:00/)).toBeVisible();
   });
 
   test("unlink removes the block but keeps the task (FR-C4)", async ({
@@ -70,17 +63,7 @@ test.describe("calendar (M3)", () => {
     await signInAndWipe(page);
     await addTask(page, "Plan offsite");
 
-    const handle = page.getByRole("button", { name: 'Drag "Plan offsite"' });
-    const slot = page.locator('[data-slot-time$=" 14:00"]').first();
-    const from = await handle.boundingBox();
-    const to = await slot.boundingBox();
-    if (!from || !to) throw new Error("bounding boxes missing");
-    await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
-    await page.mouse.down();
-    await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, {
-      steps: 12,
-    });
-    await page.mouse.up();
+    await dragTaskToSlot(page, "Plan offsite", 14);
     await expect(
       page.getByRole("button", { name: "Scheduled block: Plan offsite" }),
     ).toBeVisible();
@@ -125,17 +108,19 @@ test.describe("calendar (M3)", () => {
     await page.getByRole("button", { name: "Save" }).click();
     await expect(page.getByRole("dialog")).toHaveCount(0);
 
-    // On mobile the calendar lives behind the pane switcher.
-    if (isMobile) await page.getByRole("radio", { name: "Calendar" }).click();
+    // On mobile the calendar lives behind the pane switcher and defaults to
+    // Day view; these tests exercise the week grid.
+    if (isMobile) {
+      await page.getByRole("radio", { name: "Calendar" }).click();
+      await page.getByRole("radio", { name: "Week view" }).click();
+    }
 
     await expect(
       page.getByText("deadline: Submit tax documents"),
     ).toBeVisible();
 
     await page.getByRole("button", { name: "Previous", exact: true }).click();
-    await expect(
-      page.getByText("⚠ deadline: File overdue report"),
-    ).toBeVisible();
+    await expect(page.getByText("deadline: File overdue report")).toBeVisible();
   });
 
   test("mobile: schedule picker timeboxes without drag (FR-B4)", async ({
@@ -164,6 +149,9 @@ test.describe("calendar (M3)", () => {
 async function dragTaskToSlot(page: Page, title: string, hour: number) {
   const handle = page.getByRole("button", { name: `Drag "${title}"` });
   const slot = page.locator(`[data-slot-time$=" ${hour}:00"]`).first();
+  // The 24h grid auto-scrolls to the current hour — bring the target slot
+  // into the viewport before measuring for the raw-mouse drag.
+  await slot.scrollIntoViewIfNeeded();
   const from = await handle.boundingBox();
   const to = await slot.boundingBox();
   if (!from || !to) throw new Error("bounding boxes missing");
@@ -222,7 +210,7 @@ test.describe("calendar (D10/D11/D12)", () => {
 
     // Mark done — the block must NOT disappear.
     await page.getByRole("button", { name: /^Write Q3 report/ }).click();
-    await page.getByRole("button", { name: "✓ Mark done" }).click();
+    await page.getByRole("button", { name: "Mark done" }).click();
     await expect(
       page.getByRole("button", { name: "Scheduled block: Write Q3 report" }),
     ).toBeVisible();

@@ -17,6 +17,8 @@ interface UIState {
   requestQuickAddFocus: () => void;
   /** Calendar state. Anchor is epoch ms (keeps the store serializable). */
   calendarView: CalendarView;
+  /** False until the user picks a view — phones default to Day (FR-B1). */
+  calendarViewTouched: boolean;
   setCalendarView: (view: CalendarView) => void;
   calendarAnchorMs: number;
   setCalendarAnchor: (ms: number) => void;
@@ -42,7 +44,9 @@ export const useUIStore = create<UIState>((set) => ({
       quickAddFocusToken: state.quickAddFocusToken + 1,
     })),
   calendarView: "week",
-  setCalendarView: (calendarView) => set({ calendarView }),
+  calendarViewTouched: false,
+  setCalendarView: (calendarView) =>
+    set({ calendarView, calendarViewTouched: true }),
   calendarAnchorMs: Date.now(),
   setCalendarAnchor: (calendarAnchorMs) => set({ calendarAnchorMs }),
   schedulePickerTaskId: null,

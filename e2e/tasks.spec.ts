@@ -49,7 +49,7 @@ test.describe("tasks (M1 CRUD)", () => {
     await addTask(page, "Submit taxes");
 
     await card(page, "Submit taxes").click();
-    await page.getByRole("button", { name: "✓ Mark done" }).click();
+    await page.getByRole("button", { name: "Mark done" }).click();
 
     await expect(card(page, "Submit taxes")).toHaveCount(0);
   });
@@ -59,7 +59,11 @@ test.describe("tasks (M1 CRUD)", () => {
     await signInAndWipe(page);
 
     await page.getByRole("radio", { name: "Calendar" }).click();
-    await expect(page.getByText(/^Week \d+ · /)).toBeVisible();
+    // Mobile defaults to the day agenda (the week grid doesn't fit phones).
+    await expect(page.getByRole("radio", { name: "Day view" })).toHaveAttribute(
+      "aria-checked",
+      "true",
+    );
     await page.getByRole("radio", { name: "Matrix" }).click();
     await expect(page.getByRole("heading", { name: /Inbox/ })).toBeVisible();
   });
@@ -85,13 +89,16 @@ test.describe("tasks (M2 matrix core)", () => {
     await addTask(page, "Fix login bug");
 
     await card(page, "Fix login bug").click();
-    await page.getByRole("button", { name: "▶ Start" }).click();
+    const toggle = page.getByRole("radio", { name: "Status: in progress" });
+    await toggle.click();
 
-    // Sheet closes; card returns with the in-progress pulse dot.
+    // The sheet stays open; the segmented control reflects the new status.
+    await expect(toggle).toHaveAttribute("aria-checked", "true");
+    await page.keyboard.press("Escape");
     await expect(card(page, "Fix login bug")).toBeVisible();
     await card(page, "Fix login bug").click();
     await expect(
-      page.getByRole("dialog").getByText("In progress"),
+      page.getByRole("dialog").getByRole("heading").getByText("In progress"),
     ).toBeVisible();
   });
 
@@ -186,7 +193,7 @@ test.describe("routines (D12)", () => {
       name: 'Mark "Take medicine" done today',
     });
     await checkbox.click();
-    await expect(page.getByText("✓ today")).toBeVisible();
+    await expect(card(page, "Take medicine").getByText("today")).toBeVisible();
     await expect(card(page, "Take medicine")).toBeVisible();
   });
 

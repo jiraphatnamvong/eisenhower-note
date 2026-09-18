@@ -5,7 +5,7 @@ import {
   SortableContext,
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
-import { InboxIcon } from "lucide-react";
+import { InboxIcon, SparklesIcon } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import type { Task } from "@/lib/data";
@@ -113,8 +113,8 @@ function InboxSection({ tasks }: { tasks: Task[] }) {
           >
             {tasks.length === 0 ? (
               <p className="text-muted-foreground flex items-center justify-center gap-1.5 py-2 text-center text-xs">
-                <InboxIcon className="size-3.5" />
-                Inbox zero ✨ — dump a thought above, sort it later.
+                <SparklesIcon className="size-3.5" />
+                Inbox zero — dump a thought above, sort it later.
               </p>
             ) : (
               tasks.map((task, i) => (

@@ -13,6 +13,7 @@ import {
   startOfWeek,
 } from "date-fns";
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
+import { useEffect } from "react";
 
 import { Button } from "@/components/ui/button";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
@@ -31,6 +32,19 @@ export function CalendarPane() {
   const setView = useUIStore((s) => s.setCalendarView);
   const anchorMs = useUIStore((s) => s.calendarAnchorMs);
   const setAnchor = useUIStore((s) => s.setCalendarAnchor);
+
+  // Phones can't fit a readable 7-column week: default to Day there until
+  // the user picks a view themselves.
+  useEffect(() => {
+    const { calendarViewTouched } = useUIStore.getState();
+    if (
+      !calendarViewTouched &&
+      window.matchMedia("(max-width: 1023px)").matches
+    ) {
+      setView("day");
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- mount only
+  }, []);
 
   const anchor = new Date(anchorMs);
   const weekStart = startOfWeek(anchor, { weekStartsOn: 1 });

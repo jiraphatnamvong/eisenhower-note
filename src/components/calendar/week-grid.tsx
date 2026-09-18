@@ -3,13 +3,14 @@
 import { useDraggable, useDroppable } from "@dnd-kit/core";
 import { CSS } from "@dnd-kit/utilities";
 import { format, isSameDay, isToday, isBefore, startOfDay } from "date-fns";
-import { CheckIcon, RepeatIcon, XIcon } from "lucide-react";
-import { useRef, useState } from "react";
+import { CheckIcon, RepeatIcon, TriangleAlertIcon, XIcon } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import type { Task } from "@/lib/data";
 import {
   GRID_HOURS,
+  PX_PER_HOUR,
   blockDisplayState,
   blockGeometry,
   blockTimeRange,
@@ -43,6 +44,35 @@ export function WeekGrid({
   onResizeBlock,
 }: WeekGridProps) {
   const columns = `3rem repeat(${days.length}, minmax(0, 1fr))`;
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const daysKey = days.map((d) => format(d, "yyyy-MM-dd")).join(",");
+
+  // The axis is 24h: land on the current hour (today in view) or on working
+  // hours (7:00) otherwise, so content is never below the fold. On phones the
+  // pane starts display:none, where scrollTop is a no-op — wait for the grid
+  // to become visible before applying.
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const apply = () => {
+      const now = new Date();
+      const hour = days.some((d) => isToday(d)) ? now.getHours() : 7;
+      el.scrollTop = Math.max(0, hour - 1) * PX_PER_HOUR;
+    };
+    if (el.clientHeight > 0) {
+      apply();
+      return;
+    }
+    const observer = new ResizeObserver(() => {
+      if (el.clientHeight > 0) {
+        apply();
+        observer.disconnect();
+      }
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- daysKey tracks days
+  }, [daysKey]);
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -95,6 +125,7 @@ export function WeekGrid({
 
       {/* Time grid */}
       <div
+        ref={scrollRef}
         className="relative min-h-0 flex-1 overflow-y-auto"
         role="region"
         aria-label="Time grid"
@@ -202,7 +233,7 @@ function SlotCell({ day, hour }: { day: Date; hour: number }) {
       ref={setNodeRef}
       data-slot-time={`${format(day, "yyyy-MM-dd")} ${hour}:00`}
       className={cn(
-        "border-border/60 h-14 border-b transition-colors",
+        "border-border/70 dark:border-border h-14 border-b transition-colors",
         isOver && "bg-primary/15 ring-primary/50 ring-2 ring-inset",
       )}
     />
@@ -218,14 +249,17 @@ function DeadlineMarker({ task }: { task: Task }) {
   return (
     <div
       className={cn(
-        "truncate rounded px-1.5 py-0.5 text-[10px] font-medium",
+        "flex items-center gap-1 truncate rounded px-1.5 py-0.5 text-[10px] font-medium",
         overdue
           ? "border border-red-300 bg-red-100 text-red-800 dark:border-red-800 dark:bg-red-950/60 dark:text-red-300"
           : "bg-muted text-muted-foreground border",
       )}
       title={task.title}
     >
-      {overdue ? "⚠ " : ""}deadline: {task.title}
+      {overdue && (
+        <TriangleAlertIcon className="size-2.5 shrink-0" aria-hidden />
+      )}
+      <span className="truncate">deadline: {task.title}</span>
     </div>
   );
 }
@@ -270,13 +304,10 @@ function WeekBlock({
   const quadrantStyle = task ? quadrantById(task.quadrant) : undefined;
   const fill =
     display === "archived"
-      ? cn(
-          "border border-dashed border-l-4 bg-transparent",
-          quadrantStyle?.hollow,
-        )
+      ? cn("border border-dashed bg-transparent", quadrantStyle?.hollow)
       : cn(
           quadrantStyle?.fill ??
-            "bg-primary/90 border-l-primary text-primary-foreground",
+            "border-primary bg-primary/90 text-primary-foreground",
           display === "done" && "opacity-60 saturate-50",
         );
 
@@ -323,7 +354,7 @@ function WeekBlock({
         transform: CSS.Translate.toString(transform),
       }}
       className={cn(
-        "group absolute z-10 flex flex-col overflow-hidden rounded-md border-l-4 px-1.5 py-0.5 text-xs font-medium shadow-sm",
+        "group absolute z-10 flex flex-col overflow-hidden rounded-md border px-1.5 py-0.5 text-xs font-medium shadow-sm",
         fill,
         isDragging && "opacity-40",
       )}
@@ -335,6 +366,9 @@ function WeekBlock({
           interactive && "cursor-grab touch-none active:cursor-grabbing",
         )}
         aria-label={`Scheduled block: ${task?.title ?? "task"}`}
+        title={
+          task ? `${task.title} · ${blockTimeRange(start, end)}` : undefined
+        }
         onClick={() => task && openTask(task.id)}
         {...listeners}
         {...attributes}
@@ -344,9 +378,12 @@ function WeekBlock({
           {block.recurring && <RepeatIcon className="mr-0.5 inline size-3" />}
           {task?.title ?? "Task"}
         </span>
-        <span className="block text-[10px] font-normal tabular-nums opacity-80">
-          {blockTimeRange(start, end)}
-        </span>
+        {/* Short blocks have no room for a second line. */}
+        {height >= 44 && (
+          <span className="block text-[10px] font-normal tabular-nums opacity-80">
+            {blockTimeRange(start, end)}
+          </span>
+        )}
       </button>
 
       {/* Unlink ✕ — the only way blocks are ever removed (D11). */}

@@ -1,7 +1,7 @@
 "use client";
 
 import { addDays, format, startOfWeek } from "date-fns";
-import { PencilIcon, RepeatIcon, XIcon } from "lucide-react";
+import { CheckIcon, PencilIcon, RepeatIcon, XIcon } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useState } from "react";
 
@@ -25,6 +25,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import type { Recurrence, Task } from "@/lib/data";
 import { useTaskBlocks, useUnlinkBlock } from "@/lib/hooks/use-blocks";
 import {
@@ -142,12 +143,12 @@ function TaskForm({ task }: { task: Task }) {
     );
   }
 
-  function setStatus(status: Task["status"]) {
+  function setStatus(status: Task["status"], closeSheet = true) {
     updateTask.mutate(
       { id: task.id, patch: { status } },
       {
         onSuccess: () => {
-          closeTask();
+          if (closeSheet) closeTask();
           // D11: blocks stay; offer explicit cleanup of future blocks.
           if (status === "done" || status === "archived") {
             void notifyFutureBlocks(task);
@@ -188,32 +189,13 @@ function TaskForm({ task }: { task: Task }) {
       </SheetHeader>
 
       <div className="flex-1 space-y-4 overflow-y-auto p-4 text-sm">
-        <div className="flex items-center justify-between rounded-md border px-3 py-2">
+        <div className="space-y-1.5">
           <Label>Status</Label>
-          <div className="flex gap-1">
-            {task.status === "open" && (
-              <Button
-                size="sm"
-                variant="ghost"
-                onClick={() => setStatus("in_progress")}
-                disabled={pending}
-                className="min-h-11 sm:min-h-7"
-              >
-                ▶ Start
-              </Button>
-            )}
-            {task.status === "in_progress" && (
-              <Button
-                size="sm"
-                variant="ghost"
-                onClick={() => setStatus("open")}
-                disabled={pending}
-                className="min-h-11 sm:min-h-7"
-              >
-                Back to open
-              </Button>
-            )}
-            {task.status === "done" && (
+          {task.status === "done" || task.status === "archived" ? (
+            <div className="flex items-center justify-between rounded-md border px-3 py-2">
+              <span className="text-muted-foreground text-xs">
+                {STATUS_LABELS[task.status]}
+              </span>
               <Button
                 size="sm"
                 variant="ghost"
@@ -223,8 +205,33 @@ function TaskForm({ task }: { task: Task }) {
               >
                 Reopen
               </Button>
-            )}
-          </div>
+            </div>
+          ) : (
+            <ToggleGroup
+              type="single"
+              variant="outline"
+              value={task.status}
+              onValueChange={(v) => v && setStatus(v as Task["status"], false)}
+              className="w-full"
+            >
+              <ToggleGroupItem
+                value="open"
+                aria-label="Status: open"
+                className="min-h-11 flex-1 sm:min-h-8"
+                disabled={pending}
+              >
+                Open
+              </ToggleGroupItem>
+              <ToggleGroupItem
+                value="in_progress"
+                aria-label="Status: in progress"
+                className="min-h-11 flex-1 sm:min-h-8"
+                disabled={pending}
+              >
+                In progress
+              </ToggleGroupItem>
+            </ToggleGroup>
+          )}
         </div>
 
         <div className="grid grid-cols-2 gap-3">
@@ -385,7 +392,8 @@ function TaskForm({ task }: { task: Task }) {
               disabled={pending}
               className="min-h-11 flex-1 text-emerald-700 dark:text-emerald-400"
             >
-              {doneToday ? "✓ Done today" : "Done today"}
+              {doneToday && <CheckIcon data-icon="inline-start" />}
+              Done today
             </Button>
           ) : (
             task.status !== "done" && (
@@ -395,7 +403,8 @@ function TaskForm({ task }: { task: Task }) {
                 disabled={pending}
                 className="min-h-11 flex-1 text-emerald-700 dark:text-emerald-400"
               >
-                ✓ Mark done
+                <CheckIcon data-icon="inline-start" />
+                Mark done
               </Button>
             )
           )}

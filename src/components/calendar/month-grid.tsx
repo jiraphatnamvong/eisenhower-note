@@ -11,6 +11,7 @@ import {
   startOfMonth,
   startOfWeek,
 } from "date-fns";
+import { TriangleAlertIcon } from "lucide-react";
 
 import type { Task } from "@/lib/data";
 import { blockDisplayState, type ExpandedBlock } from "@/lib/calendar";
@@ -123,7 +124,7 @@ export function MonthGrid({
                   <span
                     key={`d-${m.task.id}-${i}`}
                     className={cn(
-                      "block w-full truncate rounded px-1 text-[9px] leading-4",
+                      "flex w-full items-center gap-0.5 truncate rounded px-1 text-[9px] leading-4",
                       isBefore(
                         new Date(`${m.task.deadline}T00:00:00`),
                         startOfDay(new Date()),
@@ -134,7 +135,18 @@ export function MonthGrid({
                         : "bg-muted text-muted-foreground",
                     )}
                   >
-                    ⚠ {m.task.title}
+                    {isBefore(
+                      new Date(`${m.task.deadline}T00:00:00`),
+                      startOfDay(new Date()),
+                    ) &&
+                      (m.task.status === "open" ||
+                        m.task.status === "in_progress") && (
+                        <TriangleAlertIcon
+                          className="size-2 shrink-0"
+                          aria-hidden
+                        />
+                      )}
+                    <span className="truncate">{m.task.title}</span>
                   </span>
                 ) : (
                   <MonthBlockChip
