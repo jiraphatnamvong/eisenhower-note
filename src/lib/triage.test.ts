@@ -34,6 +34,14 @@ describe("triageQueue (FR-M4)", () => {
     expect(triageQueue(tasks).map((t) => t.id)).toEqual(["a", "d"]);
   });
 
+  it("excludes routines — triage only contains tasks", () => {
+    const tasks = [
+      task({ id: "a" }),
+      task({ id: "r", type: "routine", repeats: "daily" }),
+    ];
+    expect(triageQueue(tasks).map((t) => t.id)).toEqual(["a"]);
+  });
+
   it("orders oldest first", () => {
     const tasks = [
       task({ id: "new", created_at: "2026-09-05T12:00:00Z" }),

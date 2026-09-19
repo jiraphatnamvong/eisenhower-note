@@ -39,7 +39,6 @@ export function MatrixPane() {
   return (
     <div className="mx-auto flex min-h-0 w-full max-w-6xl flex-1 flex-col">
       <InboxSection tasks={inbox} />
-      {routines.length > 0 && <RoutinesSection tasks={routines} />}
 
       {/* Quadrants */}
       <div
@@ -50,6 +49,8 @@ export function MatrixPane() {
           <QuadrantSection key={id} quadrantId={id} tasks={oneOff} />
         ))}
       </div>
+
+      {routines.length > 0 && <RoutinesSection tasks={routines} />}
 
       {tasksQuery.isError && (
         <div className="shrink-0 px-3 pb-3">
@@ -121,7 +122,7 @@ function InboxSection({ tasks }: { tasks: Task[] }) {
  *  cadence, not a priority box, defines it). */
 function RoutinesSection({ tasks }: { tasks: Task[] }) {
   return (
-    <div className="shrink-0 p-3 pb-1">
+    <div className="shrink-0 p-3 pt-1">
       <div
         aria-label="Routines"
         className="bg-card rounded-lg border shadow-sm"
