@@ -40,8 +40,9 @@ flat seams, not shadows. UI work goes through the Impeccable skill
 
 - e2e tests sign in as `e2e-worker-<n>@example.com` and wipe that account's
   data. Don't keep anything you care about in those accounts.
-- `e2e/dashboard.spec.ts` "due & overdue" computes "today" in UTC, so it
-  fails before 07:00 in UTC+7. Known test bug, not an app bug.
+- Build test dates with `localDate(days)` from `e2e/fixtures.ts`, never
+  `toISOString()`: the browser and the app use local dates, UTC can be a
+  different day. Reproduce date bugs with `TZ=Pacific/Honolulu`.
 - Each parallel slot owns one account and one `e2e/.auth/worker-<n>.json`,
   keyed by `parallelIndex` (never `workerIndex` / `TEST_WORKER_INDEX`, which
   grows on worker restarts). The fixtures refuse to reuse, save, or wipe a

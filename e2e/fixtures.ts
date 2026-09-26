@@ -267,6 +267,19 @@ export async function signInAndWipe(page: Page) {
   await page.reload();
 }
 
+/**
+ * A calendar date as `yyyy-MM-dd` in the local timezone, `days` from today.
+ * The browser shares the host timezone and the app shows local dates, so
+ * never derive dates from `toISOString()` (UTC): east of UTC it is still
+ * yesterday for part of the morning, west of UTC already tomorrow.
+ */
+export function localDate(days = 0): string {
+  const d = new Date();
+  d.setDate(d.getDate() + days);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
 export async function addTask(page: Page, title: string) {
   await page.getByLabel("Add a task to inbox").fill(title);
   await page.keyboard.press("Enter");

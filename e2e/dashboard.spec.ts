@@ -2,6 +2,7 @@ import {
   addTask,
   expect,
   goToDashboard,
+  localDate,
   scheduleViaPicker,
   signInAndWipe,
   SUPABASE_READY,
@@ -30,10 +31,8 @@ test.describe("dashboard (status radar)", () => {
   test("due & overdue lists tasks by urgency", async ({ page }) => {
     await signInAndWipe(page);
 
-    const today = new Date().toISOString().slice(0, 10);
-    const lastWeek = new Date(Date.now() - 7 * 86_400_000)
-      .toISOString()
-      .slice(0, 10);
+    const today = localDate();
+    const lastWeek = localDate(-7);
 
     await addTask(page, "Due today task");
     await page.getByRole("button", { name: /^Due today task/ }).click();
