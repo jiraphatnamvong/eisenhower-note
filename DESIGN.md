@@ -420,6 +420,8 @@ The Dashboard is a centered column up to 80rem (12px padding and gaps on phones,
 
 Triage is full-screen, outside the app shell: a full-width 56px Enamel Navy band (content capped at 64rem, 12px padding, 20px from `sm`), then one centered column up to 42rem: the task board, 16px gap, the choice board. On phones the column starts 12px under the band; from `sm` it centers vertically. The choice board is a 2x2 in matrix order at every width (1 Do / 2 Schedule; 3 Delegate / 4 Delete), cells at least 96px tall with 12px padding (112px and 16px from `sm`). The Inbox Zero board narrows to 28rem.
 
+The signed-out screens (sign in / sign up, forgot password, choose a new password) are one Entrance Board on Platform White, outside the app shell: 24rem wide, centered from `sm` (20px padding), and on phones pinned 40px from the top with 12px side padding so the keyboard never covers the form.
+
 Row anatomy is fixed-width cells: 44px check cell, 4.25rem TIME cell, flexible title/remarks cell (min height 48px, 12px horizontal padding), 40px drag handle. Board bands are at least 44px tall; the app header is 56px. Touch targets are 44px minimum.
 
 ## Elevation & Depth
@@ -562,6 +564,16 @@ The band's signature: every note, one click away.
 - **Trigger:** the current title in band-title caps (truncating), a band-muted chevron, and from `sm` a 13px 600 tabular band-muted "N notes" count; 44px tall, white/8 fill on hover, band-white focus ring.
 - **Popover:** up to 24rem wide (viewport minus 1.5rem on phones), aligned to the trigger's start, flat per the Flat Popover Rule; the list caps at 60vh. Notes are ordered by last edit.
 - **Rows:** 48px minimum buttons: a 16px leading check slot (a check icon on the current row only), the title at 15px (600 current, 500 others), a right-aligned edited-at stamp in 13px 600 tabular muted Narrow (`HH:mm` for today, `MMM d` otherwise), and below it a 13px muted one-line preview: the body's first non-empty line with markdown markers stripped ("No additional text" when empty). The current row sits on the muted fill and carries `aria-current`; others take muted/60 on hover; focus is an inset 2px ring.
+
+### Entrance Board (sign in, password reset)
+
+The station entrance: the same board, with the brand where a plate would be.
+
+- **Band:** a 48px minimum Enamel Navy strip: the brand mark, then the screen's title as its page heading in band-title caps ("Eisenhower Note" on sign in, "Reset your password", "Choose a new password").
+- **Lede strip:** 13px muted ink on muted/70, one line under the band ("Sign in to your workspace" / "Create your account"), divided by a seam.
+- **Setup notice** (Supabase not configured): a 12px strip on the muted fill under the lede, the same neutral notice as the app shell's. Never yellow.
+- **Form:** 16px padding (20px from `sm`): 14px 600 labels over 44px fields, an optional right-aligned 12px text link beside the label ("Forgot password?"), then a full-width 44px primary button. Errors are 14px 500 Error Red text announced as alerts; a confirmation ("check your email", "password updated") is a neutral muted box with a check icon, never green: green is Q2.
+- **Footer strip:** a 48px row under a seam with the way across or back in 14px muted ink and a 600 primary text link ("Don’t have an account? Sign up", "Remembered it? Back to sign in"), the link padded to a 44px hit area.
 
 ### Task Row motion
 

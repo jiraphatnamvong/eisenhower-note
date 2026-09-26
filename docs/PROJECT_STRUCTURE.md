@@ -22,7 +22,7 @@ src/
 │   │   ├── dashboard/        /dashboard  → <DashboardScreen />
 │   │   └── notes/            /notes      → <NotesScreen />
 │   ├── triage/               /triage     → <TriageScreen /> (full screen, no shell)
-│   ├── login/ forgot-password/ reset-password/   Auth forms, colocated with their route
+│   ├── login/ forgot-password/ reset-password/   → <LoginScreen /> etc. (signed out)
 │   ├── actions/auth.ts       Server actions (sign in/up/out, password reset)
 │   ├── globals.css           Design tokens (CSS variables) + global styles
 │   └── layout.tsx            Fonts, <html>, providers
@@ -33,6 +33,9 @@ src/
 │   │   ├── app-header.tsx      navy header band: tabs, search, New task, Triage
 │   │   ├── nav-items.ts        the page list (add a page here)
 │   │   ├── brand-mark.tsx · live-clock.tsx · offline-overlay.tsx
+│   ├── auth/                 Signed-out screens on one shared Entrance Board
+│   │   ├── auth-board.tsx      <AuthBoard> (band · lede · form · footer), AuthField, AuthFeedback
+│   │   └── login-screen.tsx · forgot-password-screen.tsx · reset-password-screen.tsx
 │   ├── board/                Departure Board primitives used by every page
 │   │   ├── board.tsx           <Board> (navy band + rows), <BoardBand>, BoardRows, BoardEmpty
 │   │   ├── plate.tsx           <QuadrantPlate> (numeral on its signal color), <OutlinedPlate>, <Plate>
