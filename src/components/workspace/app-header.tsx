@@ -42,6 +42,7 @@ export function AppHeader({ userEmail }: { userEmail: string | null }) {
   const { resolvedTheme, setTheme } = useTheme();
 
   const initial = (userEmail?.[0] ?? "?").toUpperCase();
+  const shortcut = usePaletteShortcutLabel();
 
   // Capture lives on the matrix page — go there first when elsewhere.
   function onNewTask() {
@@ -81,7 +82,7 @@ export function AppHeader({ userEmail }: { userEmail: string | null }) {
           <SearchIcon className="size-4" aria-hidden />
           <span>Search…</span>
           <kbd className="ml-auto font-sans text-[11px] tracking-wide tabular-nums">
-            ⌘K
+            {shortcut}
           </kbd>
         </button>
 
@@ -194,6 +195,20 @@ export function BrandMark() {
       <rect x="0" y="11" width="9" height="9" rx="1" fill="var(--q3)" />
       <rect x="11" y="11" width="9" height="9" rx="1" fill="var(--q4)" />
     </svg>
+  );
+}
+
+// The palette opens with Cmd+K on a Mac and Ctrl+K everywhere else; show
+// the one this machine uses. The server renders the common case.
+const noopSubscribe = () => () => {};
+function isMac() {
+  return /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+}
+function usePaletteShortcutLabel() {
+  return useSyncExternalStore(
+    noopSubscribe,
+    () => (isMac() ? "⌘K" : "Ctrl K"),
+    () => "Ctrl K",
   );
 }
 
