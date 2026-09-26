@@ -1,6 +1,7 @@
 import { CheckIcon } from "lucide-react";
 
 import { BrandMark } from "@/components/app-shell/brand-mark";
+import { SupabaseNotice } from "@/components/app-shell/supabase-notice";
 
 /**
  * The station entrance: one centered board for the signed-out screens
@@ -28,19 +29,18 @@ export function AuthBoard({
       <section className="bg-card w-full max-w-[24rem] overflow-hidden rounded-[4px] border">
         <div className="bg-band text-band-foreground flex min-h-12 items-center gap-3 px-3">
           <BrandMark />
-          <h1 className="font-condensed text-[15px] font-bold tracking-[0.04em] uppercase">
-            {title}
-          </h1>
+          <h1 className="caps text-[15px] font-bold">{title}</h1>
         </div>
         <p className="text-muted-foreground bg-muted/70 border-b px-4 py-2.5 text-[13px] sm:px-5">
           {lede}
         </p>
 
         {!configured && (
-          <p className="bg-muted text-foreground border-b px-4 py-2 text-xs sm:px-5">
-            Supabase is not configured — auth calls will fail until you set real
-            credentials in <code>.env.local</code>.
-          </p>
+          <SupabaseNotice
+            notice="not-configured"
+            effect="Signing in won’t work until then."
+            className="sm:px-5"
+          />
         )}
 
         <div className="p-4 sm:p-5">{children}</div>

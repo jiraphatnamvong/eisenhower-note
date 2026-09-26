@@ -10,6 +10,7 @@ import { TaskSheet } from "@/components/task/task-sheet";
 import type { AuthNotice } from "@/lib/auth/resolve-auth";
 import { cn } from "@/lib/utils";
 
+import { SupabaseNotice } from "./supabase-notice";
 import { NAV_ITEMS, useNavActive } from "./nav-items";
 
 /**
@@ -30,20 +31,15 @@ export function AppShell({
     <div className="bg-background text-foreground flex h-dvh flex-col overflow-hidden">
       <AppHeader userEmail={userEmail} />
       {notice && (
-        <div
-          role="alert"
-          className="border-border bg-muted text-foreground shrink-0 border-b px-4 py-2 text-xs"
-        >
-          {notice === "not-configured" ? (
-            <>
-              Supabase is not configured — set real credentials in{" "}
-              <code>.env.local</code> (see <code>docs/SUPABASE_SETUP.md</code>
-              ). Task data won’t load until then.
-            </>
-          ) : (
-            "Can’t reach Supabase right now. Your data is safe; retry below."
-          )}
-        </div>
+        <SupabaseNotice
+          notice={notice}
+          effect={
+            notice === "not-configured"
+              ? "Task data won’t load until then."
+              : "Your data is safe; retry below."
+          }
+          className="shrink-0"
+        />
       )}
       {/* pb clears the fixed bottom tab bar on phones */}
       <main className="flex min-h-0 flex-1 flex-col pb-[calc(3.5rem+env(safe-area-inset-bottom))] lg:pb-0">

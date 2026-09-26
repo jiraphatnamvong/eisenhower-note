@@ -69,7 +69,7 @@ export function ExportRow() {
     >
       <h2
         id="export-heading"
-        className="font-condensed text-muted-foreground text-[13px] font-bold tracking-[0.04em] uppercase"
+        className="caps text-muted-foreground text-[13px] font-bold"
       >
         Export & backup
       </h2>

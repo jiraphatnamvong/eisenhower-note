@@ -400,7 +400,7 @@ On the Triage choice board each quadrant cell takes a lighter **Wash** on hover:
 
 ### Named Rules
 
-**The Condensed Voice Rule.** Bands, tabs, column heads, plates, and times speak in Archivo Narrow with tracking no wider than 0.04em; task text speaks in Archivo. Every time and count uses tabular figures.
+**The Condensed Voice Rule.** Bands, tabs, column heads, plates, and times speak in Archivo Narrow with tracking no wider than 0.04em; task text speaks in Archivo. Every time and count uses tabular figures. In code the caps voice is the `caps` utility (Archivo Narrow, 0.04em, uppercase), paired with a size and weight.
 
 **The Ink Weight Rule.** Title weight encodes importance: Do titles 600, Schedule/Delegate/Inbox/Routines 500, Delete 400 in muted ink.
 
@@ -422,7 +422,7 @@ Triage is full-screen, outside the app shell: a full-width 56px Enamel Navy band
 
 The signed-out screens (sign in / sign up, forgot password, choose a new password) are one Entrance Board on Platform White, outside the app shell: 24rem wide, centered from `sm` (20px padding), and on phones pinned 40px from the top with 12px side padding so the keyboard never covers the form.
 
-Row anatomy is fixed-width cells: 44px check cell, 4.25rem TIME cell, flexible title/remarks cell (min height 48px, 12px horizontal padding), 40px drag handle. Board bands are at least 44px tall; the app header is 56px. Touch targets are 44px minimum.
+Row anatomy is fixed-width cells: 44px check cell, 4.25rem TIME cell, flexible title/remarks cell (min height 48px, 12px horizontal padding), 40px drag handle. Board bands are at least 44px tall; the app header is 56px. Touch targets are 44px minimum: controls that are compact on desktop grow on phones with `max-sm:min-h-11`, and a 36px band control keeps its size and gets a 4px invisible `::after` pad instead.
 
 ## Elevation & Depth
 
@@ -450,10 +450,11 @@ Plain and flat; color carries meaning, not the button.
 
 - **Shape:** 4px corners.
 - **Primary:** Deep Navy Ink fill with near-white text, 32px tall, 10px horizontal padding, 14px 500. In dark mode, near-white fill with navy text.
-- **Signal:** Signal Yellow fill with navy text, 44px tall, for the schedule picker's Save only; the header's Triage count uses the same fill at 36px, 700, with a tabular count.
-- **Band outline:** on the header band, "New task" is a 1px white/25 outline with white text that strengthens to white/50 on hover.
-- **Hover / Focus:** hover darkens to 90% or brightens 5%; focus shows a ring, with a 1px press nudge on active.
-- **Outline / Ghost:** bordered or bare with a muted fill on hover, for Cancel and secondary actions.
+- **Signal** (`variant="signal"`): Signal Yellow fill with navy text, 44px tall, for the schedule picker's Save only; the header's Triage count uses the same fill at 36px, 700, with a tabular count.
+- **Band outline** (`variant="band-outline" size="band"`): on a navy band, "New task" and "New note" are a 36px, 1px white/25 outline with 600 white text that strengthens to white/50 with a white/8 fill on hover.
+- **Band ghost** (`variant="band-ghost" size="band-icon"`): a bare 44px band-muted icon button that turns band-white with a white/8 fill on hover (the note's delete).
+- **Hover / Focus:** hover darkens to 90%; focus shows a ring (band-white on a band), with a 1px press nudge on active.
+- **Outline / Ghost:** bordered or bare with a muted fill on hover, for Cancel and secondary actions. "Mark done" and "Done today" are outline buttons in ink with a check icon: green is Q2, never "success".
 
 ### Cards / Containers (Boards)
 

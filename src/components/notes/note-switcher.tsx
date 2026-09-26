@@ -53,7 +53,7 @@ export function NoteSwitcher({
           type="button"
           className="focus-visible:ring-band-foreground flex min-h-11 min-w-0 items-center gap-2 rounded-sm px-1.5 text-left outline-none hover:bg-white/[0.08] focus-visible:ring-2"
         >
-          <span className="font-condensed truncate text-[15px] font-bold tracking-[0.04em] uppercase">
+          <span className="caps truncate text-[15px] font-bold">
             {currentNote?.title.trim() || "Untitled note"}
           </span>
           <ChevronDownIcon

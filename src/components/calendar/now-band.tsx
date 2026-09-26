@@ -94,7 +94,7 @@ export function NowBand({
         </Field>
       )}
 
-      <span className="font-condensed ml-auto flex items-center gap-4 text-[13px] font-semibold tracking-[0.04em] uppercase">
+      <span className="caps ml-auto flex items-center gap-4 text-[13px] font-semibold">
         <span>
           <span className="tabular-nums">{due.length}</span> due{" "}
           {today ? "today" : "this day"}
@@ -118,7 +118,7 @@ function Field({
 }) {
   return (
     <span className="flex min-w-0 items-center gap-2">
-      <span className="font-condensed text-band-muted text-[11px] font-semibold tracking-[0.04em] uppercase">
+      <span className="caps text-band-muted text-[11px] font-semibold">
         {label}
       </span>
       {children}

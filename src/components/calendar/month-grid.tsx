@@ -86,7 +86,7 @@ export function MonthGrid({
         {WEEKDAY_LABELS.map((label) => (
           <div
             key={label}
-            className="font-condensed py-2 text-center text-[13px] font-semibold tracking-[0.04em] uppercase"
+            className="caps py-2 text-center text-[13px] font-semibold"
           >
             {label}
           </div>
@@ -147,7 +147,7 @@ export function MonthGrid({
                       />
                     )}
                     <span className="truncate">
-                      <span className="font-condensed text-[10px] font-semibold tracking-[0.04em] uppercase opacity-80">
+                      <span className="caps text-[10px] font-semibold opacity-80">
                         deadline:
                       </span>{" "}
                       {m.task.title}

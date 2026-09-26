@@ -113,11 +113,9 @@ function DayBoard({
         >
           {format(day, "d")}
         </span>
-        <span className="font-condensed text-[13px] font-bold tracking-[0.04em] uppercase">
-          {format(day, "EEE")}
-        </span>
+        <span className="caps text-[13px] font-bold">{format(day, "EEE")}</span>
         {today && (
-          <span className="font-condensed text-band-muted text-[11px] font-semibold tracking-[0.04em] uppercase">
+          <span className="caps text-band-muted text-[11px] font-semibold">
             Today
           </span>
         )}

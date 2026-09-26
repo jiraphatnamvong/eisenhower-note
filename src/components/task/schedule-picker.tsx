@@ -184,10 +184,11 @@ function PickerForm({
           Cancel
         </Button>
         <Button
+          // Saving commits a time: the signal yellow's one job.
+          variant="signal"
           onClick={save}
           disabled={scheduleTask.isPending || !timesValid}
-          // Saving commits a time: the signal yellow's one job.
-          className="bg-signal text-signal-foreground hover:bg-signal/90 min-h-11 flex-1"
+          className="min-h-11 flex-1"
         >
           Save
         </Button>

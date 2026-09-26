@@ -61,7 +61,7 @@ export function DashboardScreen() {
           <h1 className="font-condensed text-2xl font-bold tracking-[0.01em]">
             Dashboard
           </h1>
-          <p className="font-condensed text-muted-foreground text-sm font-semibold tracking-[0.04em] uppercase">
+          <p className="caps text-muted-foreground text-sm font-semibold">
             {format(now, "EEEE, MMM d")}
           </p>
         </header>

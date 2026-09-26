@@ -3,6 +3,7 @@
 import { PlusIcon, StickyNoteIcon, Trash2Icon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
+import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { OutlinedPlate } from "@/components/board/plate";
 import type { Note } from "@/lib/data";
@@ -18,18 +19,17 @@ function NewNoteButton({
   pending: boolean;
 }) {
   return (
-    // 44px hit area on phones around a 36px outlined box.
-    <button
-      type="button"
+    // A 36px outlined box; the ::after pad makes the hit area 44px.
+    <Button
+      variant="band-outline"
+      size="band"
       onClick={onNew}
       disabled={pending}
-      className="group/new text-band-foreground grid min-h-11 min-w-11 place-items-center outline-none disabled:opacity-50 sm:min-h-0 sm:min-w-0"
+      className="relative min-w-9 px-2 after:absolute after:-inset-1 sm:px-2.5"
     >
-      <span className="group-focus-visible/new:ring-band-foreground flex h-9 min-w-9 items-center justify-center gap-1.5 rounded-sm border border-white/25 px-2 text-sm font-semibold transition-colors group-hover/new:border-white/50 group-hover/new:bg-white/[0.08] group-focus-visible/new:ring-2 sm:px-2.5">
-        <PlusIcon className="size-4" aria-hidden />
-        <span className="sr-only sm:not-sr-only">New note</span>
-      </span>
-    </button>
+      <PlusIcon aria-hidden />
+      <span className="sr-only sm:not-sr-only">New note</span>
+    </Button>
   );
 }
 
@@ -111,19 +111,19 @@ export function NoteEditor({
         <NoteSwitcher current={note.id} notes={notes} onPick={onPick} />
         <span
           aria-live="polite"
-          className="font-condensed text-band-muted ml-auto shrink-0 px-1 text-[13px] font-semibold tracking-[0.04em] uppercase"
+          className="caps text-band-muted ml-auto shrink-0 px-1 text-[13px] font-semibold"
         >
           {dirty || updateNote.isPending ? "Saving…" : "Saved"}
         </span>
         <NewNoteButton onNew={onNew} pending={newPending} />
-        <button
-          type="button"
+        <Button
+          variant="band-ghost"
+          size="band-icon"
           onClick={() => setConfirmDelete(true)}
           aria-label="Delete note"
-          className="text-band-muted hover:text-band-foreground focus-visible:ring-band-foreground grid min-h-11 min-w-11 place-items-center rounded-sm outline-none hover:bg-white/[0.08] focus-visible:ring-2"
         >
-          <Trash2Icon className="size-4" aria-hidden />
-        </button>
+          <Trash2Icon aria-hidden />
+        </Button>
       </div>
 
       <div className="flex flex-1 flex-col px-4 pt-5 pb-8 sm:px-10 sm:pt-8">

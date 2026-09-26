@@ -49,9 +49,7 @@ export function TimeCellFace({
   const [day, time] = scheduled.split(" ");
   return (
     <span className="bg-signal text-signal-foreground flex h-9 w-[4.25rem] flex-col items-center justify-center rounded-[3px] leading-none group-hover/time:brightness-105">
-      <span className="font-condensed text-[10px] font-bold tracking-[0.04em] uppercase">
-        {day}
-      </span>
+      <span className="caps text-[10px] font-bold">{day}</span>
       {/* Keeps the text "Tue 09:00" for search and assistive tech. */}{" "}
       <span className="font-condensed mt-0.5 text-[16px] font-bold tabular-nums">
         {time.padStart(5, "0")}
