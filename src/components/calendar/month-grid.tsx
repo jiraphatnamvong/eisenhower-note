@@ -150,7 +150,7 @@ export function MonthGrid({
                       ) &&
                         (m.task.status === "open" ||
                           m.task.status === "in_progress")
-                        ? "border-q1/40 bg-q1/10 text-q1"
+                        ? "border-q1/40 bg-q1/10 text-due-ink"
                         : "border-foreground/25 text-foreground",
                     )}
                   >

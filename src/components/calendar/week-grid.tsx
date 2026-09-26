@@ -250,7 +250,9 @@ function DeadlineMarker({ task }: { task: Task }) {
     <div
       className={cn(
         "flex max-w-full min-w-0 items-center gap-1.5 rounded-[3px] border px-2 py-1 text-[13px]",
-        overdue ? "border-q1/40 bg-q1/10 text-q1" : "bg-card text-foreground",
+        overdue
+          ? "border-q1/40 bg-q1/10 text-due-ink"
+          : "bg-card text-foreground",
       )}
       title={task.title}
     >

@@ -223,7 +223,7 @@ function TimeCellFace({ scheduled }: { scheduled: string | null }) {
 }
 
 // Ink weight carries importance: Do reads heaviest, Delete lightest.
-const TITLE_WEIGHT: Record<number, string> = {
+export const TITLE_WEIGHT: Record<number, string> = {
   0: "font-medium",
   1: "font-semibold",
   2: "font-medium",

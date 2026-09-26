@@ -22,7 +22,13 @@ colors:
   q2: "oklch(0.52 0.13 152)"
   q3: "oklch(0.52 0.16 258)"
   q4: "oklch(0.54 0.025 262)"
+  due-ink: "oklch(0.5 0.2 27)"
 typography:
+  page-title:
+    fontFamily: "Archivo Narrow, Archivo, sans-serif"
+    fontSize: "1.5rem"
+    fontWeight: 700
+    letterSpacing: "0.01em"
   band-title:
     fontFamily: "Archivo Narrow, Archivo, sans-serif"
     fontSize: "15px"
@@ -167,9 +173,55 @@ components:
     rounded: "{rounded.plate}"
     padding: "4px 8px"
   deadline-plate-overdue:
-    textColor: "{colors.q1}"
+    textColor: "{colors.due-ink}"
     rounded: "{rounded.plate}"
     padding: "4px 8px"
+  rail-stop-overdue:
+    backgroundColor: "{colors.q1}"
+    textColor: "{colors.card}"
+    rounded: "{rounded.plate}"
+    size: "28px"
+  rail-stop-today:
+    backgroundColor: "{colors.band}"
+    textColor: "{colors.band-foreground}"
+    typography: "{typography.plate-numeral}"
+    rounded: "{rounded.plate}"
+    size: "28px"
+  rail-stop-day:
+    backgroundColor: "{colors.card}"
+    textColor: "{colors.foreground}"
+    typography: "{typography.plate-numeral}"
+    rounded: "{rounded.plate}"
+    size: "28px"
+  due-row:
+    textColor: "{colors.foreground}"
+    typography: "{typography.body}"
+    rounded: "{rounded.plate}"
+    height: "44px"
+    padding: "8px"
+  due-row-overdue:
+    textColor: "{colors.foreground}"
+    typography: "{typography.body}"
+    rounded: "{rounded.plate}"
+    height: "44px"
+    padding: "8px"
+  timebox-time-plate:
+    backgroundColor: "{colors.signal}"
+    textColor: "{colors.signal-foreground}"
+    rounded: "{rounded.plate}"
+    width: "3.5rem"
+    height: "36px"
+  timebox-time-plate-past:
+    backgroundColor: "{colors.muted}"
+    textColor: "{colors.muted-foreground}"
+    rounded: "{rounded.plate}"
+    width: "3.5rem"
+    height: "36px"
+  routines-strip:
+    backgroundColor: "{colors.muted}"
+    textColor: "{colors.foreground}"
+    height: "32px"
+    padding: "0 12px"
 ---
 
 # Design System: Eisenhower Note
@@ -209,7 +261,8 @@ A cool navy-and-white signage palette with one reserved yellow and four quadrant
 
 ### Tertiary (quadrant signals)
 
-- **Do Red** (`q1`): the Q1 plate and drop outline; also due-today/overdue remarks and the Q1 overload notice.
+- **Do Red** (`q1`): the Q1 plate and drop outline; also due-today/overdue remarks, the Q1 overload notice, and on the Dashboard the Deadline Rail's overdue segment, overdue stop, and OVERDUE stop label. It also supplies the overdue wash (q1 at 10% with a q1/40 border).
+- **Due Ink** (`due-ink`; dark mode `oklch(0.76 0.14 27)`): red text that sits on the q1 wash: overdue deadline plates and month deadline chips on the Calendar, and the "Due MMM d · Nd late" remark on the Dashboard's overdue rows. It is Do Red darkened (lighter in dark mode) so the text holds AA on the tint, where q1 itself does not.
 - **Schedule Green** (`q2`): the Q2 plate, drop outline, calendar tint.
 - **Delegate Blue** (`q3`): the Q3 plate, drop outline, calendar tint.
 - **Delete Slate** (`q4`): the Q4 plate, drop outline, calendar tint. Delete work only: routines are never painted slate.
@@ -234,6 +287,8 @@ Each quadrant also derives a **Tint** for calendar blocks: the quadrant mixed at
 
 **The Red Means Due Rule.** Red is reserved for due today/overdue remarks and for Q1 as its quadrant signal (plate, drop outline, overload notice). It is never decoration or a generic alert color.
 
+**The Due Ink Rule.** Red text on a q1 wash is always Due Ink, never q1. q1 stays for fills, rails, borders, and red text on plain board or band surfaces.
+
 **The Never Color Alone Rule.** Color is never the only quadrant signal: a plate always carries its numeral and sits beside the quadrant name.
 
 **The Ink Now Rule.** NOW is ink: a 2px Navy Ink rule with an ink time plate on the timetable, plain band-white figures on the NOW band. NOW is never yellow (yellow is committed time) and never red (red is due).
@@ -250,6 +305,7 @@ Each quadrant also derives a **Tint** for calendar blocks: the quadrant mixed at
 
 ### Hierarchy
 
+- **Page title** (700, 1.5rem, 0.01em, Narrow): the Dashboard's "Dashboard" heading, followed on the baseline by the date in 600 14px 0.04em uppercase Narrow, muted.
 - **Band title** (700, 15px, 0.04em, uppercase, Narrow): board names and the wordmark (0.03em).
 - **Band count / clock** (600, 1.125rem, tabular, Narrow): the per-board task count and the live HH:MM clock.
 - **Plate numeral** (700, 17px, line-height 1, tabular, Narrow): the quadrant number on its plate.
@@ -260,6 +316,8 @@ Each quadrant also derives a **Tint** for calendar blocks: the quadrant mixed at
 - **Remark** (400, 12px, Archivo): status, due, estimate, cadence under a title; estimates tabular.
 - **Small time** (700, 12px, line-height 18px, tabular, Narrow): calendar start-time plates and the NOW line's plate; 11px/16px on day boards, 15px on the NOW band's departure plate. Hour labels on the timetable axis are 12px 600 tabular.
 - **Calendar title** (700, 18px, 0.02em, Narrow): the toolbar's period title (`Week 39 · Sep 21–Sep 27, 2026`).
+- **Rail stop label** (700, 15px, 0.04em, uppercase, Narrow; the band-title style on a white board): Deadline Rail stop headings (OVERDUE, TODAY, TOMORROW, weekday), followed by a 600 14px tabular muted count. Sub-strip headings (Routines, Export & backup) use the same voice at 13px.
+- **Late remark** (600, 13px, tabular, Narrow, Due Ink): "Due Sep 22 · 4d late" under an overdue title.
 
 ### Named Rules
 
@@ -276,6 +334,8 @@ One page scroll: the Matrix pane is the only scroll container; boards never scro
 At `xl` (1280px) the page is two columns: a left column up to 23rem holding the Inbox board (capture row first) above the Routines board, and a right 2x2 grid of Do, Schedule / Delegate, Delete. From `lg` (1024px) the quadrants form the 2x2; below `lg` all boards stack (Inbox, quadrants, Routines last), a sticky board index with mini plates and counts sits under the header, and the header tabs move to a fixed bottom tab bar.
 
 The Calendar's Week view stacks a toolbar, the week strip, the NOW band, an optional Due row, and one day's timetable. From `lg` the strip is seven equal columns (8px gaps); below `lg` it is a horizontally snap-scrolling row of 9rem boards. The timetable is a single-day, 24-hour axis at 56px per hour with a 3.5rem hour gutter, auto-scrolled to the current hour (or 07:00 on other days); overlapping blocks split into side-by-side lanes. Day view is the NOW band and timetable alone. Month is a seven-column grid under an Enamel Navy weekday band, days outside the month on a muted fill. Phone toolbar controls grow to 44px.
+
+The Dashboard is a centered column up to 80rem (12px padding and gaps on phones, 20px padding and 16px gaps from `sm`): the page title row, then from `lg` two columns at 2fr / 1fr, the Due & overdue board left and Today at a glance right (top-aligned), then a full-width Export & backup row. Below `lg` the three stack in that order.
 
 Row anatomy is fixed-width cells: 44px check cell, 4.25rem TIME cell, flexible title/remarks cell (min height 48px, 12px horizontal padding), 40px drag handle. Board bands are at least 44px tall; the app header is 56px. Touch targets are 44px minimum.
 
@@ -365,7 +425,30 @@ A 18px line per block in the month cell: 2px corners, 11px 500 text. Quadrant bl
 
 ### Deadline Plate
 
-Deadlines sit in a Due row above the timetable (labelled DUE in the hour gutter) as plates: 3px corners, 1px border, a condensed 11px "deadline:" label at 75% opacity, then the title in 500. Overdue plates take a q1 10% wash, a q1/40 border, Do Red text, and a leading triangle icon.
+Deadlines sit in a Due row above the timetable (labelled DUE in the hour gutter) as plates: 3px corners, 1px border, a condensed 11px "deadline:" label at 75% opacity, then the title in 500. Overdue plates take a q1 10% wash, a q1/40 border, Due Ink text, and a leading triangle icon. Month cells carry deadlines as dashed 18px chips (foreground/25 border); overdue ones take the same wash, border, and Due Ink text.
+
+### Deadline Rail (Dashboard)
+
+The Due & overdue board's body: a vertical line that runs from what slipped to the week ahead.
+
+- **Rail:** a 2px line centered in a 3.5rem gutter, foreground/50; the overdue stop's segment is solid Do Red. The line starts at the first stop's center and ends at the last stop's center.
+- **Stops:** 28px square plates, 3px corners, sitting on the rail. Overdue is a Do Red plate with a white triangle line icon; Today is an Enamel Navy date plate with the band-white day number; later days are Board White plates with a 1px foreground/50 ring and ink numeral. Only days with something due get a stop (Today, Tomorrow, then weekday names, seven days out).
+- **Stop heading:** an h3 in condensed caps beside the stop (OVERDUE in Do Red, others ink) with a muted tabular count; its rows follow, divided by 1px rules.
+- **Band:** Enamel Navy with an outlined plate holding a calendar-clock line icon, the hint "what slipped, what's coming", and the total due count. Empty: "Nothing due this week."
+
+### Due Row
+
+A 44px minimum button row that opens the task: a 20px quadrant numeral plate (or an outlined Inbox plate: foreground/30 inset ring with an inbox line icon), the title at 15px with its quadrant's ink weight, and a fixed 3.5rem (4rem from `sm`) muted condensed name cell (Do, Schedule, Inbox). Hover takes a muted/70 fill. Overdue rows become their own 3px-cornered plate: the q1 10% wash, a 1px q1/40 border, 4px vertical margin, hover deepening to q1 15%, and a Due Ink late remark under the title.
+
+### Today at a Glance (Dashboard)
+
+- **Timebox row:** a 48px minimum button: a 3.5rem by 36px time plate (15px 700 tabular Narrow, `HH:mm`) that is Signal Yellow while the block is running or ahead and muted once it is past, done, or archived; then an 18px numeral plate (or a muted Repeat line icon for routines) and the 15px title in its ink weight (settled titles muted); a condensed tabular range line (`9:00–10:30`) below, with an ink "On now" tag in caps while the block runs.
+- **NOW divider:** a row with the ink time plate (the NOW Line's plate) and a 2px Navy Ink rule, placed before the first timebox that has not started, or trailing after the last one once the whole day is behind. It updates each minute.
+- **Routines strip:** a 32px muted/70 sub-band with 1px rules above and below: ROUTINES in 13px condensed caps, "N of M done" right-aligned in muted tabular figures. Routine rows are a 44px check cell (18px checkbox) plus a Repeat line icon and title; ticked rows strike through in muted ink.
+
+### Export Row (Dashboard)
+
+A quiet footer, not a board: a 1px top rule, a muted 13px condensed caps heading, outline buttons (JSON, Markdown, Calendar (.ics)) and a ghost Import JSON, 36px tall (44px on phones), each with a leading line icon, and a muted 12px note.
 
 ### Task Row motion
 
@@ -386,6 +469,8 @@ Deadlines sit in a Due row above the timetable (labelled DUE in the hour gutter)
 - **Do** keep corners between 2px and 4px.
 - **Do** paint active calendar blocks with the quadrant Tint and ink text, led by the numeral plate and a yellow start-time plate.
 - **Do** label every deadline marker with the "deadline:" text; overdue adds the q1 wash and a triangle icon.
+- **Do** set red text on a q1 wash in Due Ink.
+- **Do** drop a timebox's time plate to muted once the block is past; yellow is for time still ahead or running.
 
 ### Don't:
 
@@ -397,3 +482,4 @@ Deadlines sit in a Due row above the timetable (labelled DUE in the hour gutter)
 - **Don't** return to equal soft cards on gray with an indigo accent.
 - **Don't** mark NOW in yellow or red; NOW is ink.
 - **Don't** paint routines Q4 slate or any quadrant color.
+- **Don't** set q1 as the text color on a q1 wash; it fails AA on the tint.
