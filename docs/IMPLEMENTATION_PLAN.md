@@ -47,7 +47,7 @@ npm run test:e2e   # needs playwright system deps (see above)
 | Doc                      | What it holds                                                                            |
 | ------------------------ | ---------------------------------------------------------------------------------------- |
 | `docs/REQUIREMENTS.md`   | All FRs/NFRs with acceptance criteria, priorities (M/S/C), decisions log D1–D9           |
-| `docs/DESIGN.md`         | Sitemap, wireframes, ERD (§5), data-access contract (§6), ADRs (§7), design tokens (§10) |
+| `docs/ARCHITECTURE.md`   | Sitemap, wireframes, ERD (§5), data-access contract (§6), ADRs (§7), design tokens (§10) |
 | `docs/SUPABASE_SETUP.md` | Backend setup from zero                                                                  |
 | `prototype/index.html`   | Approved visual mock — match this look                                                   |
 | `prototype/styles.html`  | Chosen style direction (Linear-style minimal + indigo)                                   |
@@ -59,6 +59,8 @@ npm run test:e2e   # needs playwright system deps (see above)
 ---
 
 ## 2. Existing code map (after M1)
+
+> Historical snapshot from M1. The current layout (after the 2026-09-26 refactor) is in [`PROJECT_STRUCTURE.md`](PROJECT_STRUCTURE.md).
 
 ```
 supabase/migrations/0001_init.sql        # schema + RLS + realtime (applied)
@@ -149,7 +151,7 @@ Google Calendar two-way sync (FR-C7), Google OAuth login (needs Google Cloud set
 ## 10. Session resume checklist (for any future session)
 
 1. Read this file's §0 (current status) and §2 (code map)
-2. Read `docs/DESIGN.md` sections relevant to the current milestone
+2. Read `docs/ARCHITECTURE.md` sections relevant to the current milestone
 3. Read `AGENTS.md` — Next 16 rule: consult `node_modules/next/dist/docs/` before writing app code
 4. Confirm `npm run build && npm run test` pass before starting new work
 5. Update §0 after the session

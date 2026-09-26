@@ -1,4 +1,4 @@
-// Row types mirroring supabase/migrations/ (DESIGN.md §5 + D12).
+// Row types mirroring supabase/migrations/ (docs/ARCHITECTURE.md §5 + D12).
 
 export type TaskStatus = "open" | "in_progress" | "done" | "archived";
 
