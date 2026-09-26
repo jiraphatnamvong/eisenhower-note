@@ -34,11 +34,14 @@ src/
 │   │   ├── nav-items.ts        the page list (add a page here)
 │   │   ├── brand-mark.tsx · live-clock.tsx · offline-overlay.tsx
 │   ├── board/                Departure Board primitives used by every page
-│   │   ├── board.tsx           <Board> (navy band + rows), BoardRows, BoardEmpty
-│   │   └── plate.tsx           <Plate> (quadrant numeral), <OutlinedPlate> (icon)
+│   │   ├── board.tsx           <Board> (navy band + rows), <BoardBand>, BoardRows, BoardEmpty
+│   │   ├── plate.tsx           <QuadrantPlate> (numeral on its signal color), <OutlinedPlate>, <Plate>
+│   │   └── now-rule.tsx        the ink NOW mark (timetable line, dashboard divider)
 │   ├── task/                 Task UI that opens from any page
 │   │   ├── task-row.tsx        one task row: check · time · title · drag handle
+│   │   ├── task-row-data.tsx   this week's blocks + check-offs, loaded once for all rows
 │   │   ├── time-cell.tsx       the yellow slot / dashed --:-- cell
+│   │   ├── check-cell.tsx      the 44px checkbox cell
 │   │   ├── task-sheet.tsx      edit panel (slide-over)
 │   │   ├── schedule-picker.tsx set start/end time (timeboxing)
 │   │   └── markdown-view.tsx   sanitised markdown with clickable checklists
@@ -48,6 +51,7 @@ src/
 │   │   ├── inbox-board.tsx · quadrant-board.tsx · routines-board.tsx
 │   │   ├── quick-add.tsx       the "Add a task…" field
 │   │   ├── board-index.tsx     sticky jump links on phones
+│   │   ├── use-board-drop-target.ts  makes a board a drop target, lights it up
 │   │   └── drag-collision.ts   which board/row a drag is over
 │   ├── calendar/             /calendar
 │   │   ├── calendar-screen.tsx toolbar, view switch, data loading
@@ -76,7 +80,7 @@ src/
     ├── store/ui.ts           Zustand UI state (open sheet, calendar view, palette)
     ├── quadrants.ts          Quadrant names, hints, and per-quadrant classes
     ├── format.ts             Deadlines, estimates, durations as text
-    ├── calendar.ts           Block expansion, lanes, grid geometry
+    ├── calendar.ts           Blocks (expand, lanes, geometry) and deadlines (isDueOn, isOverdue)
     ├── routines.ts · triage.ts · ordering.ts · markdown.ts · export.ts
     └── dnd/                  Keyboard movement for drag-and-drop
 ```
@@ -87,7 +91,7 @@ src/
 | ----------------------------------------- | ------------------------------------------------------------------------------------------------------ |
 | Add a page                                | `src/app/(app)/<name>/page.tsx` + `components/<name>/<name>-screen.tsx`, then `app-shell/nav-items.ts` |
 | Change a color, font, radius              | `src/app/globals.css` (tokens) — and record it in `DESIGN.md`                                          |
-| Change a quadrant's name, hint, or colors | `src/lib/quadrants.ts`                                                                                 |
+| Change a quadrant's name, hint, or colors | `src/lib/quadrants.ts` (+ the `--qN` / `--color-qN-wash` tokens in `globals.css`)                      |
 | Change how a task row looks               | `components/task/task-row.tsx` (time cell: `time-cell.tsx`)                                            |
 | Change the task edit panel                | `components/task/task-sheet.tsx`                                                                       |
 | Change how scheduling works               | `components/task/schedule-picker.tsx` + `lib/hooks/use-blocks.ts`                                      |
