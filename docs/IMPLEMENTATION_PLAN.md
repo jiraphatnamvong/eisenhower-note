@@ -18,7 +18,7 @@
 - ✅ **Phase 4 (testing gate): PASSED** (2026-09-06) — 62 e2e pass / 0 fail (both viewports, production build), axe WCAG 2.1 AA: 0 critical/serious, Lighthouse 95/100/100/100. Bugs fixed: keyboard-DnD collision, mobile review link, AA contrast, Tabs→ToggleGroup semantics. Test accounts `e2e-*@example.com` exist in Supabase (deletable via dashboard → Authentication → Users).
 - ✅ **Phase 5 (deploy): SHIPPED** (2026-09-06) — live at https://eisenhower-note.vercel.app (Vercel + Supabase integration, Site URL/redirects configured), tagged **v1.0** on GitHub.
 
-- ✅ **v1.1 — Departure Board redesign: SHIPPED** (2026-09-26) — every page redesigned (see root `DESIGN.md`), code reorganised by page (`docs/PROJECT_STRUCTURE.md`), e2e fixture and timezone flakes fixed. Requirements unchanged; 102 unit + 75 e2e pass on a production build. Tagged **v1.1**.
+- ✅ **v1.1 — Departure Board redesign: SHIPPED** (2026-09-26) — every page redesigned (see root `DESIGN.md`), code reorganised by page (`docs/PROJECT_STRUCTURE.md`), e2e fixture and timezone flakes fixed. Also ships the post-v1.0 work (four-page split, routines lane, manual reorder, forgot password); 102 unit + 75 e2e pass on a production build. Tagged **v1.1**.
 
 🎉 **v1.0 COMPLETE.** All phases done: Requirements → Design → M1–M5 → Testing gate → Deployment. Future work = §9 deferred list (Google Calendar sync, habit streaks, offline mode, focus timer…).
 
