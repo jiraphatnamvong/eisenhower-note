@@ -2,7 +2,7 @@
 
 **Version:** 1.0 (Shipped)
 **Date:** 2026-09-05 (updated 2026-09-06)
-**Status:** ✅ All M-priority requirements implemented, tested, and shipped as v1.0 — https://eisenhower-note.vercel.app
+**Status:** ✅ All M-priority requirements implemented, tested, and shipped as v1.0 — https://eisenhower-note.vercel.app. v1.1 (2026-09-26) is a visual redesign with the same requirements.
 
 ---
 

@@ -28,7 +28,7 @@ Daily rituals: dump thoughts into the inbox, fast triage (keyboard on desktop, o
 
 ## Capabilities and Constraints
 
-Shipped v1.0 (https://eisenhower-note.vercel.app): inbox capture, quadrant matrix with manual reorder, drag-to-timebox calendar (24h axis, daily/weekly recurring blocks), routines with per-day check-off, markdown notes, tags, deadlines, triage mode, weekly review, JSON/Markdown export, email auth. Stack: Next.js App Router + Supabase (Postgres, RLS, realtime) + TanStack Query + dnd-kit + Tailwind/shadcn. Terminology: Inbox (quadrant 0), Q1–Q4, timebox, routine, block, Q2 Focus Score.
+Shipped v1.0 (https://eisenhower-note.vercel.app; v1.1 on 2026-09-26 is the Departure Board redesign, same features): inbox capture, quadrant matrix with manual reorder, drag-to-timebox calendar (24h axis, daily/weekly recurring blocks), routines with per-day check-off, markdown notes, tags, deadlines, triage mode, weekly review, JSON/Markdown export, email auth. Stack: Next.js App Router + Supabase (Postgres, RLS, realtime) + TanStack Query + dnd-kit + Tailwind/shadcn. Terminology: Inbox (quadrant 0), Q1–Q4, timebox, routine, block, Q2 Focus Score.
 
 ## Brand Commitments
 
