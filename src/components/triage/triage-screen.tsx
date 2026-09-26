@@ -5,14 +5,15 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect } from "react";
 
-import type { AuthNotice } from "@/components/app-shell/app-shell";
+import type { AuthNotice } from "@/lib/auth/resolve-auth";
 import { Button } from "@/components/ui/button";
-import { Plate } from "@/components/board/board";
-import { BrandMark } from "@/components/app-shell/app-header";
+import { OutlinedPlate, Plate } from "@/components/board/plate";
+import { BrandMark } from "@/components/app-shell/brand-mark";
 import type { QuadrantId } from "@/lib/data";
 import { useTasks, useUpdateTask } from "@/lib/hooks/use-tasks";
 import { useTasksRealtime } from "@/lib/hooks/use-tasks-realtime";
-import { QUADRANTS, formatDeadline, formatEst } from "@/lib/quadrants";
+import { formatDeadline, formatEst } from "@/lib/format";
+import { QUADRANTS } from "@/lib/quadrants";
 import { triageQueue } from "@/lib/triage";
 import { cn } from "@/lib/utils";
 
@@ -156,7 +157,7 @@ export function TriageScreen({ notice }: { notice: AuthNotice }) {
                       )}
                     >
                       <span className="flex w-full items-center gap-2.5">
-                        <Plate className={cn("size-8 text-[19px]", q.dot)}>
+                        <Plate className={cn("size-8 text-[19px]", q.plate)}>
                           {q.id}
                         </Plate>
                         <span className="font-condensed text-lg font-bold tracking-[0.04em]">
@@ -202,9 +203,9 @@ function TaskOnBoard({
       className="bg-card task-row-enter overflow-hidden rounded-[4px] border"
     >
       <div className="bg-band text-band-foreground flex min-h-11 items-center gap-3 px-3">
-        <Plate className="text-band-foreground ring-1 ring-white/40 ring-inset">
+        <OutlinedPlate>
           <InboxIcon className="size-4" />
-        </Plate>
+        </OutlinedPlate>
         <span className="font-condensed text-[15px] font-bold tracking-[0.04em] uppercase">
           Inbox
         </span>
@@ -246,9 +247,7 @@ function InboxZero() {
       className="bg-card mx-auto w-full max-w-md overflow-hidden rounded-[4px] border text-center"
     >
       <div className="bg-band text-band-foreground flex h-11 items-center gap-3 px-4">
-        <Plate className="text-band-foreground ring-1 ring-white/40 ring-inset">
-          0
-        </Plate>
+        <OutlinedPlate>0</OutlinedPlate>
         <span className="font-condensed text-[15px] font-bold tracking-[0.04em] uppercase">
           Inbox
         </span>

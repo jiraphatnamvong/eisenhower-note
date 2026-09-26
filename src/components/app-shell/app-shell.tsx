@@ -7,11 +7,10 @@ import { SchedulePicker } from "@/components/task/schedule-picker";
 import { OfflineOverlay } from "./offline-overlay";
 import { AppHeader } from "./app-header";
 import { TaskSheet } from "@/components/task/task-sheet";
+import type { AuthNotice } from "@/lib/auth/resolve-auth";
 import { cn } from "@/lib/utils";
 
 import { NAV_ITEMS, useNavActive } from "./nav-items";
-
-export type AuthNotice = "not-configured" | "connection-error" | null;
 
 /**
  * Authed app chrome: one enamel header band (with the page tabs on

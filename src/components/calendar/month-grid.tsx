@@ -48,7 +48,7 @@ function MonthBlockChip({ task }: { task: Task | undefined }) {
           aria-hidden
           className={cn(
             "font-condensed grid size-3.5 shrink-0 place-items-center rounded-[2px] text-[10px] leading-none font-bold text-white",
-            style.dot,
+            style.plate,
           )}
         >
           {style.id}

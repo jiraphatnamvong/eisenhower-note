@@ -4,7 +4,7 @@ import { format, isSameDay, isToday, isBefore, startOfDay } from "date-fns";
 import { CheckIcon, RepeatIcon, TriangleAlertIcon, XIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
-import { useNowMinute } from "./now-band";
+import { useNowMinute } from "@/lib/hooks/use-now-minute";
 
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import type { Task } from "@/lib/data";
@@ -331,7 +331,7 @@ function WeekBlock({
               aria-hidden
               className={cn(
                 "font-condensed grid size-[18px] shrink-0 place-items-center rounded-[2px] text-[12px] leading-none font-bold text-white",
-                quadrantStyle?.dot,
+                quadrantStyle?.plate,
               )}
             >
               {task.quadrant}

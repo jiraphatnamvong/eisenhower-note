@@ -1,25 +1,11 @@
 "use client";
 
 import { format, isBefore, isSameDay, isToday, startOfDay } from "date-fns";
-import { useSyncExternalStore } from "react";
 
 import type { Task } from "@/lib/data";
+import { formatDuration } from "@/lib/format";
+import { useNowMinute } from "@/lib/hooks/use-now-minute";
 import { blockDisplayState, type ExpandedBlock } from "@/lib/calendar";
-
-import { formatMinutes } from "./week-strip";
-
-// Re-render every 15s so NOW and the countdown stay minute-accurate; the
-// server renders no clock so hydration never disagrees with the client.
-function subscribe(onChange: () => void) {
-  const id = window.setInterval(onChange, 15_000);
-  return () => window.clearInterval(id);
-}
-const minuteStamp = () => Math.floor(Date.now() / 60_000);
-
-export function useNowMinute(): Date | null {
-  const stamp = useSyncExternalStore(subscribe, minuteStamp, () => null);
-  return stamp === null ? null : new Date(stamp * 60_000);
-}
 
 /**
  * The navy band above the timetable. For today it reads like a departure
@@ -89,7 +75,7 @@ export function NowBand({
                 title={tasksById.get(next.task_id)?.title}
                 note={
                   now
-                    ? `in ${formatMinutes(minutesBetween(now, next.occurrenceStart))}`
+                    ? `in ${formatDuration(minutesBetween(now, next.occurrenceStart))}`
                     : ""
                 }
               />
@@ -105,7 +91,7 @@ export function NowBand({
           <span className="text-sm">
             {dayBlocks.length === 0
               ? "No timeboxes"
-              : `${dayBlocks.length} ${dayBlocks.length === 1 ? "timebox" : "timeboxes"} · ${formatMinutes(committed)} committed`}
+              : `${dayBlocks.length} ${dayBlocks.length === 1 ? "timebox" : "timeboxes"} · ${formatDuration(committed)} committed`}
           </span>
         </Field>
       )}

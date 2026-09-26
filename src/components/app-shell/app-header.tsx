@@ -11,10 +11,9 @@ import {
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
-import { useSyncExternalStore, useTransition } from "react";
+import { useTransition } from "react";
 
 import { signOut } from "@/app/actions/auth";
-import { NAV_ITEMS, useNavActive } from "./nav-items";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -27,6 +26,11 @@ import { useTasks } from "@/lib/hooks/use-tasks";
 import { useUIStore } from "@/lib/store/ui";
 import { triageQueue } from "@/lib/triage";
 import { cn } from "@/lib/utils";
+import { usePaletteShortcutLabel } from "@/components/command-palette/use-palette-shortcut-label";
+
+import { NAV_ITEMS, useNavActive } from "./nav-items";
+import { BrandMark } from "./brand-mark";
+import { LiveClock } from "./live-clock";
 
 /** The enamel header band: wordmark, page tabs, search, triage, clock. */
 export function AppHeader({ userEmail }: { userEmail: string | null }) {
@@ -178,60 +182,5 @@ function HeaderTab({
     >
       {label}
     </Link>
-  );
-}
-
-/** Four plates in matrix order — the product's shape as its mark. */
-export function BrandMark() {
-  return (
-    <svg
-      viewBox="0 0 20 20"
-      className="size-6 shrink-0"
-      aria-hidden
-      focusable="false"
-    >
-      <rect x="0" y="0" width="9" height="9" rx="1" fill="var(--q1)" />
-      <rect x="11" y="0" width="9" height="9" rx="1" fill="var(--q2)" />
-      <rect x="0" y="11" width="9" height="9" rx="1" fill="var(--q3)" />
-      <rect x="11" y="11" width="9" height="9" rx="1" fill="var(--q4)" />
-    </svg>
-  );
-}
-
-// The palette opens with Cmd+K on a Mac and Ctrl+K everywhere else; show
-// the one this machine uses. The server renders the common case.
-const noopSubscribe = () => () => {};
-function isMac() {
-  return /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
-}
-function usePaletteShortcutLabel() {
-  return useSyncExternalStore(
-    noopSubscribe,
-    () => (isMac() ? "⌘K" : "Ctrl K"),
-    () => "Ctrl K",
-  );
-}
-
-// Minute-resolution wall clock; the server renders nothing so hydration
-// never disagrees with the client's time.
-function subscribeMinute(onChange: () => void) {
-  const id = window.setInterval(onChange, 15_000);
-  return () => window.clearInterval(id);
-}
-function currentMinute() {
-  const now = new Date();
-  return `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
-}
-
-function LiveClock() {
-  const time = useSyncExternalStore(subscribeMinute, currentMinute, () => null);
-  if (!time) return null;
-  return (
-    <time
-      aria-label={`Current time ${time}`}
-      className="text-band-foreground font-condensed hidden text-lg font-semibold tracking-wide tabular-nums sm:block"
-    >
-      {time}
-    </time>
   );
 }

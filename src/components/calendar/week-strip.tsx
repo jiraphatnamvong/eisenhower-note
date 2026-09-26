@@ -5,6 +5,7 @@ import { TriangleAlertIcon } from "lucide-react";
 
 import type { Task } from "@/lib/data";
 import { blockDisplayState, type ExpandedBlock } from "@/lib/calendar";
+import { formatDuration } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 const VISIBLE_ENTRIES = 3;
@@ -197,7 +198,7 @@ function DayBoard({
           })}
         </span>
         <span className="font-condensed text-muted-foreground text-[11px] font-semibold tabular-nums">
-          {formatMinutes(totalMinutes)}
+          {formatDuration(totalMinutes)}
         </span>
         {deadlines.length > 0 && (
           <span
@@ -213,11 +214,4 @@ function DayBoard({
       </span>
     </button>
   );
-}
-
-export function formatMinutes(minutes: number): string {
-  const h = Math.floor(minutes / 60);
-  const m = Math.round(minutes % 60);
-  if (h === 0) return `${m}m`;
-  return m === 0 ? `${h}h` : `${h}h ${String(m).padStart(2, "0")}m`;
 }
