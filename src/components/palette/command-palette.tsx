@@ -80,7 +80,6 @@ export function CommandPalette() {
     {
       label: "New task",
       icon: PlusIcon,
-      shortcut: "N",
       run: () =>
         run(() => {
           // Capture lives on the matrix page.
@@ -91,13 +90,11 @@ export function CommandPalette() {
     {
       label: "Go to triage",
       icon: ZapIcon,
-      shortcut: "T",
       run: () => run(() => router.push("/triage")),
     },
     {
       label: "Go to matrix",
       icon: Grid2x2Icon,
-      shortcut: "M",
       run: () => run(() => router.push("/")),
     },
     {
@@ -108,7 +105,6 @@ export function CommandPalette() {
     {
       label: "Go to calendar",
       icon: CalendarIcon,
-      shortcut: "C",
       run: () => run(() => router.push("/calendar")),
     },
     {
@@ -119,7 +115,6 @@ export function CommandPalette() {
     {
       label: resolvedTheme === "dark" ? "Light theme" : "Dark theme",
       icon: resolvedTheme === "dark" ? SunIcon : MoonIcon,
-      shortcut: "",
       run: () =>
         run(() => setTheme(resolvedTheme === "dark" ? "light" : "dark")),
     },
@@ -152,9 +147,6 @@ export function CommandPalette() {
                 <CommandItem key={a.label} onSelect={a.run}>
                   <a.icon data-icon="inline-start" />
                   {a.label}
-                  {a.shortcut && (
-                    <CommandShortcut>{a.shortcut}</CommandShortcut>
-                  )}
                 </CommandItem>
               ))}
             </CommandGroup>
