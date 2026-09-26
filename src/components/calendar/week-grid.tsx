@@ -4,10 +4,13 @@ import { format, isSameDay, isToday, isBefore, startOfDay } from "date-fns";
 import { CheckIcon, RepeatIcon, TriangleAlertIcon, XIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
+import { useNowMinute } from "./now-band";
+
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import type { Task } from "@/lib/data";
 import {
   GRID_HOURS,
+  HOUR_START,
   PX_PER_HOUR,
   blockDisplayState,
   blockGeometry,
@@ -38,7 +41,12 @@ export function WeekGrid({
   tasksById,
   completions,
 }: WeekGridProps) {
-  const columns = `3rem repeat(${days.length}, minmax(0, 1fr))`;
+  const columns = `3.5rem repeat(${days.length}, minmax(0, 1fr))`;
+  const deadlinesOn = (day: Date) =>
+    deadlineTasks.filter(
+      (t) => t.deadline && isSameDay(new Date(`${t.deadline}T00:00:00`), day),
+    );
+  const hasDeadlines = days.some((d) => deadlinesOn(d).length > 0);
   const scrollRef = useRef<HTMLDivElement>(null);
   const daysKey = days.map((d) => format(d, "yyyy-MM-dd")).join(",");
 
@@ -52,7 +60,8 @@ export function WeekGrid({
     const apply = () => {
       const now = new Date();
       const hour = days.some((d) => isToday(d)) ? now.getHours() : 7;
-      el.scrollTop = Math.max(0, hour - 1) * PX_PER_HOUR;
+      // Leave room above the first hour label (it sits half above its line).
+      el.scrollTop = Math.max(0, (hour - 1) * PX_PER_HOUR - 12);
     };
     if (el.clientHeight > 0) {
       apply();
@@ -71,52 +80,49 @@ export function WeekGrid({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      {/* Day headers */}
-      <div
-        className="grid shrink-0 border-b"
-        style={{ gridTemplateColumns: columns }}
-      >
-        <div />
-        {days.map((day) => (
-          <div
-            key={day.toISOString()}
-            className={cn(
-              "border-l py-2 text-center text-xs font-medium",
-              isToday(day)
-                ? "bg-signal/20 text-foreground font-semibold"
-                : "text-muted-foreground",
-            )}
-          >
-            {format(day, days.length === 1 ? "EEEE, MMM d" : "EEE d")}
-          </div>
-        ))}
-      </div>
-
-      {/* Deadline strip (all-day markers) */}
-      <div
-        className="grid shrink-0 border-b"
-        style={{ gridTemplateColumns: columns }}
-      >
-        <div className="text-muted-foreground pr-2 text-right text-[10px] leading-6">
-          all-day
+      {/* Day headers — only when several days share the grid; a single
+          day is already named by the band above. */}
+      {days.length > 1 && (
+        <div
+          className="grid shrink-0 border-b"
+          style={{ gridTemplateColumns: columns }}
+        >
+          <div />
+          {days.map((day) => (
+            <div
+              key={day.toISOString()}
+              className={cn(
+                "font-condensed border-l py-2 text-center text-[13px] font-semibold tracking-[0.04em] uppercase",
+                isToday(day) ? "text-foreground" : "text-muted-foreground",
+              )}
+            >
+              {format(day, "EEE d")}
+            </div>
+          ))}
         </div>
-        {days.map((day) => (
-          <div
-            key={day.toISOString()}
-            className="min-h-6 space-y-0.5 border-l px-1 py-0.5"
-          >
-            {deadlineTasks
-              .filter(
-                (t) =>
-                  t.deadline &&
-                  isSameDay(new Date(`${t.deadline}T00:00:00`), day),
-              )
-              .map((t) => (
+      )}
+
+      {/* Due row: deadlines on the shown day(s) as readable plates (FR-C3). */}
+      {hasDeadlines && (
+        <div
+          className="bg-card grid shrink-0 border-b"
+          style={{ gridTemplateColumns: columns }}
+        >
+          <div className="font-condensed text-muted-foreground pt-2.5 pr-2 text-right text-[11px] font-semibold tracking-[0.04em] uppercase">
+            Due
+          </div>
+          {days.map((day) => (
+            <div
+              key={day.toISOString()}
+              className="flex flex-wrap gap-1.5 border-l px-2 py-2"
+            >
+              {deadlinesOn(day).map((t) => (
                 <DeadlineMarker key={t.id} task={t} />
               ))}
-          </div>
-        ))}
-      </div>
+            </div>
+          ))}
+        </div>
+      )}
 
       {/* Time grid */}
       <div
@@ -126,23 +132,18 @@ export function WeekGrid({
         aria-label="Time grid"
         tabIndex={0}
       >
-        {blocks.length === 0 && deadlineTasks.length === 0 && (
-          <div className="pointer-events-none absolute inset-x-0 top-1/3 z-10 flex flex-col items-center gap-2 text-center">
-            <span className="bg-primary/10 text-primary grid size-10 place-items-center rounded-xl">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                className="size-5"
-                aria-hidden
-              >
-                <rect x="3" y="4" width="18" height="18" rx="2" />
-                <path d="M16 2v4M8 2v4M3 10h18" />
-              </svg>
+        {blocks.length === 0 && (
+          <div className="pointer-events-none sticky top-1/3 z-10 -mb-20 flex h-20 flex-col items-center justify-center gap-2 text-center">
+            <span
+              aria-hidden
+              className="border-input text-muted-foreground font-condensed bg-card flex h-9 w-[4.25rem] items-center justify-center rounded-[3px] border border-dashed text-[15px] font-semibold tabular-nums"
+            >
+              --:--
             </span>
-            <p className="text-muted-foreground max-w-56 text-xs text-balance">
-              Nothing scheduled — drag a task from the matrix to timebox it.
+            <p className="text-muted-foreground max-w-64 text-sm text-balance">
+              Nothing timeboxed here. Give a task a time from its{" "}
+              <span className="font-condensed font-semibold">--:--</span> cell
+              on the Matrix.
             </p>
           </div>
         )}
@@ -151,7 +152,7 @@ export function WeekGrid({
             {GRID_HOURS.map((hour) => (
               <div
                 key={hour}
-                className="text-muted-foreground h-14 pr-2 text-right text-[11px] leading-none tabular-nums"
+                className="font-condensed text-muted-foreground h-14 -translate-y-[0.4em] pr-2 text-right text-xs leading-none font-semibold tabular-nums first:translate-y-0"
               >
                 {hour}:00
               </div>
@@ -187,9 +188,7 @@ function DayColumn({
   const laidOut = layoutLanes(blocks);
 
   return (
-    <div
-      className={cn("relative border-l", isToday(day) && "bg-signal/[0.07]")}
-    >
+    <div className="bg-card relative border-l">
       {GRID_HOURS.map((hour) => (
         <SlotCell key={hour} day={day} hour={hour} />
       ))}
@@ -205,6 +204,28 @@ function DayColumn({
           lanes={lanes}
         />
       ))}
+      {isToday(day) && <NowLine />}
+    </div>
+  );
+}
+
+/** Ink rule across today's column at the current minute, with its time. */
+function NowLine() {
+  const now = useNowMinute();
+  if (!now) return null;
+  const top =
+    ((now.getHours() - HOUR_START) * 60 + now.getMinutes()) *
+    (PX_PER_HOUR / 60);
+  return (
+    <div
+      aria-hidden
+      className="pointer-events-none absolute inset-x-0 z-20 flex items-center"
+      style={{ top: top - 9 }}
+    >
+      <span className="bg-foreground text-background font-condensed rounded-[2px] px-1 text-[12px] leading-[18px] font-bold tabular-nums">
+        {format(now, "HH:mm")}
+      </span>
+      <span className="bg-foreground h-0.5 flex-1" />
     </div>
   );
 }
@@ -214,7 +235,7 @@ function SlotCell({ day, hour }: { day: Date; hour: number }) {
   return (
     <div
       data-slot-time={`${format(day, "yyyy-MM-dd")} ${hour}:00`}
-      className="border-border/70 dark:border-border h-14 border-b"
+      className="border-border h-14 border-b"
     />
   );
 }
@@ -228,17 +249,20 @@ function DeadlineMarker({ task }: { task: Task }) {
   return (
     <div
       className={cn(
-        "flex items-center gap-1 truncate rounded px-1.5 py-0.5 text-[10px] font-medium",
-        overdue
-          ? "border-q1/40 bg-q1/12 text-q1 border"
-          : "bg-muted text-muted-foreground border",
+        "flex max-w-full min-w-0 items-center gap-1.5 rounded-[3px] border px-2 py-1 text-[13px]",
+        overdue ? "border-q1/40 bg-q1/10 text-q1" : "bg-card text-foreground",
       )}
       title={task.title}
     >
       {overdue && (
-        <TriangleAlertIcon className="size-2.5 shrink-0" aria-hidden />
+        <TriangleAlertIcon className="size-3.5 shrink-0" aria-hidden />
       )}
-      <span className="truncate">deadline: {task.title}</span>
+      <span className="truncate">
+        <span className="font-condensed text-[11px] font-semibold tracking-[0.04em] uppercase opacity-75">
+          deadline:
+        </span>{" "}
+        <span className="font-medium">{task.title}</span>
+      </span>
     </div>
   );
 }
@@ -270,11 +294,10 @@ function WeekBlock({
   const fill =
     display === "archived"
       ? cn("border border-dashed bg-transparent", quadrantStyle?.hollow)
-      : cn(
-          quadrantStyle?.fill ??
-            "border-primary bg-primary/90 text-primary-foreground",
-          display === "done" && "opacity-60 saturate-50",
-        );
+      : display === "done"
+        ? "bg-muted text-muted-foreground border"
+        : (quadrantStyle?.tint ??
+          "border-foreground/25 bg-secondary text-foreground");
 
   // Blocks are read-rendered: times change via the schedule fields on the
   // task; unlink (✕) is the only removal path (D11/D12).
@@ -287,27 +310,56 @@ function WeekBlock({
         width: `calc(${100 / lanes}% - 2px)`,
       }}
       className={cn(
-        "group absolute z-10 flex flex-col overflow-hidden rounded-md border px-1.5 py-0.5 text-xs font-medium shadow-sm",
+        "group absolute z-10 flex flex-col overflow-hidden rounded-[3px] border px-2 py-1 text-[13px] font-semibold",
         fill,
       )}
     >
       <button
         type="button"
-        className="min-h-0 flex-1 overflow-hidden text-left"
+        className="flex min-h-0 flex-1 flex-col items-stretch justify-start overflow-hidden text-left"
         aria-label={`Scheduled block: ${task?.title ?? "task"}`}
         title={
           task ? `${task.title} · ${blockTimeRange(start, end)}` : undefined
         }
         onClick={() => task && openTask(task.id)}
       >
-        <span className="block truncate">
-          {display === "done" && <CheckIcon className="mr-0.5 inline size-3" />}
-          {block.recurring && <RepeatIcon className="mr-0.5 inline size-3" />}
-          {task?.title ?? "Task"}
+        <span className="flex min-w-0 items-start gap-1.5 pointer-coarse:pr-8">
+          {task && task.quadrant !== 0 && display !== "done" && (
+            <span
+              aria-hidden
+              className={cn(
+                "font-condensed grid size-[18px] shrink-0 place-items-center rounded-[2px] text-[12px] leading-none font-bold text-white",
+                quadrantStyle?.dot,
+              )}
+            >
+              {task.quadrant}
+            </span>
+          )}
+          {/* The start plate needs room: on phones it drops out of shared
+              lanes (the range line below always carries the time). */}
+          {display === "active" && (
+            <span
+              className={cn(
+                lanes > 1 && "max-sm:hidden",
+                "bg-signal text-signal-foreground font-condensed shrink-0 rounded-[2px] px-1 text-[12px] leading-[18px] font-bold tabular-nums",
+              )}
+            >
+              {format(start, "HH:mm")}
+            </span>
+          )}
+          <span className={cn(height >= 56 ? "line-clamp-2" : "truncate")}>
+            {display === "done" && (
+              <CheckIcon className="mr-1 inline size-3.5 align-[-2px]" />
+            )}
+            {block.recurring && (
+              <RepeatIcon className="mr-1 inline size-3.5 align-[-2px]" />
+            )}
+            {task?.title ?? "Task"}
+          </span>
         </span>
         {/* Short blocks have no room for a second line. */}
         {height >= 44 && (
-          <span className="block text-[10px] font-normal tabular-nums opacity-80">
+          <span className="font-condensed block text-xs font-semibold tabular-nums opacity-85">
             {blockTimeRange(start, end)}
           </span>
         )}
@@ -327,9 +379,13 @@ function WeekBlock({
             ? setConfirmUnlink(true)
             : unlinkBlock.mutate(block.id)
         }
-        className="absolute top-0.5 right-0.5 grid size-5 place-items-center rounded bg-black/20 opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100"
+        // 44px hit area around a 24px plate; always shown on touch screens,
+        // which have no hover to reveal it.
+        className="group/unlink absolute top-0 right-0 grid size-11 place-items-start justify-items-end p-1 opacity-0 transition-opacity outline-none group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100"
       >
-        <XIcon className="size-3" />
+        <span className="bg-card text-foreground group-focus-visible/unlink:ring-ring grid size-6 place-items-center rounded-[2px] border group-focus-visible/unlink:ring-2">
+          <XIcon className="size-3" />
+        </span>
       </button>
 
       <ConfirmDialog

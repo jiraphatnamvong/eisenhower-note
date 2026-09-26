@@ -68,6 +68,7 @@ function PickerForm({
   defaultRecurrence: Recurrence;
 }) {
   const closeSchedulePicker = useUIStore((s) => s.closeSchedulePicker);
+  const setCalendarAnchor = useUIStore((s) => s.setCalendarAnchor);
   const router = useRouter();
   const scheduleTask = useScheduleTask();
 
@@ -99,7 +100,9 @@ function PickerForm({
       {
         onSuccess: () => {
           closeSchedulePicker();
-          router.push("/calendar"); // show the new block
+          // Show the new block: focus the calendar on the scheduled day.
+          setCalendarAnchor(start.getTime());
+          router.push("/calendar");
         },
       },
     );

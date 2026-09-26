@@ -8,8 +8,8 @@ import {
   format,
   getWeek,
   isSameMonth,
-  isSameWeek,
   isToday,
+  startOfMonth,
   startOfWeek,
 } from "date-fns";
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
@@ -25,7 +25,9 @@ import { completionSet } from "@/lib/routines";
 import { useUIStore, type CalendarView } from "@/lib/store/ui";
 
 import { MonthGrid } from "./month-grid";
+import { NowBand } from "./now-band";
 import { WeekGrid } from "./week-grid";
+import { WeekStrip } from "./week-strip";
 
 export function CalendarPane() {
   const view = useUIStore((s) => s.calendarView);
@@ -49,14 +51,14 @@ export function CalendarPane() {
   const anchor = new Date(anchorMs);
   const weekStart = startOfWeek(anchor, { weekStartsOn: 1 });
 
-  // Month view can spill outside the anchor week; fetch that range too by
-  // querying the grid's first week (recurring blocks are always returned).
+  // Month view covers the whole six-week grid (same start as MonthGrid);
+  // recurring blocks are always returned.
   const rangeStart =
     view === "month"
-      ? startOfWeek(addDays(anchor, -35), { weekStartsOn: 1 })
+      ? startOfWeek(startOfMonth(anchor), { weekStartsOn: 1 })
       : weekStart;
 
-  const { data: blocks } = useBlocks(rangeStart);
+  const { data: blocks } = useBlocks(rangeStart, view === "month" ? 42 : 7);
   const { data: tasks } = useTasks();
 
   const rangeEnd =
@@ -78,12 +80,10 @@ export function CalendarPane() {
     setAnchor(fn(anchor, direction).getTime());
   }
 
+  // Day and Week both focus the anchor day (Week opens it as the timetable),
+  // so "Today" stays useful until today itself is in focus.
   const atCurrentPeriod =
-    view === "day"
-      ? isToday(anchor)
-      : view === "week"
-        ? isSameWeek(anchor, new Date(), { weekStartsOn: 1 })
-        : isSameMonth(anchor, new Date());
+    view === "month" ? isSameMonth(anchor, new Date()) : isToday(anchor);
 
   const title =
     view === "day"
@@ -92,19 +92,21 @@ export function CalendarPane() {
         ? `Week ${getWeek(anchor, { weekStartsOn: 1 })} · ${format(weekStart, "MMM d")}–${format(endOfWeek(anchor, { weekStartsOn: 1 }), "MMM d, yyyy")}`
         : format(anchor, "MMMM yyyy");
 
-  const days =
-    view === "day"
-      ? [anchor]
-      : Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
+  // Week: seven day boards, and the chosen day (the anchor) opens below as
+  // the timetable. Day: the timetable alone.
+  const weekDays = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="flex shrink-0 flex-wrap items-center gap-2 border-b px-4 py-2.5">
-        <h2 className="text-sm font-semibold">{title}</h2>
+      <div className="bg-card flex shrink-0 flex-wrap items-center gap-2 border-b px-3 py-2.5 sm:px-4">
+        <h2 className="font-condensed mr-2 text-lg font-bold tracking-[0.02em]">
+          {title}
+        </h2>
         <div className="flex gap-1">
           <Button
             variant="outline"
             size="icon-sm"
+            className="max-sm:size-11"
             aria-label="Previous"
             onClick={() => shift(-1)}
           >
@@ -113,7 +115,7 @@ export function CalendarPane() {
           <Button
             variant="outline"
             size="sm"
-            className="min-h-8"
+            className="min-h-8 px-3 max-sm:min-h-11"
             disabled={atCurrentPeriod}
             onClick={() => setAnchor(Date.now())}
           >
@@ -122,6 +124,7 @@ export function CalendarPane() {
           <Button
             variant="outline"
             size="icon-sm"
+            className="max-sm:size-11"
             aria-label="Next"
             onClick={() => shift(1)}
           >
@@ -140,21 +143,21 @@ export function CalendarPane() {
           <ToggleGroupItem
             value="day"
             aria-label="Day view"
-            className="min-h-8 px-3"
+            className="min-h-8 px-3 max-sm:min-h-11"
           >
             Day
           </ToggleGroupItem>
           <ToggleGroupItem
             value="week"
             aria-label="Week view"
-            className="min-h-8 px-3"
+            className="min-h-8 px-3 max-sm:min-h-11"
           >
             Week
           </ToggleGroupItem>
           <ToggleGroupItem
             value="month"
             aria-label="Month view"
-            className="min-h-8 px-3"
+            className="min-h-8 px-3 max-sm:min-h-11"
           >
             Month
           </ToggleGroupItem>
@@ -169,13 +172,31 @@ export function CalendarPane() {
           tasksById={tasksById}
         />
       ) : (
-        <WeekGrid
-          days={days}
-          blocks={expanded}
-          deadlineTasks={deadlineTasks}
-          tasksById={tasksById}
-          completions={completionSet(completions ?? [])}
-        />
+        <>
+          {view === "week" && (
+            <WeekStrip
+              days={weekDays}
+              focus={anchor}
+              blocks={expanded}
+              deadlineTasks={deadlineTasks}
+              tasksById={tasksById}
+              onSelect={(day) => setAnchor(day.getTime())}
+            />
+          )}
+          <NowBand
+            day={anchor}
+            blocks={expanded}
+            deadlineTasks={deadlineTasks}
+            tasksById={tasksById}
+          />
+          <WeekGrid
+            days={[anchor]}
+            blocks={expanded}
+            deadlineTasks={deadlineTasks}
+            tasksById={tasksById}
+            completions={completionSet(completions ?? [])}
+          />
+        </>
       )}
     </div>
   );

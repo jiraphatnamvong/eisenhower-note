@@ -16,6 +16,9 @@ export interface QuadrantStyle {
   ring: string;
   /** Solid fill for scheduled blocks on the calendar (FR-C2). */
   fill: string;
+  /** Tinted fill for full-width timetable blocks: ink text on an opaque
+   *  wash (mixed with the card color so hour lines never show through). */
+  tint: string;
   /** D11: hollow/dashed style for blocks of archived tasks. */
   hollow: string;
   /** Designed empty-state hint shown when the quadrant has no tasks. */
@@ -38,6 +41,7 @@ export const QUADRANTS: QuadrantStyle[] = [
     count: "bg-q1/15 text-q1",
     ring: "ring-q1",
     fill: "border-q1 bg-q1 text-white",
+    tint: "border-q1/45 bg-[color-mix(in_oklab,var(--q1)_12%,var(--card))] text-foreground",
     hollow: "border-q1/60 text-q1",
     emptyHint: "Urgent + important. Breathe — nothing on fire.",
   },
@@ -52,6 +56,7 @@ export const QUADRANTS: QuadrantStyle[] = [
     count: "bg-q2/15 text-q2",
     ring: "ring-q2",
     fill: "border-q2 bg-q2 text-white",
+    tint: "border-q2/45 bg-[color-mix(in_oklab,var(--q2)_12%,var(--card))] text-foreground",
     hollow: "border-q2/60 text-q2",
     emptyHint: "Important, not urgent — drag tasks here to protect focus time.",
   },
@@ -66,6 +71,7 @@ export const QUADRANTS: QuadrantStyle[] = [
     count: "bg-q3/15 text-q3",
     ring: "ring-q3",
     fill: "border-q3 bg-q3 text-white",
+    tint: "border-q3/45 bg-[color-mix(in_oklab,var(--q3)_12%,var(--card))] text-foreground",
     hollow: "border-q3/60 text-q3",
     emptyHint: "Urgent but not yours? Park it here to delegate.",
   },
@@ -80,6 +86,7 @@ export const QUADRANTS: QuadrantStyle[] = [
     count: "bg-q4/15 text-q4",
     ring: "ring-q4",
     fill: "border-q4 bg-q4 text-white",
+    tint: "border-q4/45 bg-[color-mix(in_oklab,var(--q4)_12%,var(--card))] text-foreground",
     hollow: "border-q4/60 text-q4",
     emptyHint: "Neither urgent nor important. Deleting here is a win.",
     cardText: "text-muted-foreground",

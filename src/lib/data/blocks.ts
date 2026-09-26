@@ -8,15 +8,17 @@ import type { Block, Recurrence } from "./types";
 // The only module that talks to the `scheduled_blocks` table (ADR-002).
 
 /**
- * Blocks overlapping the week starting at `weekStart`, plus every recurring
- * block (their future occurrences are expanded client-side).
+ * Blocks starting within `days` days of `weekStart` (a week by default; the
+ * month grid asks for six), plus every recurring block (their future
+ * occurrences are expanded client-side).
  */
 export async function listBlocks(
   weekStart: Date,
   client: SupabaseClient = createClient(),
+  days = 7,
 ): Promise<Block[]> {
   const start = weekStart.toISOString();
-  const end = addDays(weekStart, 7).toISOString();
+  const end = addDays(weekStart, days).toISOString();
   const { data, error } = await client
     .from("scheduled_blocks")
     .select("*")

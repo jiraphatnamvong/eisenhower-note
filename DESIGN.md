@@ -64,6 +64,12 @@ typography:
     fontFamily: "Archivo, sans-serif"
     fontSize: "12px"
     fontWeight: 400
+  time-sm:
+    fontFamily: "Archivo Narrow, Archivo, sans-serif"
+    fontSize: "12px"
+    fontWeight: 700
+    lineHeight: "18px"
+    fontFeature: '"tnum"'
 rounded:
   plate-sm: "2px"
   plate: "3px"
@@ -120,6 +126,50 @@ components:
     backgroundColor: "{colors.card}"
     typography: "{typography.body}"
     height: "{spacing.row}"
+  day-board:
+    backgroundColor: "{colors.card}"
+    textColor: "{colors.foreground}"
+    rounded: "{rounded.board}"
+  day-board-band:
+    backgroundColor: "{colors.band}"
+    textColor: "{colors.band-foreground}"
+    height: "36px"
+    padding: "0 10px"
+  start-plate:
+    backgroundColor: "{colors.signal}"
+    textColor: "{colors.signal-foreground}"
+    typography: "{typography.time-sm}"
+    rounded: "{rounded.plate-sm}"
+    padding: "0 4px"
+  now-band:
+    backgroundColor: "{colors.band}"
+    textColor: "{colors.band-foreground}"
+    height: "{spacing.band}"
+    padding: "8px 16px"
+  now-line-plate:
+    backgroundColor: "{colors.foreground}"
+    textColor: "{colors.background}"
+    typography: "{typography.time-sm}"
+    rounded: "{rounded.plate-sm}"
+    padding: "0 4px"
+  timetable-block:
+    textColor: "{colors.foreground}"
+    rounded: "{rounded.plate}"
+    padding: "4px 8px"
+  month-chip:
+    textColor: "{colors.foreground}"
+    rounded: "{rounded.plate-sm}"
+    height: "18px"
+    padding: "0 4px"
+  deadline-plate:
+    backgroundColor: "{colors.card}"
+    textColor: "{colors.foreground}"
+    rounded: "{rounded.plate}"
+    padding: "4px 8px"
+  deadline-plate-overdue:
+    textColor: "{colors.q1}"
+    rounded: "{rounded.plate}"
+    padding: "4px 8px"
 ---
 
 # Design System: Eisenhower Note
@@ -155,20 +205,22 @@ A cool navy-and-white signage palette with one reserved yellow and four quadrant
 
 ### Secondary
 
-- **Signal Yellow** (`signal`, text on it `signal-foreground`): the committed-time plate in a row's TIME cell, the header's Triage count button, and the schedule picker's Save. Nothing else: text selection uses the focus blue (`ring`, 28% mix), not yellow.
+- **Signal Yellow** (`signal`, text on it `signal-foreground`): the committed-time plate in a row's TIME cell, the header's Triage count button, and the schedule picker's Save. On the Calendar the same meaning carries to every active block's start-time plate (day boards, timetable blocks, the NOW band's Next / On now departure); settled (done or archived) blocks drop to a muted plate. Nothing else: text selection uses the focus blue (`ring`, 28% mix), not yellow.
 
 ### Tertiary (quadrant signals)
 
 - **Do Red** (`q1`): the Q1 plate and drop outline; also due-today/overdue remarks and the Q1 overload notice.
-- **Schedule Green** (`q2`): the Q2 plate, drop outline, calendar fill.
-- **Delegate Blue** (`q3`): the Q3 plate, drop outline, calendar fill.
-- **Delete Slate** (`q4`): the Q4 plate, drop outline, calendar fill.
+- **Schedule Green** (`q2`): the Q2 plate, drop outline, calendar tint.
+- **Delegate Blue** (`q3`): the Q3 plate, drop outline, calendar tint.
+- **Delete Slate** (`q4`): the Q4 plate, drop outline, calendar tint. Delete work only: routines are never painted slate.
+
+Each quadrant also derives a **Tint** for calendar blocks: the quadrant mixed at 12% into Board White (`color-mix(in oklab, var(--qN) 12%, var(--card))`) with a 45% quadrant border. The mix is opaque so hour rules never show through, and text on it stays Navy Ink.
 
 ### Neutral
 
 - **Platform White** (`background`): page ground, a cool off-white under the boards.
 - **Board White** (`card`): board and row surface.
-- **Navy Ink** (`foreground`): text; also the base for the drag-lift shadow tint.
+- **Navy Ink** (`foreground`): text; also the base for the drag-lift shadow tint, the Calendar's NOW line and its time plate, and the selected day board's outline. At 30% it marks routine and inbox minutes in a day board's hours bar.
 - **Band Muted** (`band-muted`): inactive tabs, hints, and search text on the band.
 - **Rule Gray** (`border`): the 1px seams between rows and around boards.
 - **Field Stroke** (`input`): dashed empty TIME cell border, scrollbar thumb.
@@ -178,11 +230,15 @@ A cool navy-and-white signage palette with one reserved yellow and four quadrant
 
 ### Named Rules
 
-**The Signal-Yellow Law.** Yellow appears only on committed-time plates (a TIME cell that has a slot), the Triage count button, and the schedule picker's Save. Never on tabs, the clock, focus rings, or generic primary buttons. If yellow shows up anywhere else, something is lying about committed time.
+**The Signal-Yellow Law.** Yellow appears only on committed-time plates (a TIME cell that has a slot), the Triage count button, and the schedule picker's Save. Never on tabs, the clock, focus rings, or generic primary buttons. On the Calendar, an active block's start-time plate is a committed-time plate. If yellow shows up anywhere else, something is lying about committed time.
 
 **The Red Means Due Rule.** Red is reserved for due today/overdue remarks and for Q1 as its quadrant signal (plate, drop outline, overload notice). It is never decoration or a generic alert color.
 
 **The Never Color Alone Rule.** Color is never the only quadrant signal: a plate always carries its numeral and sits beside the quadrant name.
+
+**The Ink Now Rule.** NOW is ink: a 2px Navy Ink rule with an ink time plate on the timetable, plain band-white figures on the NOW band. NOW is never yellow (yellow is committed time) and never red (red is due).
+
+**The Neutral Routine Rule.** Routines carry no quadrant color. They render neutral with a Repeat line icon (month chips) or a neutral fill (timetable), and count as foreground/30 in hours bars; they are never painted Q4 slate.
 
 ## Typography
 
@@ -202,6 +258,8 @@ A cool navy-and-white signage palette with one reserved yellow and four quadrant
 - **Column head** (600, 10.5px, 0.04em, uppercase, Narrow): the TIME / TASK strip under a band.
 - **Body** (15px, line-height 1.375, Archivo): task titles and the capture field; weight varies by quadrant (see below).
 - **Remark** (400, 12px, Archivo): status, due, estimate, cadence under a title; estimates tabular.
+- **Small time** (700, 12px, line-height 18px, tabular, Narrow): calendar start-time plates and the NOW line's plate; 11px/16px on day boards, 15px on the NOW band's departure plate. Hour labels on the timetable axis are 12px 600 tabular.
+- **Calendar title** (700, 18px, 0.02em, Narrow): the toolbar's period title (`Week 39 · Sep 21–Sep 27, 2026`).
 
 ### Named Rules
 
@@ -216,6 +274,8 @@ A cool navy-and-white signage palette with one reserved yellow and four quadrant
 One page scroll: the Matrix pane is the only scroll container; boards never scroll internally and never clip rows. Content sits in a centered column up to 92rem with 12px padding and gaps on phones, 16px from `sm`, 20px padding at `xl`.
 
 At `xl` (1280px) the page is two columns: a left column up to 23rem holding the Inbox board (capture row first) above the Routines board, and a right 2x2 grid of Do, Schedule / Delegate, Delete. From `lg` (1024px) the quadrants form the 2x2; below `lg` all boards stack (Inbox, quadrants, Routines last), a sticky board index with mini plates and counts sits under the header, and the header tabs move to a fixed bottom tab bar.
+
+The Calendar's Week view stacks a toolbar, the week strip, the NOW band, an optional Due row, and one day's timetable. From `lg` the strip is seven equal columns (8px gaps); below `lg` it is a horizontally snap-scrolling row of 9rem boards. The timetable is a single-day, 24-hour axis at 56px per hour with a 3.5rem hour gutter, auto-scrolled to the current hour (or 07:00 on other days); overlapping blocks split into side-by-side lanes. Day view is the NOW band and timetable alone. Month is a seven-column grid under an Enamel Navy weekday band, days outside the month on a muted fill. Phone toolbar controls grow to 44px.
 
 Row anatomy is fixed-width cells: 44px check cell, 4.25rem TIME cell, flexible title/remarks cell (min height 48px, 12px horizontal padding), 40px drag handle. Board bands are at least 44px tall; the app header is 56px. Touch targets are 44px minimum.
 
@@ -233,7 +293,7 @@ Flat by construction. Boards and rows separate on 1px seams and tonal steps (pla
 
 ## Shapes
 
-Near-square everything. Plates and TIME cells are 3px; the sticky index's mini plates 2px; boards, generic buttons, and inline alerts 4px (`--radius`, 0.25rem); header controls about 2.4px. Plates are true squares (28px on bands, 20px in the index). The empty TIME cell is a dashed 1px outline of the same footprint as the filled plate, so scheduling fills a slot rather than changing a shape. The brand mark is the matrix itself: four 1px-radius squares in the four quadrant colors.
+Near-square everything. Plates and TIME cells are 3px; the sticky index's mini plates 2px; boards, generic buttons, and inline alerts 4px (`--radius`, 0.25rem); header controls about 2.4px. Plates are true squares (28px on bands, 20px in the index). The empty TIME cell is a dashed 1px outline of the same footprint as the filled plate, so scheduling fills a slot rather than changing a shape. The brand mark is the matrix itself: four 1px-radius squares in the four quadrant colors. Calendar plates keep the same geometry at smaller sizes: 24px date plates (3px), 18px block numeral plates and 14px month numeral plates (2px), and 2px start-time and NOW plates.
 
 ## Components
 
@@ -275,6 +335,38 @@ The one control every row leads with. Without a slot: a 4.25rem by 36px dashed F
 
 28px square, 3px corners, quadrant color fill, white numeral in condensed bold. Inbox and Routines get an outlined plate (inset white/40 ring) holding a line icon instead of a numeral.
 
+### Day Board (Week Strip)
+
+A small departure board per weekday; choosing one opens that day as the timetable below.
+
+- **Band:** 36px Enamel Navy with a 24px date plate (outlined with an inset white/40 ring; today inverts to a band-white plate with navy figure), the weekday in 13px condensed caps, a band-muted TODAY label on today, and a right-aligned tabular block count.
+- **Body:** up to three entries, each a yellow start-time plate plus the title in 12px; settled blocks show a muted plate and struck-through muted title. "+N more" in muted 11px; an empty day reads "No timeboxes".
+- **Footer:** a 6px hours-committed bar (full = 8 hours) split by quadrant in order Q1–Q4, then routines/inbox at foreground/30; the tabular total; and "N due", in Do Red with a triangle icon when any is overdue.
+- **States:** 4px corners, 1px Rule Gray; hover strengthens the border to foreground/30; selected carries a 2px Navy Ink outline offset 2px (no shadow). It is a pressed-state button.
+
+### NOW Band
+
+The departure line for the focused day: an Enamel Navy strip (min 44px) directly above the timetable. Today it reads NOW with the live HH:MM, an "On now" departure while a block runs, and NEXT with a yellow start plate, the title in 600, and a band-muted countdown ("in 30m"). Labels are 11px condensed caps in band-muted. On other days it summarises the day ("3 timeboxes · 2h 45m committed"). Right-aligned: "N due today" in condensed caps and, when any exist, an "N overdue" plate in Do Red with band-white text. It re-renders every 15 seconds; nothing animates.
+
+### NOW Line
+
+On today's timetable, a 2px Navy Ink rule across the column at the current minute, led by an ink time plate (Navy Ink fill, ground-colored figures, 2px corners). See The Ink Now Rule.
+
+### Timetable Block
+
+- **Active:** the quadrant Tint with ink text (13px 600), 3px corners, 4px/8px padding. It leads with an 18px numeral plate, then a yellow start-time plate, then the title (two lines when the block is at least 56px tall); a condensed tabular range (`8:00–10:00`) follows when there is room. In shared lanes on phones the start plate drops out and the range line carries the time.
+- **No quadrant (routines, inbox):** a neutral secondary fill with a foreground/25 border; recurring blocks prefix a Repeat line icon.
+- **Done:** muted fill and muted text with a check icon, no numeral or start plate. **Archived:** dashed quadrant outline on a transparent ground.
+- **Unlink:** a 24px card plate with an X line icon in a 44px corner hit area, revealed on hover or focus and always shown on touch.
+
+### Month Chip
+
+A 18px line per block in the month cell: 2px corners, 11px 500 text. Quadrant blocks take the Tint and lead with a 14px numeral plate; routines stay card-neutral with a Repeat line icon; done blocks are muted with a check icon; archived are dashed. The day number is a 24px condensed plate, filled Enamel Navy for today.
+
+### Deadline Plate
+
+Deadlines sit in a Due row above the timetable (labelled DUE in the hour gutter) as plates: 3px corners, 1px border, a condensed 11px "deadline:" label at 75% opacity, then the title in 500. Overdue plates take a q1 10% wash, a q1/40 border, Do Red text, and a leading triangle icon.
+
 ### Task Row motion
 
 - **Depart (the one authored motion):** on completion the title strikes through, the row slides 1.5rem right and fades (160ms, `cubic-bezier(0.7, 0, 0.84, 0)`), then its grid track collapses to zero (160ms after a 140ms hold, `cubic-bezier(0.16, 1, 0.3, 1)`) so the rows below close up.
@@ -292,6 +384,8 @@ The one control every row leads with. Without a slot: a 4.25rem by 36px dashed F
 - **Do** set times and counts in Archivo Narrow with tabular figures, tracking no wider than 0.04em.
 - **Do** keep one page scroll and 44px minimum targets.
 - **Do** keep corners between 2px and 4px.
+- **Do** paint active calendar blocks with the quadrant Tint and ink text, led by the numeral plate and a yellow start-time plate.
+- **Do** label every deadline marker with the "deadline:" text; overdue adds the q1 wash and a triangle icon.
 
 ### Don't:
 
@@ -301,3 +395,5 @@ The one control every row leads with. Without a slot: a 4.25rem by 36px dashed F
 - **Don't** nest scroll containers inside boards.
 - **Don't** add hover lifts, scale effects, or entrance animations beyond the row depart and fresh-row fade.
 - **Don't** return to equal soft cards on gray with an indigo accent.
+- **Don't** mark NOW in yellow or red; NOW is ink.
+- **Don't** paint routines Q4 slate or any quadrant color.

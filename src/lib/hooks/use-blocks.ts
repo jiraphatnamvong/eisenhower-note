@@ -13,15 +13,15 @@ import type { Block, Recurrence } from "@/lib/data";
 
 export const blockKeys = {
   all: ["blocks"] as const,
-  week: (weekStart: Date) =>
-    ["blocks", format(weekStart, "yyyy-MM-dd")] as const,
+  week: (weekStart: Date, days = 7) =>
+    ["blocks", format(weekStart, "yyyy-MM-dd"), days] as const,
   task: (taskId: string) => ["blocks", "task", taskId] as const,
 };
 
-export function useBlocks(weekStart: Date) {
+export function useBlocks(weekStart: Date, days = 7) {
   return useQuery({
-    queryKey: blockKeys.week(weekStart),
-    queryFn: () => listBlocks(weekStart),
+    queryKey: blockKeys.week(weekStart, days),
+    queryFn: () => listBlocks(weekStart, undefined, days),
     retry: 1,
   });
 }

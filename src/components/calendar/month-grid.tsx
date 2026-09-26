@@ -11,7 +11,7 @@ import {
   startOfMonth,
   startOfWeek,
 } from "date-fns";
-import { TriangleAlertIcon } from "lucide-react";
+import { CheckIcon, RepeatIcon, TriangleAlertIcon } from "lucide-react";
 
 import type { Task } from "@/lib/data";
 import { blockDisplayState, type ExpandedBlock } from "@/lib/calendar";
@@ -27,21 +27,39 @@ function MonthBlockChip({ task }: { task: Task | undefined }) {
   const display = blockDisplayState(task, false);
   const style = task ? quadrantById(task.quadrant) : undefined;
 
+  // Never color alone: quadrant chips lead with their numeral plate;
+  // routines are neutral with a line icon (never Q4 slate), inbox plain.
+  const routine = task?.type === "routine";
   return (
     <span
       className={cn(
-        "block w-full truncate rounded px-1 text-[9px] leading-4",
+        "flex w-full min-w-0 items-center gap-1 rounded-[2px] border px-1 text-[11px] leading-[18px] font-medium",
         display === "archived"
-          ? cn("border border-dashed bg-transparent", style?.hollow)
-          : cn(
-              "text-white",
-              style?.dot ?? "bg-q4",
-              display === "done" && "opacity-60 saturate-50",
-            ),
+          ? cn("border-dashed bg-transparent", style?.hollow)
+          : display === "done"
+            ? "bg-muted text-muted-foreground"
+            : (style?.tint ?? "bg-card text-foreground"),
       )}
     >
-      {display === "done" && "✓ "}
-      {task?.title ?? "Task"}
+      {display === "done" ? (
+        <CheckIcon className="size-3 shrink-0" aria-hidden />
+      ) : style && !routine ? (
+        <span
+          aria-hidden
+          className={cn(
+            "font-condensed grid size-3.5 shrink-0 place-items-center rounded-[2px] text-[10px] leading-none font-bold text-white",
+            style.dot,
+          )}
+        >
+          {style.id}
+        </span>
+      ) : routine ? (
+        <RepeatIcon
+          className="text-muted-foreground size-3 shrink-0"
+          aria-hidden
+        />
+      ) : null}
+      <span className="truncate">{task?.title ?? "Task"}</span>
     </span>
   );
 }
@@ -68,11 +86,11 @@ export function MonthGrid({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="grid shrink-0 grid-cols-7 border-b">
+      <div className="bg-band text-band-foreground grid shrink-0 grid-cols-7">
         {WEEKDAY_LABELS.map((label) => (
           <div
             key={label}
-            className="text-muted-foreground py-1.5 text-center text-[11px] font-medium tracking-wide uppercase"
+            className="font-condensed py-2 text-center text-[13px] font-semibold tracking-[0.04em] uppercase"
           >
             {label}
           </div>
@@ -104,17 +122,18 @@ export function MonthGrid({
                 setCalendarView("day");
               }}
               className={cn(
-                "border-border/60 hover:bg-muted/60 flex min-h-11 flex-col gap-0.5 border-b border-l p-1 text-left transition-colors nth-[7n+1]:border-l-0",
-                !isSameMonth(day, anchor) && "opacity-40",
-                isToday(day) && "bg-signal/10",
+                "bg-card hover:bg-muted/70 focus-visible:ring-ring flex min-h-11 flex-col gap-0.5 border-b border-l p-1.5 text-left transition-colors outline-none focus-visible:ring-2 focus-visible:ring-inset nth-[7n+1]:border-l-0",
+                !isSameMonth(day, anchor) && "bg-muted/60",
               )}
             >
               <span
                 className={cn(
-                  "text-xs tabular-nums",
+                  "font-condensed grid size-6 place-items-center rounded-[3px] text-[14px] font-bold tabular-nums",
                   isToday(day)
-                    ? "bg-primary text-primary-foreground grid size-5 place-items-center rounded-full font-semibold"
-                    : "text-muted-foreground",
+                    ? "bg-band text-band-foreground"
+                    : isSameMonth(day, anchor)
+                      ? "text-foreground"
+                      : "text-muted-foreground",
                 )}
               >
                 {format(day, "d")}
@@ -124,15 +143,15 @@ export function MonthGrid({
                   <span
                     key={`d-${m.task.id}-${i}`}
                     className={cn(
-                      "flex w-full items-center gap-0.5 truncate rounded px-1 text-[9px] leading-4",
+                      "flex w-full min-w-0 items-center gap-1 rounded-[2px] border border-dashed px-1 text-[11px] leading-[18px]",
                       isBefore(
                         new Date(`${m.task.deadline}T00:00:00`),
                         startOfDay(new Date()),
                       ) &&
                         (m.task.status === "open" ||
                           m.task.status === "in_progress")
-                        ? "bg-q1/12 text-q1"
-                        : "bg-muted text-muted-foreground",
+                        ? "border-q1/40 bg-q1/10 text-q1"
+                        : "border-foreground/25 text-foreground",
                     )}
                   >
                     {isBefore(
@@ -142,11 +161,16 @@ export function MonthGrid({
                       (m.task.status === "open" ||
                         m.task.status === "in_progress") && (
                         <TriangleAlertIcon
-                          className="size-2 shrink-0"
+                          className="size-3 shrink-0"
                           aria-hidden
                         />
                       )}
-                    <span className="truncate">{m.task.title}</span>
+                    <span className="truncate">
+                      <span className="font-condensed text-[10px] font-semibold tracking-[0.04em] uppercase opacity-80">
+                        deadline:
+                      </span>{" "}
+                      {m.task.title}
+                    </span>
                   </span>
                 ) : (
                   <MonthBlockChip
@@ -156,7 +180,7 @@ export function MonthGrid({
                 ),
               )}
               {markers.length > VISIBLE_MARKERS && (
-                <span className="text-muted-foreground px-1 text-[9px]">
+                <span className="text-muted-foreground px-1 text-[11px]">
                   +{markers.length - VISIBLE_MARKERS} more
                 </span>
               )}
