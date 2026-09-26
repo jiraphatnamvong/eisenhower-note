@@ -1,5 +1,6 @@
 "use client";
 
+import { useQueryClient } from "@tanstack/react-query";
 import { format } from "date-fns";
 import {
   DownloadIcon,
@@ -7,10 +8,24 @@ import {
   FileTextIcon,
   UploadIcon,
 } from "lucide-react";
+import { useRef } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { exportIcs, exportJson, exportMarkdown, importJson } from "@/lib/data";
+
+// FR-P1 / FR-C6: each export builds a Blob and downloads it as
+// eisenhower-note-<date>.<ext>.
+const EXPORTS = [
+  { label: "JSON", icon: FileJsonIcon, ext: "json", build: exportJson },
+  { label: "Markdown", icon: FileTextIcon, ext: "md", build: exportMarkdown },
+  {
+    label: "Calendar (.ics)",
+    icon: DownloadIcon,
+    ext: "ics",
+    build: exportIcs,
+  },
+] as const;
 
 function download(blob: Blob, filename: string) {
   const url = URL.createObjectURL(blob);
@@ -21,23 +36,15 @@ function download(blob: Blob, filename: string) {
   URL.revokeObjectURL(url);
 }
 
-export function ExportRow({
-  fileRef,
-  onImported,
-}: {
-  fileRef: React.RefObject<HTMLInputElement | null>;
-  onImported: () => Promise<void>;
-}) {
-  async function onExport(kind: "json" | "md" | "ics") {
+/** Export & backup: a quiet footer row on the dashboard. */
+export function ExportRow() {
+  const queryClient = useQueryClient();
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  async function onExport(item: (typeof EXPORTS)[number]) {
     try {
       const stamp = format(new Date(), "yyyy-MM-dd");
-      if (kind === "json") {
-        download(await exportJson(), `eisenhower-note-${stamp}.json`);
-      } else if (kind === "md") {
-        download(await exportMarkdown(), `eisenhower-note-${stamp}.md`);
-      } else {
-        download(await exportIcs(), `eisenhower-note-${stamp}.ics`);
-      }
+      download(await item.build(), `eisenhower-note-${stamp}.${item.ext}`);
       toast.success("Export downloaded.");
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Export failed.");
@@ -47,14 +54,14 @@ export function ExportRow({
   async function onImport(file: File) {
     try {
       await importJson(await file.text());
-      await onImported();
+      await queryClient.invalidateQueries();
       toast.success("Import complete — your data was restored.");
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Import failed.");
     }
   }
 
-  const button = "min-h-9 max-sm:min-h-11";
+  const buttonClass = "min-h-9 max-sm:min-h-11";
   return (
     <section
       aria-labelledby="export-heading"
@@ -67,37 +74,22 @@ export function ExportRow({
         Export & backup
       </h2>
       <div className="flex flex-wrap gap-2">
-        <Button
-          variant="outline"
-          size="sm"
-          className={button}
-          onClick={() => onExport("json")}
-        >
-          <FileJsonIcon data-icon="inline-start" />
-          JSON
-        </Button>
-        <Button
-          variant="outline"
-          size="sm"
-          className={button}
-          onClick={() => onExport("md")}
-        >
-          <FileTextIcon data-icon="inline-start" />
-          Markdown
-        </Button>
-        <Button
-          variant="outline"
-          size="sm"
-          className={button}
-          onClick={() => onExport("ics")}
-        >
-          <DownloadIcon data-icon="inline-start" />
-          Calendar (.ics)
-        </Button>
+        {EXPORTS.map((item) => (
+          <Button
+            key={item.ext}
+            variant="outline"
+            size="sm"
+            className={buttonClass}
+            onClick={() => onExport(item)}
+          >
+            <item.icon data-icon="inline-start" />
+            {item.label}
+          </Button>
+        ))}
         <Button
           variant="ghost"
           size="sm"
-          className={button}
+          className={buttonClass}
           onClick={() => fileRef.current?.click()}
         >
           <UploadIcon data-icon="inline-start" />

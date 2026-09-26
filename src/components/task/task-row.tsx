@@ -2,44 +2,30 @@
 
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { addDays, format, startOfWeek } from "date-fns";
 import { CheckIcon, GripVerticalIcon } from "lucide-react";
 import { useState } from "react";
 
-import { Checkbox } from "@/components/ui/checkbox";
-import { scheduledLabel } from "@/lib/calendar";
 import type { Task } from "@/lib/data";
 import { deadlineRemark, formatDeadline, formatEst } from "@/lib/format";
 import { TITLE_WEIGHT } from "@/lib/quadrants";
-import { useBlocks } from "@/lib/hooks/use-blocks";
-import {
-  useCompleteOccurrence,
-  useCompletions,
-  useUncompleteOccurrence,
-} from "@/lib/hooks/use-completions";
+import { useToggleRoutineToday } from "@/lib/hooks/use-completions";
 import { useFutureBlocksToast } from "@/lib/hooks/use-future-blocks-toast";
 import { useUpdateTask } from "@/lib/hooks/use-tasks";
-import { completionSet, isRoutine, routineDoneToday } from "@/lib/routines";
+import { isRoutine, routineDoneToday } from "@/lib/routines";
 import { useUIStore } from "@/lib/store/ui";
 import { cn } from "@/lib/utils";
 
+import { CheckCell } from "./check-cell";
 import { TimeCell, TimeCellFace } from "./time-cell";
+import { useTaskRowData } from "./task-row-data";
 
 // Slide (160ms) then collapse (160ms after a 140ms hold) — see globals.css.
 const COMPLETE_ANIMATION_MS = 300;
 /** Only rows created moments ago fade in; the rest render at rest. */
 const FRESH_MS = 10_000;
 
-/** The next slot label for a task, anchored to the real current week — not
- *  the week the calendar page happens to be viewing. */
-function useScheduledLabel(taskId: string) {
-  const weekStart = startOfWeek(new Date(), { weekStartsOn: 1 });
-  const { data: blocks } = useBlocks(weekStart);
-  return scheduledLabel(taskId, blocks ?? [], weekStart);
-}
-
 /** One departure-board row: check · TIME · title/remarks · drag handle. */
-export function TaskRow({ task }: { task: Task; index?: number }) {
+export function TaskRow({ task }: { task: Task }) {
   const openTask = useUIStore((s) => s.openTask);
   const openSchedulePicker = useUIStore((s) => s.openSchedulePicker);
   const updateTask = useUpdateTask();
@@ -54,33 +40,21 @@ export function TaskRow({ task }: { task: Task; index?: number }) {
     isDragging,
   } = useSortable({ id: task.id, data: { task } });
 
-  const scheduled = useScheduledLabel(task.id);
+  const { scheduled: scheduledByTask, completions } = useTaskRowData();
+  const scheduled = scheduledByTask.get(task.id) ?? null;
   // Captured on mount: a new row fades in once, never on later re-renders.
   const [fresh] = useState(
     () => Date.now() - Date.parse(task.created_at) < FRESH_MS,
   );
 
   // D12: routine check-off state comes from the completion log, never status.
-  const weekStart = startOfWeek(new Date(), { weekStartsOn: 1 });
-  const { data: completions } = useCompletions(
-    weekStart,
-    addDays(weekStart, 7),
-  );
-  const completeOccurrence = useCompleteOccurrence();
-  const uncompleteOccurrence = useUncompleteOccurrence();
-  const todayStr = format(new Date(), "yyyy-MM-dd");
+  const toggleRoutineToday = useToggleRoutineToday();
   const routine = isRoutine(task);
-  const doneToday = routineDoneToday(
-    task,
-    completionSet(completions ?? []),
-    new Date(),
-  );
+  const doneToday = routineDoneToday(task, completions, new Date());
 
   function toggleDone(checked: boolean | "indeterminate") {
     if (routine) {
-      const args = { taskId: task.id, date: todayStr };
-      if (checked === true) completeOccurrence.mutate(args);
-      else uncompleteOccurrence.mutate(args);
+      toggleRoutineToday(task.id, checked === true);
       return;
     }
     if (checked === true) {
@@ -114,19 +88,15 @@ export function TaskRow({ task }: { task: Task; index?: number }) {
       )}
     >
       <div className="relative flex min-h-0 items-stretch overflow-hidden">
-        {/* The whole 44px cell is the hit area; the label forwards clicks. */}
-        <label className="grid w-11 shrink-0 cursor-pointer place-items-center">
-          <Checkbox
-            aria-label={
-              routine
-                ? `Mark "${task.title}" done today`
-                : `Mark "${task.title}" done`
-            }
-            checked={routine ? doneToday : completing || task.status === "done"}
-            onCheckedChange={toggleDone}
-            className="border-foreground/40 size-[18px] rounded-[3px]"
-          />
-        </label>
+        <CheckCell
+          label={
+            routine
+              ? `Mark "${task.title}" done today`
+              : `Mark "${task.title}" done`
+          }
+          checked={routine ? doneToday : completing || task.status === "done"}
+          onCheckedChange={toggleDone}
+        />
         <TimeCell
           title={task.title}
           scheduled={scheduled}
@@ -159,7 +129,7 @@ export function TaskRow({ task }: { task: Task; index?: number }) {
 
 /** The lifted row inside the DragOverlay: same anatomy, one elevation step. */
 export function TaskRowOverlay({ task }: { task: Task }) {
-  const scheduled = useScheduledLabel(task.id);
+  const scheduled = useTaskRowData().scheduled.get(task.id) ?? null;
   return (
     <div className="bg-card ring-foreground/15 flex cursor-grabbing items-stretch shadow-[0_14px_32px_-10px_oklch(0.2_0.04_262/0.45),0_2px_6px_oklch(0.2_0.04_262/0.12)] ring-1">
       <div className="grid w-11 shrink-0 place-items-center">
@@ -179,7 +149,7 @@ export function TaskRowOverlay({ task }: { task: Task }) {
 }
 
 /** Row content — title line plus a remarks line (status, due, estimate). */
-export function TaskRowBody({
+function TaskRowBody({
   task,
   completing = false,
   doneToday = false,

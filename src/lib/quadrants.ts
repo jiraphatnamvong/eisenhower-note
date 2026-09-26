@@ -9,9 +9,13 @@ export interface QuadrantStyle {
   hint: string;
   /** Solid signal fill: numeral plates, month chips, hours-bar segments. */
   plate: string;
-  /** Tinted fill for full-width timetable blocks: ink text on an opaque
-   *  wash (mixed with the card color so hour lines never show through). */
+  /** Tinted fill for full-width timetable blocks: ink text on the opaque
+   *  quadrant wash (a globals.css token, so hour lines never show through). */
   tint: string;
+  /** Hover fill for a choice cell (triage) — the same opaque wash. */
+  hoverWash: string;
+  /** Drop-target outline color while a row is dragged over the board. */
+  outline: string;
   /** D11: hollow/dashed style for blocks of archived tasks. */
   hollow: string;
   /** Designed empty-state hint shown when the quadrant has no tasks. */
@@ -27,7 +31,9 @@ export const QUADRANTS: QuadrantStyle[] = [
     label: "Do",
     hint: "urgent + important",
     plate: "bg-q1",
-    tint: "border-q1/45 bg-[color-mix(in_oklab,var(--q1)_12%,var(--card))] text-foreground",
+    tint: "border-q1/45 bg-q1-wash text-foreground",
+    hoverWash: "hover:bg-q1-wash",
+    outline: "outline-q1",
     hollow: "border-q1/60 text-q1",
     emptyHint: "Urgent + important. Breathe — nothing on fire.",
   },
@@ -36,7 +42,9 @@ export const QUADRANTS: QuadrantStyle[] = [
     label: "Schedule",
     hint: "important, not urgent",
     plate: "bg-q2",
-    tint: "border-q2/45 bg-[color-mix(in_oklab,var(--q2)_12%,var(--card))] text-foreground",
+    tint: "border-q2/45 bg-q2-wash text-foreground",
+    hoverWash: "hover:bg-q2-wash",
+    outline: "outline-q2",
     hollow: "border-q2/60 text-q2",
     emptyHint: "Important, not urgent — drag tasks here to protect focus time.",
   },
@@ -45,7 +53,9 @@ export const QUADRANTS: QuadrantStyle[] = [
     label: "Delegate",
     hint: "urgent, not important",
     plate: "bg-q3",
-    tint: "border-q3/45 bg-[color-mix(in_oklab,var(--q3)_12%,var(--card))] text-foreground",
+    tint: "border-q3/45 bg-q3-wash text-foreground",
+    hoverWash: "hover:bg-q3-wash",
+    outline: "outline-q3",
     hollow: "border-q3/60 text-q3",
     emptyHint: "Urgent but not yours? Park it here to delegate.",
   },
@@ -54,7 +64,9 @@ export const QUADRANTS: QuadrantStyle[] = [
     label: "Delete",
     hint: "neither",
     plate: "bg-q4",
-    tint: "border-q4/45 bg-[color-mix(in_oklab,var(--q4)_12%,var(--card))] text-foreground",
+    tint: "border-q4/45 bg-q4-wash text-foreground",
+    hoverWash: "hover:bg-q4-wash",
+    outline: "outline-q4",
     hollow: "border-q4/60 text-q4",
     emptyHint: "Neither urgent nor important. Deleting here is a win.",
   },

@@ -1,6 +1,5 @@
 "use client";
 
-import { useDndContext, useDroppable } from "@dnd-kit/core";
 import {
   SortableContext,
   verticalListSortingStrategy,
@@ -11,16 +10,10 @@ import type { QuadrantId, Task } from "@/lib/data";
 import { overloadWarning, quadrantById } from "@/lib/quadrants";
 
 import { Board, BoardEmpty, BoardRows } from "@/components/board/board";
-import { Plate } from "@/components/board/plate";
+import { QuadrantPlate } from "@/components/board/plate";
 import { TaskRow } from "@/components/task/task-row";
 
-// Drop-target outline per quadrant (literal classes for the Tailwind scan).
-const OUTLINE: Record<Exclude<QuadrantId, 0>, string> = {
-  1: "outline-q1",
-  2: "outline-q2",
-  3: "outline-q3",
-  4: "outline-q4",
-};
+import { useBoardDropTarget } from "./use-board-drop-target";
 
 export function QuadrantBoard({
   quadrantId,
@@ -29,19 +22,7 @@ export function QuadrantBoard({
   quadrantId: Exclude<QuadrantId, 0>;
   tasks: Task[];
 }) {
-  const { setNodeRef, isOver } = useDroppable({
-    id: `quadrant-${quadrantId}`,
-    data: { quadrant: quadrantId },
-  });
-  // Rows are droppables too: light the board whether the pointer is over
-  // its empty space or over one of its rows (routines never land here).
-  const { active, over } = useDndContext();
-  const overTask = over?.data.current?.task as Task | undefined;
-  const activeTask = active?.data.current?.task as Task | undefined;
-  const targeted =
-    activeTask?.type !== "routine" &&
-    (isOver ||
-      (overTask?.type !== "routine" && overTask?.quadrant === quadrantId));
+  const { setNodeRef, targeted } = useBoardDropTarget(quadrantId);
 
   const style = quadrantById(quadrantId);
   if (!style) return null;
@@ -53,11 +34,11 @@ export function QuadrantBoard({
       ref={setNodeRef}
       id={`board-q${quadrantId}`}
       label={`Quadrant ${quadrantId}: ${style.label}`}
-      plate={<Plate className={style.plate}>{quadrantId}</Plate>}
+      plate={<QuadrantPlate quadrant={quadrantId} />}
       title={style.label}
       hint={style.hint}
       count={quadrantTasks.length}
-      highlight={Boolean(active) && targeted && OUTLINE[quadrantId]}
+      highlight={targeted && style.outline}
       showColumns={quadrantTasks.length > 0}
       className="flex flex-col"
       notice={
@@ -83,8 +64,8 @@ export function QuadrantBoard({
           <BoardEmpty>{style.emptyHint}</BoardEmpty>
         ) : (
           <BoardRows>
-            {quadrantTasks.map((task, i) => (
-              <TaskRow key={task.id} task={task} index={i} />
+            {quadrantTasks.map((task) => (
+              <TaskRow key={task.id} task={task} />
             ))}
           </BoardRows>
         )}

@@ -13,6 +13,7 @@ import type { Task } from "@/lib/data";
 import { useUIStore } from "@/lib/store/ui";
 
 import { TaskRow } from "./task-row";
+import { TaskRowDataProvider } from "./task-row-data";
 
 // TaskRow's done-toggle goes through the data module — mock it so no
 // Supabase client is needed.
@@ -22,7 +23,7 @@ vi.mock("@/lib/data", async (importOriginal) => {
   return { ...actual, updateTask: updateTaskMock };
 });
 
-// The scheduled-badge query is irrelevant to these tests.
+// The week's blocks are irrelevant to these tests.
 vi.mock("@/lib/hooks/use-blocks", () => ({
   useBlocks: () => ({ data: [] }),
 }));
@@ -31,8 +32,11 @@ vi.mock("@/lib/hooks/use-blocks", () => ({
 const completeMock = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/hooks/use-completions", () => ({
   useCompletions: () => ({ data: [] }),
-  useCompleteOccurrence: () => ({ mutate: completeMock }),
-  useUncompleteOccurrence: () => ({ mutate: vi.fn() }),
+  useToggleRoutineToday: () => (taskId: string, done: boolean) => {
+    if (done) {
+      completeMock({ taskId, date: new Date().toISOString().slice(0, 10) });
+    }
+  },
 }));
 
 vi.mock("@/lib/hooks/use-future-blocks-toast", () => ({
@@ -48,7 +52,11 @@ function wrapper({ children }: { children: ReactNode }) {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
   });
-  return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
+  return (
+    <QueryClientProvider client={client}>
+      <TaskRowDataProvider>{children}</TaskRowDataProvider>
+    </QueryClientProvider>
+  );
 }
 
 const baseTask: Task = {
@@ -74,7 +82,7 @@ describe("TaskRow", () => {
     expect(screen.getByText(/est\. 2h/)).toBeInTheDocument();
   });
 
-  it("opens the slide-over panel when the card body is clicked", () => {
+  it("opens the slide-over panel when the row body is clicked", () => {
     render(<TaskRow task={baseTask} />, { wrapper });
     fireEvent.click(
       screen.getByRole("button", { name: /^Fix production bug/ }),

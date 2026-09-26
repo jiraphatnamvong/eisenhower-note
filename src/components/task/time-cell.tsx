@@ -1,5 +1,7 @@
 "use client";
 
+import { cn } from "@/lib/utils";
+
 /** The signature control: a yellow slot plate once the task has a time,
  *  an empty --:-- until then. Either way, it opens the schedule picker. */
 export function TimeCell({
@@ -24,10 +26,21 @@ export function TimeCell({
   );
 }
 
-export function TimeCellFace({ scheduled }: { scheduled: string | null }) {
+export function TimeCellFace({
+  scheduled,
+  className,
+}: {
+  scheduled: string | null;
+  className?: string;
+}) {
   if (!scheduled) {
     return (
-      <span className="border-input text-muted-foreground group-hover/time:border-foreground/50 group-hover/time:text-foreground font-condensed flex h-9 w-[4.25rem] items-center justify-center rounded-[3px] border border-dashed text-[15px] font-semibold tabular-nums transition-colors">
+      <span
+        className={cn(
+          "border-input text-muted-foreground group-hover/time:border-foreground/50 group-hover/time:text-foreground font-condensed flex h-9 w-[4.25rem] items-center justify-center rounded-[3px] border border-dashed text-[15px] font-semibold tabular-nums transition-colors",
+          className,
+        )}
+      >
         --:--
       </span>
     );

@@ -1,26 +1,22 @@
 "use client";
 
-import { useQueryClient } from "@tanstack/react-query";
 import { addDays, format, isToday, startOfDay, startOfWeek } from "date-fns";
-import { useMemo, useRef } from "react";
+import { useMemo } from "react";
 
 import { expandBlocks } from "@/lib/calendar";
 import { useBlocks } from "@/lib/hooks/use-blocks";
-import { useCompletions } from "@/lib/hooks/use-completions";
 import { useTasks } from "@/lib/hooks/use-tasks";
 import { useTasksRealtime } from "@/lib/hooks/use-tasks-realtime";
-import { completionSet, isRoutine, routineDoneToday } from "@/lib/routines";
+import { isRoutine } from "@/lib/routines";
 
 import { DeadlineRail } from "./deadline-rail";
-import { TodayBoard } from "./today-board";
 import { ExportRow } from "./export-row";
+import { TodayBoard } from "./today-board";
 
 /** Dashboard (/dashboard) — the end-of-day check: a deadline rail from what
  *  slipped to the week ahead, today's timeboxes and routines beside it. */
 export function DashboardScreen() {
   useTasksRealtime();
-  const queryClient = useQueryClient();
-  const fileRef = useRef<HTMLInputElement>(null);
 
   const now = new Date();
   const todayStr = format(now, "yyyy-MM-dd");
@@ -30,17 +26,13 @@ export function DashboardScreen() {
 
   const { data: tasks } = useTasks();
   const { data: blocks } = useBlocks(weekStart);
-  const { data: completions } = useCompletions(
-    weekStart,
-    addDays(weekStart, 7),
-  );
 
   const tasksById = useMemo(
     () => new Map((tasks ?? []).map((t) => [t.id, t])),
     [tasks],
   );
 
-  // ── Due & overdue ────────────────────────────────────────────────────
+  // Due & overdue: what slipped, then the next 7 days with deadlines.
   const openTasks = (tasks ?? []).filter((t) => t.status !== "done");
   const overdue = openTasks
     .filter((t) => t.deadline !== null && t.deadline < todayStr)
@@ -56,12 +48,11 @@ export function DashboardScreen() {
     return { day, dayStr, label, isToday: i === 0, due };
   }).filter((d) => d.due.length > 0);
 
-  // ── Today at a glance ────────────────────────────────────────────────
+  // Today at a glance: today's timeboxes and routines.
   const todaysBlocks = expandBlocks(blocks ?? [], dayStart, dayEnd, tasksById)
     .filter((b) => isToday(b.occurrenceStart))
     .sort((a, b) => a.occurrenceStart.getTime() - b.occurrenceStart.getTime());
   const routines = openTasks.filter(isRoutine);
-  const doneSet = completionSet(completions ?? []);
 
   return (
     <div className="relative min-h-0 flex-1 overflow-y-auto">
@@ -81,21 +72,10 @@ export function DashboardScreen() {
           blocks={todaysBlocks}
           routines={routines}
           tasksById={tasksById}
-          isDoneToday={(task) => routineDoneToday(task, doneSet, now)}
-          todayStr={todayStr}
         />
 
-        <ExportRow
-          fileRef={fileRef}
-          onImported={() => queryClient.invalidateQueries()}
-        />
+        <ExportRow />
       </div>
     </div>
   );
 }
-
-/* ── Due & overdue: the rail ──────────────────────────────────────────── */
-
-/* ── Today at a glance ────────────────────────────────────────────────── */
-
-/* ── Export & backup ──────────────────────────────────────────────────── */

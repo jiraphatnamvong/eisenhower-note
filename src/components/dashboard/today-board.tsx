@@ -1,13 +1,14 @@
 "use client";
 
-import { format } from "date-fns";
+import { addDays, format, startOfWeek } from "date-fns";
 import { ClockIcon, RepeatIcon } from "lucide-react";
 import { Fragment } from "react";
 
 import { useNowMinute } from "@/lib/hooks/use-now-minute";
-import { Checkbox } from "@/components/ui/checkbox";
 import { Board, BoardEmpty } from "@/components/board/board";
-import { OutlinedPlate, Plate } from "@/components/board/plate";
+import { NowRule } from "@/components/board/now-rule";
+import { OutlinedPlate, QuadrantPlate } from "@/components/board/plate";
+import { CheckCell } from "@/components/task/check-cell";
 import {
   blockDisplayState,
   blockTimeRange,
@@ -15,11 +16,11 @@ import {
 } from "@/lib/calendar";
 import type { Task } from "@/lib/data";
 import {
-  useCompleteOccurrence,
-  useUncompleteOccurrence,
+  useCompletions,
+  useToggleRoutineToday,
 } from "@/lib/hooks/use-completions";
 import { quadrantById, TITLE_WEIGHT } from "@/lib/quadrants";
-import { isRoutine } from "@/lib/routines";
+import { completionSet, isRoutine, routineDoneToday } from "@/lib/routines";
 import { useUIStore } from "@/lib/store/ui";
 import { cn } from "@/lib/utils";
 
@@ -27,18 +28,22 @@ export function TodayBoard({
   blocks,
   routines,
   tasksById,
-  isDoneToday,
-  todayStr,
 }: {
   blocks: ExpandedBlock[];
   routines: Task[];
   tasksById: Map<string, Task>;
-  isDoneToday: (task: Task) => boolean;
-  todayStr: string;
 }) {
   const nowMinute = useNowMinute();
-  const completeOccurrence = useCompleteOccurrence();
-  const uncompleteOccurrence = useUncompleteOccurrence();
+  const toggleRoutineToday = useToggleRoutineToday();
+  // D12: a routine's check-off comes from the completion log, never status.
+  const weekStart = startOfWeek(new Date(), { weekStartsOn: 1 });
+  const { data: completions } = useCompletions(
+    weekStart,
+    addDays(weekStart, 7),
+  );
+  const doneSet = completionSet(completions ?? []);
+  const isDoneToday = (task: Task) =>
+    routineDoneToday(task, doneSet, new Date());
   const doneCount = routines.filter(isDoneToday).length;
 
   const firstAhead = nowMinute
@@ -47,12 +52,6 @@ export function TodayBoard({
   // Before the first timebox ahead — or after the last one once the whole
   // day is behind you (the end-of-day view).
   const nowIndex = firstAhead === -1 ? blocks.length : firstAhead;
-
-  function toggleRoutine(task: Task, checked: boolean | "indeterminate") {
-    const args = { taskId: task.id, date: todayStr };
-    if (checked === true) completeOccurrence.mutate(args);
-    else uncompleteOccurrence.mutate(args);
-  }
 
   return (
     <Board
@@ -119,7 +118,9 @@ export function TodayBoard({
                     key={task.id}
                     task={task}
                     doneToday={isDoneToday(task)}
-                    onToggle={(checked) => toggleRoutine(task, checked)}
+                    onToggle={(checked) =>
+                      toggleRoutineToday(task.id, checked === true)
+                    }
                   />
                 ))}
               </ul>
@@ -134,10 +135,7 @@ export function TodayBoard({
 function NowDivider({ now }: { now: Date }) {
   return (
     <li aria-hidden className="flex items-center gap-2 px-3 py-1.5">
-      <span className="bg-foreground text-background font-condensed rounded-[2px] px-1 text-[12px] leading-[18px] font-bold tabular-nums">
-        {format(now, "HH:mm")}
-      </span>
-      <span className="bg-foreground h-0.5 flex-1" />
+      <NowRule now={now} />
     </li>
   );
 }
@@ -182,11 +180,7 @@ function TimeboxRow({
                 aria-hidden
               />
             ) : (
-              q && (
-                <Plate className={cn("size-[18px] text-[12px]", q.plate)}>
-                  {q.id}
-                </Plate>
-              )
+              q && <QuadrantPlate quadrant={q.id} size="sm" />
             )}
             <span
               className={cn(
@@ -226,15 +220,11 @@ function RoutineRow({
   const openTask = useUIStore((s) => s.openTask);
   return (
     <li className="flex items-stretch">
-      {/* The whole 44px cell is the hit area; the label forwards clicks. */}
-      <label className="grid w-11 shrink-0 cursor-pointer place-items-center">
-        <Checkbox
-          aria-label={`Mark "${task.title}" done today`}
-          checked={doneToday}
-          onCheckedChange={onToggle}
-          className="border-foreground/40 size-[18px] rounded-[3px]"
-        />
-      </label>
+      <CheckCell
+        label={`Mark "${task.title}" done today`}
+        checked={doneToday}
+        onCheckedChange={onToggle}
+      />
       <button
         type="button"
         onClick={() => openTask(task.id)}

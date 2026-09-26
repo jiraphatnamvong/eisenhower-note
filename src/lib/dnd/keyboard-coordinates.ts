@@ -52,8 +52,8 @@ export const containerKeyboardCoordinates: KeyboardCoordinateGetter = (
   };
 };
 
-/** Up/Down during a keyboard drag: aim at the next/previous card in the
- *  dragged card's list (its quadrant, or the routines lane). */
+/** Up/Down during a keyboard drag: aim at the next/previous row in the
+ *  dragged row's list (its quadrant, or the routines lane). */
 export const reorderKeyboardCoordinates: KeyboardCoordinateGetter = (
   event,
   {

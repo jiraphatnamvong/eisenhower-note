@@ -4,6 +4,7 @@ import { PlusIcon, StickyNoteIcon } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 
+import { BoardBand } from "@/components/board/board";
 import { OutlinedPlate } from "@/components/board/plate";
 import { useCreateNote, useNotes } from "@/lib/hooks/use-notes";
 
@@ -80,17 +81,16 @@ function EmptyNotes({
 }) {
   return (
     <>
-      <div className="bg-band text-band-foreground flex min-h-11 items-center gap-3 px-3">
-        <OutlinedPlate>
-          <StickyNoteIcon className="size-4" />
-        </OutlinedPlate>
-        <h2 className="font-condensed text-[15px] font-bold tracking-[0.04em] uppercase">
-          Notes
-        </h2>
-        <span className="font-condensed ml-auto text-lg font-semibold tabular-nums">
-          0
-        </span>
-      </div>
+      <BoardBand
+        plate={
+          <OutlinedPlate>
+            <StickyNoteIcon className="size-4" />
+          </OutlinedPlate>
+        }
+        title="Notes"
+        titleAs="h2"
+        count={0}
+      />
       <div className="flex flex-1 flex-col items-center justify-center gap-4 px-6 py-16 text-center">
         <p className="text-muted-foreground text-[15px]">
           No notes yet — capture a thought.

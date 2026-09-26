@@ -21,7 +21,7 @@ export const blockKeys = {
 export function useBlocks(weekStart: Date, days = 7) {
   return useQuery({
     queryKey: blockKeys.week(weekStart, days),
-    queryFn: () => listBlocks(weekStart, undefined, days),
+    queryFn: () => listBlocks(weekStart, days),
     retry: 1,
   });
 }

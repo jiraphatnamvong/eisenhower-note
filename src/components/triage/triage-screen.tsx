@@ -7,24 +7,16 @@ import { useCallback, useEffect } from "react";
 
 import type { AuthNotice } from "@/lib/auth/resolve-auth";
 import { Button } from "@/components/ui/button";
-import { OutlinedPlate, Plate } from "@/components/board/plate";
+import { BoardBand } from "@/components/board/board";
+import { OutlinedPlate, QuadrantPlate } from "@/components/board/plate";
 import { BrandMark } from "@/components/app-shell/brand-mark";
-import type { QuadrantId } from "@/lib/data";
+import type { QuadrantId, Task } from "@/lib/data";
 import { useTasks, useUpdateTask } from "@/lib/hooks/use-tasks";
 import { useTasksRealtime } from "@/lib/hooks/use-tasks-realtime";
-import { formatDeadline, formatEst } from "@/lib/format";
+import { deadlineRemark, formatDeadline, formatEst } from "@/lib/format";
 import { QUADRANTS } from "@/lib/quadrants";
 import { triageQueue } from "@/lib/triage";
 import { cn } from "@/lib/utils";
-
-// Hover wash per quadrant — fill only, the seams are shared (literal
-// classes for the Tailwind scan).
-const WASH: Record<number, string> = {
-  1: "hover:bg-[color-mix(in_oklab,var(--q1)_10%,var(--card))]",
-  2: "hover:bg-[color-mix(in_oklab,var(--q2)_10%,var(--card))]",
-  3: "hover:bg-[color-mix(in_oklab,var(--q3)_10%,var(--card))]",
-  4: "hover:bg-[color-mix(in_oklab,var(--q4)_10%,var(--card))]",
-};
 
 /** Triage (/triage, FR-M4): a sorting desk — one task on the board, four
  *  platforms laid out as the matrix, one key or tap each. */
@@ -153,13 +145,11 @@ export function TriageScreen({ notice }: { notice: AuthNotice }) {
                       onClick={() => assign(q.id)}
                       className={cn(
                         "bg-card focus-visible:ring-ring flex min-h-24 flex-col items-start gap-2 p-3 text-left transition-colors outline-none focus-visible:ring-2 focus-visible:ring-inset sm:min-h-28 sm:p-4",
-                        WASH[q.id],
+                        q.hoverWash,
                       )}
                     >
                       <span className="flex w-full items-center gap-2.5">
-                        <Plate className={cn("size-8 text-[19px]", q.plate)}>
-                          {q.id}
-                        </Plate>
+                        <QuadrantPlate quadrant={q.id} size="lg" />
                         <span className="font-condensed text-lg font-bold tracking-[0.04em]">
                           {q.label.toUpperCase()}
                         </span>
@@ -187,13 +177,7 @@ export function TriageScreen({ notice }: { notice: AuthNotice }) {
 }
 
 /** The task under decision, set as one large departure-board row. */
-function TaskOnBoard({
-  task,
-  remaining,
-}: {
-  task: NonNullable<ReturnType<typeof triageQueue>[number]>;
-  remaining: number;
-}) {
+function TaskOnBoard({ task, remaining }: { task: Task; remaining: number }) {
   const deadline = task.deadline ? formatDeadline(task.deadline) : null;
   const est = formatEst(task.est_minutes);
 
@@ -202,23 +186,17 @@ function TaskOnBoard({
       aria-label="Task to sort"
       className="bg-card task-row-enter overflow-hidden rounded-[4px] border"
     >
-      <div className="bg-band text-band-foreground flex min-h-11 items-center gap-3 px-3">
-        <OutlinedPlate>
-          <InboxIcon className="size-4" />
-        </OutlinedPlate>
-        <span className="font-condensed text-[15px] font-bold tracking-[0.04em] uppercase">
-          Inbox
-        </span>
-        <span className="text-band-muted hidden text-xs sm:inline">
-          oldest first
-        </span>
-        <span
-          aria-hidden
-          className="font-condensed ml-auto text-lg font-semibold tabular-nums"
-        >
-          {remaining}
-        </span>
-      </div>
+      <BoardBand
+        plate={
+          <OutlinedPlate>
+            <InboxIcon className="size-4" />
+          </OutlinedPlate>
+        }
+        title="Inbox"
+        hint="oldest first"
+        count={remaining}
+        countHidden
+      />
       <div className="px-4 py-5 sm:px-6 sm:py-7">
         <h2 className="text-[1.5rem] leading-tight font-semibold text-pretty sm:text-[1.75rem]">
           {task.title}
@@ -227,9 +205,7 @@ function TaskOnBoard({
           <p className="text-muted-foreground mt-2 flex flex-wrap gap-x-3 text-sm">
             {deadline && (
               <span className={cn(deadline.urgent && "text-q1 font-semibold")}>
-                {deadline.label === "overdue"
-                  ? "Overdue"
-                  : `Due ${deadline.label}`}
+                {deadlineRemark(deadline.label)}
               </span>
             )}
             {est && <span className="tabular-nums">{est}</span>}
@@ -246,12 +222,7 @@ function InboxZero() {
       aria-label="Inbox zero"
       className="bg-card mx-auto w-full max-w-md overflow-hidden rounded-[4px] border text-center"
     >
-      <div className="bg-band text-band-foreground flex h-11 items-center gap-3 px-4">
-        <OutlinedPlate>0</OutlinedPlate>
-        <span className="font-condensed text-[15px] font-bold tracking-[0.04em] uppercase">
-          Inbox
-        </span>
-      </div>
+      <BoardBand plate={<OutlinedPlate>0</OutlinedPlate>} title="Inbox" />
       <div className="px-6 py-8">
         <h2 className="font-condensed text-3xl font-bold">Inbox zero</h2>
         <p className="text-muted-foreground mt-2 text-sm">

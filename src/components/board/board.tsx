@@ -12,7 +12,7 @@ export function Board({
   label,
   plate,
   title,
-  titleAs: Title = "h3",
+  titleAs = "h3",
   hint,
   count,
   highlight,
@@ -47,21 +47,14 @@ export function Board({
         className,
       )}
     >
-      <div className="bg-band text-band-foreground flex min-h-11 items-center gap-3 px-3">
-        {plate}
-        <Title className="font-condensed text-[15px] font-bold tracking-[0.04em] uppercase">
-          {title}
-        </Title>
-        {hint && (
-          <span className="text-band-muted hidden truncate text-xs sm:inline">
-            {hint}
-          </span>
-        )}
-        <span className="font-condensed ml-auto text-lg font-semibold tabular-nums">
-          {count}
-          <span className="sr-only"> {count === 1 ? "task" : "tasks"}</span>
-        </span>
-      </div>
+      <BoardBand
+        plate={plate}
+        title={title}
+        titleAs={titleAs}
+        hint={hint}
+        count={count}
+        countNoun={count === 1 ? "task" : "tasks"}
+      />
       {notice}
       {showColumns && (
         <div
@@ -89,5 +82,52 @@ export function BoardEmpty({ children }: { children: React.ReactNode }) {
     <p className="text-muted-foreground flex min-h-14 items-center px-4 py-3 text-sm text-pretty">
       {children}
     </p>
+  );
+}
+
+/**
+ * The enamel header band on its own — plate, name, optional hint, optional
+ * count — for boards that aren't a task list (triage, empty states).
+ */
+export function BoardBand({
+  plate,
+  title,
+  titleAs: Title = "span",
+  hint,
+  count,
+  countNoun,
+  countHidden = false,
+}: {
+  plate: React.ReactNode;
+  title: string;
+  titleAs?: "h2" | "h3" | "span";
+  hint?: string;
+  count?: number;
+  /** Read after the count by screen readers ("3 tasks"). */
+  countNoun?: string;
+  /** Hide the count from screen readers when it repeats nearby text. */
+  countHidden?: boolean;
+}) {
+  return (
+    <div className="bg-band text-band-foreground flex min-h-11 items-center gap-3 px-3">
+      {plate}
+      <Title className="font-condensed text-[15px] font-bold tracking-[0.04em] uppercase">
+        {title}
+      </Title>
+      {hint && (
+        <span className="text-band-muted hidden truncate text-xs sm:inline">
+          {hint}
+        </span>
+      )}
+      {count !== undefined && (
+        <span
+          aria-hidden={countHidden || undefined}
+          className="font-condensed ml-auto text-lg font-semibold tabular-nums"
+        >
+          {count}
+          {countNoun && <span className="sr-only"> {countNoun}</span>}
+        </span>
+      )}
+    </div>
   );
 }

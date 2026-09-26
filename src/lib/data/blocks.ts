@@ -14,8 +14,8 @@ import type { Block, Recurrence } from "./types";
  */
 export async function listBlocks(
   weekStart: Date,
-  client: SupabaseClient = createClient(),
   days = 7,
+  client: SupabaseClient = createClient(),
 ): Promise<Block[]> {
   const start = weekStart.toISOString();
   const end = addDays(weekStart, days).toISOString();

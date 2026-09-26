@@ -29,9 +29,8 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import type { Recurrence, Task } from "@/lib/data";
 import { useTaskBlocks, useUnlinkBlock } from "@/lib/hooks/use-blocks";
 import {
-  useCompleteOccurrence,
-  useUncompleteOccurrence,
   useCompletions,
+  useToggleRoutineToday,
 } from "@/lib/hooks/use-completions";
 import { useFutureBlocksToast } from "@/lib/hooks/use-future-blocks-toast";
 import { useDeleteTask, useTasks, useUpdateTask } from "@/lib/hooks/use-tasks";
@@ -115,9 +114,7 @@ function TaskForm({ task }: { task: Task }) {
     weekStart,
     addDays(weekStart, 7),
   );
-  const completeOccurrence = useCompleteOccurrence();
-  const uncompleteOccurrence = useUncompleteOccurrence();
-  const todayStr = format(new Date(), "yyyy-MM-dd");
+  const toggleRoutineToday = useToggleRoutineToday();
   const doneToday = routineDoneToday(
     task,
     completionSet(completions ?? []),
@@ -172,9 +169,7 @@ function TaskForm({ task }: { task: Task }) {
   }
 
   function toggleDoneToday() {
-    const args = { taskId: task.id, date: todayStr };
-    if (doneToday) uncompleteOccurrence.mutate(args);
-    else completeOccurrence.mutate(args);
+    toggleRoutineToday(task.id, !doneToday);
   }
 
   return (

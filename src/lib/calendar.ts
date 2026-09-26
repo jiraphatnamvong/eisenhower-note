@@ -3,6 +3,8 @@ import {
   addWeeks,
   differenceInCalendarDays,
   differenceInCalendarWeeks,
+  isSameDay,
+  startOfDay,
 } from "date-fns";
 
 import type { Block, Task } from "@/lib/data";
@@ -233,18 +235,72 @@ export function scheduledLabel(
   rangeStart: Date,
   now: Date = new Date(),
 ): string | null {
-  const occurrences = expandBlocks(
-    blocks,
-    rangeStart,
-    addDays(rangeStart, 14),
-  ).filter((b) => b.task_id === taskId);
+  return scheduledLabels(blocks, rangeStart, now).get(taskId) ?? null;
+}
+
+/** `scheduledLabel` for every task at once: one expansion of the blocks
+ *  instead of one per task (the matrix renders a row per task). */
+export function scheduledLabels(
+  blocks: Block[],
+  rangeStart: Date,
+  now: Date = new Date(),
+): Map<string, string> {
   const todayStart = new Date(now);
   todayStart.setHours(0, 0, 0, 0);
-  const next =
-    occurrences.find((b) => b.occurrenceStart >= todayStart) ?? occurrences[0];
-  if (!next) return null;
+  const first = new Map<string, ExpandedBlock>();
+  const next = new Map<string, ExpandedBlock>();
+  for (const b of expandBlocks(blocks, rangeStart, addDays(rangeStart, 14))) {
+    if (!first.has(b.task_id)) first.set(b.task_id, b);
+    if (!next.has(b.task_id) && b.occurrenceStart >= todayStart) {
+      next.set(b.task_id, b);
+    }
+  }
   const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-  const d = next.occurrenceStart;
-  const minutes = String(d.getMinutes()).padStart(2, "0");
-  return `${days[d.getDay()]} ${d.getHours()}:${minutes}`;
+  const labels = new Map<string, string>();
+  for (const [taskId, b] of first) {
+    const d = (next.get(taskId) ?? b).occurrenceStart;
+    const minutes = String(d.getMinutes()).padStart(2, "0");
+    labels.set(taskId, `${days[d.getDay()]} ${d.getHours()}:${minutes}`);
+  }
+  return labels;
+}
+
+/** A task's deadline (`yyyy-MM-dd`) as local midnight. */
+export function deadlineDate(isoDate: string): Date {
+  return new Date(`${isoDate}T00:00:00`);
+}
+
+/** True when the task's deadline falls on this calendar day. */
+export function isDueOn(task: Pick<Task, "deadline">, day: Date): boolean {
+  return task.deadline !== null && isSameDay(deadlineDate(task.deadline), day);
+}
+
+/** An open task whose deadline was before today (FR-C3). */
+export function isOverdue(
+  task: Pick<Task, "deadline" | "status">,
+  now: Date = new Date(),
+): boolean {
+  return (
+    task.deadline !== null &&
+    (task.status === "open" || task.status === "in_progress") &&
+    deadlineDate(task.deadline) < startOfDay(now)
+  );
+}
+
+/** Block occurrences that start on this calendar day (input order kept). */
+export function blocksOn<T extends { occurrenceStart: Date }>(
+  blocks: T[],
+  day: Date,
+): T[] {
+  return blocks.filter((b) => isSameDay(b.occurrenceStart, day));
+}
+
+/** Length of one block occurrence in minutes. */
+export function blockMinutes(block: {
+  occurrenceStart: Date;
+  occurrenceEnd: Date;
+}): number {
+  return (
+    (block.occurrenceEnd.getTime() - block.occurrenceStart.getTime()) / 60_000
+  );
 }

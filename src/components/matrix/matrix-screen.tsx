@@ -20,6 +20,7 @@ import { taskKeys, useUpdateTask } from "@/lib/hooks/use-tasks";
 import { computeDropPosition } from "@/lib/ordering";
 import { isRoutine } from "@/lib/routines";
 import { TaskRowOverlay } from "@/components/task/task-row";
+import { TaskRowDataProvider } from "@/components/task/task-row-data";
 
 import { MatrixLayout } from "./matrix-layout";
 import { matrixCollisionDetection } from "./drag-collision";
@@ -60,9 +61,9 @@ export function MatrixScreen() {
     const task = data?.task as Task | undefined;
     if (!task) return;
 
-    // Neighbour lookup for fractional positions: the target list's cards in
+    // Neighbour lookup for fractional positions: the target list's rows in
     // display order — quadrants hold one-off tasks only; routines live in
-    // their own lane (the dragged card stays in the list so
+    // their own lane (the dragged row stays in the list so
     // computeDropPosition can tell "moving down" from "moving up").
     const all = queryClient.getQueryData<Task[]>(taskKeys.all) ?? [];
     const quadrantList = (quadrant: QuadrantId) =>
@@ -82,9 +83,9 @@ export function MatrixScreen() {
         )
         .sort((a, b) => a.position - b.position);
 
-    // Dropped on another card → reorder (same list) or move into that
-    // card's quadrant (one-off tasks only — a routine dropped on a quadrant
-    // card does not join the grid).
+    // Dropped on another row → reorder (same list) or move into that
+    // row's quadrant (one-off tasks only — a routine dropped on a quadrant
+    // row does not join the grid).
     const overTask = over.task as Task | undefined;
     if (overTask && overTask.id !== task.id) {
       if (isRoutine(task)) {
@@ -97,7 +98,7 @@ export function MatrixScreen() {
         });
         return;
       }
-      if (isRoutine(overTask)) return; // lane cards are not drop targets
+      if (isRoutine(overTask)) return; // lane rows are not drop targets
       const patch =
         overTask.quadrant === task.quadrant
           ? {
@@ -151,11 +152,13 @@ export function MatrixScreen() {
         },
       }}
     >
-      <MatrixLayout />
+      <TaskRowDataProvider>
+        <MatrixLayout />
 
-      <DragOverlay dropAnimation={null}>
-        {dragged?.kind === "task" && <TaskRowOverlay task={dragged.task} />}
-      </DragOverlay>
+        <DragOverlay dropAnimation={null}>
+          {dragged?.kind === "task" && <TaskRowOverlay task={dragged.task} />}
+        </DragOverlay>
+      </TaskRowDataProvider>
     </DndContext>
   );
 }

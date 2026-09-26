@@ -1,6 +1,6 @@
 "use client";
 
-import { format, isSameDay, isToday, isBefore, startOfDay } from "date-fns";
+import { format, isToday } from "date-fns";
 import { CheckIcon, RepeatIcon, TriangleAlertIcon, XIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
@@ -9,57 +9,60 @@ import { useNowMinute } from "@/lib/hooks/use-now-minute";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import type { Task } from "@/lib/data";
 import {
-  GRID_HOURS,
-  HOUR_START,
-  PX_PER_HOUR,
   blockDisplayState,
   blockGeometry,
+  blocksOn,
   blockTimeRange,
-  layoutLanes,
   type ExpandedBlock,
+  GRID_HOURS,
+  HOUR_START,
+  isDueOn,
+  isOverdue,
+  layoutLanes,
+  PX_PER_HOUR,
+  hourLabel,
 } from "@/lib/calendar";
 import { useUnlinkBlock } from "@/lib/hooks/use-blocks";
 import { quadrantById } from "@/lib/quadrants";
 import { completionKey } from "@/lib/routines";
 import { useUIStore } from "@/lib/store/ui";
 import { cn } from "@/lib/utils";
+import { NowRule } from "@/components/board/now-rule";
+import { TimeCellFace } from "@/components/task/time-cell";
+import { QuadrantPlate } from "@/components/board/plate";
 
 interface TimetableProps {
-  days: Date[];
+  /** The day shown (the calendar's anchor). */
+  day: Date;
   blocks: ExpandedBlock[];
-  /** Tasks with deadlines, for the all-day marker strip (FR-C3). */
+  /** Tasks with deadlines, for the Due row (FR-C3). */
   deadlineTasks: Task[];
   tasksById: Map<string, Task>;
   /** `${taskId}:${yyyy-MM-dd}` keys for routine check-offs (D12). */
   completions: Set<string>;
 }
 
+/** One day on a 24h axis: the Due row, then the hour grid with the day's
+ *  blocks in side-by-side lanes (D10) and the NOW line when it's today. */
 export function Timetable({
-  days,
+  day,
   blocks,
   deadlineTasks,
   tasksById,
   completions,
 }: TimetableProps) {
-  const columns = `3.5rem repeat(${days.length}, minmax(0, 1fr))`;
-  const deadlinesOn = (day: Date) =>
-    deadlineTasks.filter(
-      (t) => t.deadline && isSameDay(new Date(`${t.deadline}T00:00:00`), day),
-    );
-  const hasDeadlines = days.some((d) => deadlinesOn(d).length > 0);
+  const deadlines = deadlineTasks.filter((t) => isDueOn(t, day));
   const scrollRef = useRef<HTMLDivElement>(null);
-  const daysKey = days.map((d) => format(d, "yyyy-MM-dd")).join(",");
+  const dayKey = format(day, "yyyy-MM-dd");
 
-  // The axis is 24h: land on the current hour (today in view) or on working
-  // hours (7:00) otherwise, so content is never below the fold. On phones the
-  // pane starts display:none, where scrollTop is a no-op — wait for the grid
-  // to become visible before applying.
+  // The axis is 24h: land on the current hour (today) or on working hours
+  // (7:00) otherwise, so content is never below the fold. If the grid isn't
+  // laid out yet (clientHeight 0), wait for it before scrolling.
   useEffect(() => {
     const el = scrollRef.current;
     if (!el) return;
     const apply = () => {
-      const now = new Date();
-      const hour = days.some((d) => isToday(d)) ? now.getHours() : 7;
+      const hour = isToday(day) ? new Date().getHours() : 7;
       // Leave room above the first hour label (it sits half above its line).
       el.scrollTop = Math.max(0, (hour - 1) * PX_PER_HOUR - 12);
     };
@@ -75,52 +78,22 @@ export function Timetable({
     });
     observer.observe(el);
     return () => observer.disconnect();
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- daysKey tracks days
-  }, [daysKey]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- dayKey tracks day
+  }, [dayKey]);
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      {/* Day headers — only when several days share the grid; a single
-          day is already named by the band above. */}
-      {days.length > 1 && (
-        <div
-          className="grid shrink-0 border-b"
-          style={{ gridTemplateColumns: columns }}
-        >
-          <div />
-          {days.map((day) => (
-            <div
-              key={day.toISOString()}
-              className={cn(
-                "font-condensed border-l py-2 text-center text-[13px] font-semibold tracking-[0.04em] uppercase",
-                isToday(day) ? "text-foreground" : "text-muted-foreground",
-              )}
-            >
-              {format(day, "EEE d")}
-            </div>
-          ))}
-        </div>
-      )}
-
-      {/* Due row: deadlines on the shown day(s) as readable plates (FR-C3). */}
-      {hasDeadlines && (
-        <div
-          className="bg-card grid shrink-0 border-b"
-          style={{ gridTemplateColumns: columns }}
-        >
+      {/* Due row: the day's deadlines as readable plates (FR-C3). */}
+      {deadlines.length > 0 && (
+        <div className="bg-card grid shrink-0 grid-cols-[3.5rem_minmax(0,1fr)] border-b">
           <div className="font-condensed text-muted-foreground pt-2.5 pr-2 text-right text-[11px] font-semibold tracking-[0.04em] uppercase">
             Due
           </div>
-          {days.map((day) => (
-            <div
-              key={day.toISOString()}
-              className="flex flex-wrap gap-1.5 border-l px-2 py-2"
-            >
-              {deadlinesOn(day).map((t) => (
-                <DeadlineMarker key={t.id} task={t} />
-              ))}
-            </div>
-          ))}
+          <div className="flex flex-wrap gap-1.5 border-l px-2 py-2">
+            {deadlines.map((t) => (
+              <DeadlineMarker key={t.id} task={t} />
+            ))}
+          </div>
         </div>
       )}
 
@@ -134,11 +107,8 @@ export function Timetable({
       >
         {blocks.length === 0 && (
           <div className="pointer-events-none sticky top-1/3 z-10 -mb-20 flex h-20 flex-col items-center justify-center gap-2 text-center">
-            <span
-              aria-hidden
-              className="border-input text-muted-foreground font-condensed bg-card flex h-9 w-[4.25rem] items-center justify-center rounded-[3px] border border-dashed text-[15px] font-semibold tabular-nums"
-            >
-              --:--
+            <span aria-hidden>
+              <TimeCellFace scheduled={null} className="bg-card" />
             </span>
             <p className="text-muted-foreground max-w-64 text-sm text-balance">
               Nothing timeboxed here. Give a task a time from its{" "}
@@ -147,26 +117,23 @@ export function Timetable({
             </p>
           </div>
         )}
-        <div className="grid" style={{ gridTemplateColumns: columns }}>
+        <div className="grid grid-cols-[3.5rem_minmax(0,1fr)]">
           <div>
             {GRID_HOURS.map((hour) => (
               <div
                 key={hour}
                 className="font-condensed text-muted-foreground h-14 -translate-y-[0.4em] pr-2 text-right text-xs leading-none font-semibold tabular-nums first:translate-y-0"
               >
-                {hour}:00
+                {hourLabel(hour)}
               </div>
             ))}
           </div>
-          {days.map((day) => (
-            <DayColumn
-              key={day.toISOString()}
-              day={day}
-              blocks={blocks.filter((b) => isSameDay(b.occurrenceStart, day))}
-              tasksById={tasksById}
-              completions={completions}
-            />
-          ))}
+          <DayColumn
+            day={day}
+            blocks={blocksOn(blocks, day)}
+            tasksById={tasksById}
+            completions={completions}
+          />
         </div>
       </div>
     </div>
@@ -193,7 +160,7 @@ function DayColumn({
         <SlotCell key={hour} day={day} hour={hour} />
       ))}
       {laidOut.map(({ block, lane, lanes }) => (
-        <WeekBlock
+        <TimetableBlock
           key={`${block.id}-${block.occurrenceStart.toISOString()}`}
           block={block}
           task={tasksById.get(block.task_id)}
@@ -222,10 +189,7 @@ function NowLine() {
       className="pointer-events-none absolute inset-x-0 z-20 flex items-center"
       style={{ top: top - 9 }}
     >
-      <span className="bg-foreground text-background font-condensed rounded-[2px] px-1 text-[12px] leading-[18px] font-bold tabular-nums">
-        {format(now, "HH:mm")}
-      </span>
-      <span className="bg-foreground h-0.5 flex-1" />
+      <NowRule now={now} />
     </div>
   );
 }
@@ -241,10 +205,7 @@ function SlotCell({ day, hour }: { day: Date; hour: number }) {
 }
 
 function DeadlineMarker({ task }: { task: Task }) {
-  const overdue =
-    task.deadline !== null &&
-    isBefore(new Date(`${task.deadline}T00:00:00`), startOfDay(new Date())) &&
-    (task.status === "open" || task.status === "in_progress");
+  const overdue = isOverdue(task);
 
   return (
     <div
@@ -269,7 +230,7 @@ function DeadlineMarker({ task }: { task: Task }) {
   );
 }
 
-function WeekBlock({
+function TimetableBlock({
   block,
   task,
   completed,
@@ -327,15 +288,7 @@ function WeekBlock({
       >
         <span className="flex min-w-0 items-start gap-1.5 pointer-coarse:pr-8">
           {task && task.quadrant !== 0 && display !== "done" && (
-            <span
-              aria-hidden
-              className={cn(
-                "font-condensed grid size-[18px] shrink-0 place-items-center rounded-[2px] text-[12px] leading-none font-bold text-white",
-                quadrantStyle?.plate,
-              )}
-            >
-              {task.quadrant}
-            </span>
+            <QuadrantPlate quadrant={task.quadrant} size="sm" />
           )}
           {/* The start plate needs room: on phones it drops out of shared
               lanes (the range line below always carries the time). */}

@@ -51,6 +51,12 @@
   --color-q2: var(--q2);
   --color-q3: var(--q3);
   --color-q4: var(--q4);
+  /* Opaque quadrant wash: the signal mixed into the card color, so rules
+     and seams never show through (timetable blocks, triage hover). */
+  --color-q1-wash: color-mix(in oklab, var(--q1) 12%, var(--card));
+  --color-q2-wash: color-mix(in oklab, var(--q2) 12%, var(--card));
+  --color-q3-wash: color-mix(in oklab, var(--q3) 12%, var(--card));
+  --color-q4-wash: color-mix(in oklab, var(--q4) 12%, var(--card));
   /* Red text that sits on a q1 wash (overdue plates): AA on the tint. */
   --color-due-ink: var(--due-ink);
   --radius-sm: calc(var(--radius) * 0.6);

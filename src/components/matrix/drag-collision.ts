@@ -4,11 +4,11 @@ import {
   type CollisionDetection,
 } from "@dnd-kit/core";
 
-// Cards are small targets: prefer the pointer position, fall back to rect
+// Rows are small targets: prefer the pointer position, fall back to rect
 // intersection so the big quadrant containers still catch drags.
-// Keyboard drags have no pointer coordinates: a wide inbox card translated by
+// Keyboard drags have no pointer coordinates: a wide inbox row translated by
 // top-left leaks into the neighbouring quadrant under rectIntersection, so
-// resolve by the collision rect's corner against cards, then containers.
+// resolve by the collision rect's corner against rows, then containers.
 export const matrixCollisionDetection: CollisionDetection = (args) => {
   const within = pointerWithin(args);
   if (within.length > 0) return within;
@@ -33,8 +33,8 @@ export const matrixCollisionDetection: CollisionDetection = (args) => {
         })
         .map((c) => ({ id: c.id, data: { value: 1 } }));
 
-    const cards = underCorner((c) => Boolean(c.data.current?.task));
-    if (cards.length > 0) return cards;
+    const rows = underCorner((c) => Boolean(c.data.current?.task));
+    if (rows.length > 0) return rows;
 
     const hit = underCorner(
       (c) => typeof c.data.current?.quadrant === "number",

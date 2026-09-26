@@ -36,8 +36,8 @@ export function RoutinesBoard({ tasks }: { tasks: Task[] }) {
         strategy={verticalListSortingStrategy}
       >
         <BoardRows>
-          {tasks.map((task, i) => (
-            <TaskRow key={task.id} task={task} index={i} />
+          {tasks.map((task) => (
+            <TaskRow key={task.id} task={task} />
           ))}
         </BoardRows>
       </SortableContext>

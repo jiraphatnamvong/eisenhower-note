@@ -190,7 +190,7 @@ export function CalendarScreen() {
             tasksById={tasksById}
           />
           <Timetable
-            days={[anchor]}
+            day={anchor}
             blocks={expanded}
             deadlineTasks={deadlineTasks}
             tasksById={tasksById}

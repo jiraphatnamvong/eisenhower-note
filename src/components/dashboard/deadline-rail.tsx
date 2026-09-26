@@ -1,11 +1,13 @@
 "use client";
 
-import { format, startOfDay } from "date-fns";
+import { format } from "date-fns";
 import { CalendarClockIcon, InboxIcon, TriangleAlertIcon } from "lucide-react";
 
 import { Board, BoardEmpty } from "@/components/board/board";
-import { OutlinedPlate, Plate } from "@/components/board/plate";
+import { OutlinedPlate, Plate, QuadrantPlate } from "@/components/board/plate";
 import type { Task } from "@/lib/data";
+import { deadlineDate } from "@/lib/calendar";
+import { daysUntilDeadline } from "@/lib/format";
 import { quadrantById, TITLE_WEIGHT } from "@/lib/quadrants";
 import { useUIStore } from "@/lib/store/ui";
 import { cn } from "@/lib/utils";
@@ -141,13 +143,7 @@ function RailStop({
 function DueRow({ task, overdue }: { task: Task; overdue: boolean }) {
   const openTask = useUIStore((s) => s.openTask);
   const q = quadrantById(task.quadrant);
-  const late = overdue
-    ? Math.round(
-        (startOfDay(new Date()).getTime() -
-          new Date(`${task.deadline}T00:00:00`).getTime()) /
-          86_400_000,
-      )
-    : 0;
+  const late = overdue && task.deadline ? -daysUntilDeadline(task.deadline) : 0;
 
   return (
     <li>
@@ -162,7 +158,7 @@ function DueRow({ task, overdue }: { task: Task; overdue: boolean }) {
         )}
       >
         {q ? (
-          <Plate className={cn("size-5 text-[13px]", q.plate)}>{q.id}</Plate>
+          <QuadrantPlate quadrant={q.id} size="md" />
         ) : (
           <Plate className="text-muted-foreground ring-foreground/30 size-5 ring-1 ring-inset">
             <InboxIcon className="size-3" />
@@ -179,7 +175,8 @@ function DueRow({ task, overdue }: { task: Task; overdue: boolean }) {
           </span>
           {overdue && (
             <span className="font-condensed text-due-ink block text-[13px] font-semibold tabular-nums">
-              Due {format(new Date(`${task.deadline}T00:00:00`), "MMM d")} ·{" "}
+              Due{" "}
+              {task.deadline && format(deadlineDate(task.deadline), "MMM d")} ·{" "}
               {late}d late
             </span>
           )}

@@ -1,25 +1,24 @@
 "use client";
 
-import { format, isBefore, isSameDay, isToday, startOfDay } from "date-fns";
+import { format, isSameDay, isToday } from "date-fns";
 import { TriangleAlertIcon } from "lucide-react";
 
-import type { Task } from "@/lib/data";
-import { blockDisplayState, type ExpandedBlock } from "@/lib/calendar";
+import type { QuadrantId, Task } from "@/lib/data";
+import {
+  blockDisplayState,
+  blockMinutes,
+  blocksOn,
+  type ExpandedBlock,
+  isDueOn,
+  isOverdue,
+} from "@/lib/calendar";
 import { formatDuration } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { quadrantById } from "@/lib/quadrants";
 
 const VISIBLE_ENTRIES = 3;
 /** A full bar = an 8-hour committed day. */
 const BAR_FULL_MINUTES = 8 * 60;
-
-// Literal classes for the Tailwind scan.
-const SEGMENT: Record<number, string> = {
-  0: "bg-foreground/30", // routines / inbox — not Delete work
-  1: "bg-q1",
-  2: "bg-q2",
-  3: "bg-q3",
-  4: "bg-q4",
-};
 
 /**
  * The week as seven day boards: each lists its committed start times, its
@@ -49,17 +48,8 @@ export function WeekStrip({
             key={day.toISOString()}
             day={day}
             selected={isSameDay(day, focus)}
-            blocks={blocks
-              .filter((b) => isSameDay(b.occurrenceStart, day))
-              .sort(
-                (a, b) =>
-                  a.occurrenceStart.getTime() - b.occurrenceStart.getTime(),
-              )}
-            deadlines={deadlineTasks.filter(
-              (t) =>
-                t.deadline &&
-                isSameDay(new Date(`${t.deadline}T00:00:00`), day),
-            )}
+            blocks={blocksOn(blocks, day)}
+            deadlines={deadlineTasks.filter((t) => isDueOn(t, day))}
             tasksById={tasksById}
             onSelect={() => onSelect(day)}
           />
@@ -85,21 +75,18 @@ function DayBoard({
   onSelect: () => void;
 }) {
   const today = isToday(day);
-  const minutesByQuadrant = new Map<number, number>();
+  const minutesByQuadrant = new Map<QuadrantId, number>();
   for (const b of blocks) {
     const task = tasksById.get(b.task_id);
     const q = task?.quadrant ?? 0;
-    const minutes =
-      (b.occurrenceEnd.getTime() - b.occurrenceStart.getTime()) / 60_000;
+    const minutes = blockMinutes(b);
     minutesByQuadrant.set(q, (minutesByQuadrant.get(q) ?? 0) + minutes);
   }
   const totalMinutes = [...minutesByQuadrant.values()].reduce(
     (a, b) => a + b,
     0,
   );
-  const overdue = deadlines.some((t) =>
-    isBefore(new Date(`${t.deadline}T00:00:00`), startOfDay(new Date())),
-  );
+  const overdue = deadlines.some((t) => isOverdue(t));
 
   return (
     <button
@@ -185,13 +172,13 @@ function DayBoard({
           aria-hidden
           className="bg-muted flex h-1.5 flex-1 overflow-hidden rounded-[1px]"
         >
-          {[1, 2, 3, 4, 0].map((q) => {
+          {([1, 2, 3, 4, 0] as const).map((q) => {
             const minutes = minutesByQuadrant.get(q) ?? 0;
             if (!minutes) return null;
             return (
               <span
                 key={q}
-                className={SEGMENT[q]}
+                className={quadrantById(q)?.plate ?? "bg-foreground/30"}
                 style={{ width: `${(minutes / BAR_FULL_MINUTES) * 100}%` }}
               />
             );

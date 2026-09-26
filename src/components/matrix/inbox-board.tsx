@@ -1,6 +1,5 @@
 "use client";
 
-import { useDndContext, useDroppable } from "@dnd-kit/core";
 import {
   SortableContext,
   verticalListSortingStrategy,
@@ -13,17 +12,10 @@ import { OutlinedPlate } from "@/components/board/plate";
 import { TaskRow } from "@/components/task/task-row";
 
 import { QuickAdd } from "./quick-add";
+import { useBoardDropTarget } from "./use-board-drop-target";
 
 export function InboxBoard({ tasks }: { tasks: Task[] }) {
-  const { setNodeRef, isOver } = useDroppable({
-    id: "quadrant-0",
-    data: { quadrant: 0 },
-  });
-  const { active, over } = useDndContext();
-  const overTask = over?.data.current?.task as Task | undefined;
-  const targeted =
-    (active?.data.current?.task as Task | undefined)?.type !== "routine" &&
-    (isOver || (overTask?.type !== "routine" && overTask?.quadrant === 0));
+  const { setNodeRef, targeted } = useBoardDropTarget(0);
 
   return (
     <Board
@@ -39,7 +31,7 @@ export function InboxBoard({ tasks }: { tasks: Task[] }) {
       titleAs="h2"
       hint="unsorted"
       count={tasks.length}
-      highlight={Boolean(active) && targeted && "outline-foreground/60"}
+      highlight={targeted && "outline-foreground/60"}
       className="order-1"
     >
       <QuickAdd />
@@ -53,8 +45,8 @@ export function InboxBoard({ tasks }: { tasks: Task[] }) {
           </BoardEmpty>
         ) : (
           <BoardRows>
-            {tasks.map((task, i) => (
-              <TaskRow key={task.id} task={task} index={i} />
+            {tasks.map((task) => (
+              <TaskRow key={task.id} task={task} />
             ))}
           </BoardRows>
         )}

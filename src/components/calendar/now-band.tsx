@@ -1,11 +1,18 @@
 "use client";
 
-import { format, isBefore, isSameDay, isToday, startOfDay } from "date-fns";
+import { format, isToday } from "date-fns";
 
 import type { Task } from "@/lib/data";
 import { formatDuration } from "@/lib/format";
 import { useNowMinute } from "@/lib/hooks/use-now-minute";
-import { blockDisplayState, type ExpandedBlock } from "@/lib/calendar";
+import {
+  blockDisplayState,
+  blockMinutes,
+  blocksOn,
+  type ExpandedBlock,
+  isDueOn,
+  isOverdue,
+} from "@/lib/calendar";
 
 /**
  * The navy band above the timetable. For today it reads like a departure
@@ -24,23 +31,14 @@ export function NowBand({
   tasksById: Map<string, Task>;
 }) {
   const now = useNowMinute();
-  const dayBlocks = blocks
-    .filter((b) => isSameDay(b.occurrenceStart, day))
+  const dayBlocks = blocksOn(blocks, day)
     .filter(
       (b) => blockDisplayState(tasksById.get(b.task_id), false) === "active",
     )
     .sort((a, b) => a.occurrenceStart.getTime() - b.occurrenceStart.getTime());
-  const due = deadlineTasks.filter(
-    (t) => t.deadline && isSameDay(new Date(`${t.deadline}T00:00:00`), day),
-  );
-  const overdue = deadlineTasks.filter((t) =>
-    isBefore(new Date(`${t.deadline}T00:00:00`), startOfDay(new Date())),
-  );
-  const committed = dayBlocks.reduce(
-    (sum, b) =>
-      sum + (b.occurrenceEnd.getTime() - b.occurrenceStart.getTime()) / 60_000,
-    0,
-  );
+  const due = deadlineTasks.filter((t) => isDueOn(t, day));
+  const overdue = deadlineTasks.filter((t) => isOverdue(t));
+  const committed = dayBlocks.reduce((sum, b) => sum + blockMinutes(b), 0);
 
   const today = isToday(day);
   const running =

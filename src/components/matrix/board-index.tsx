@@ -3,6 +3,7 @@
 import type { Task } from "@/lib/data";
 import { QUADRANTS } from "@/lib/quadrants";
 import { cn } from "@/lib/utils";
+import { QuadrantPlate } from "@/components/board/plate";
 
 /** Phones and tablets stack the boards; this sticky index jumps between
  *  them and keeps every board's load in view. */
@@ -16,12 +17,12 @@ export function BoardIndex({
   routines: number;
 }) {
   const items = [
-    { href: "#board-inbox", label: "Inbox", count: inbox, plate: null },
+    { href: "#board-inbox", label: "Inbox", count: inbox, quadrant: null },
     ...QUADRANTS.map((q) => ({
       href: `#board-q${q.id}`,
       label: q.label,
       count: tasks.filter((t) => t.quadrant === q.id).length,
-      plate: { id: q.id, className: q.plate },
+      quadrant: q.id,
     })),
     ...(routines > 0
       ? [
@@ -29,7 +30,7 @@ export function BoardIndex({
             href: "#board-routines",
             label: "Routines",
             count: routines,
-            plate: null,
+            quadrant: null,
           },
         ]
       : []),
@@ -47,18 +48,10 @@ export function BoardIndex({
               href={item.href}
               className="hover:bg-muted focus-visible:ring-ring font-condensed flex min-h-11 items-center gap-1.5 rounded-[3px] px-2 text-[13px] font-semibold tracking-[0.03em] uppercase outline-none focus-visible:ring-2"
             >
-              {item.plate && (
-                <span
-                  aria-hidden
-                  className={cn(
-                    "grid size-5 place-items-center rounded-[2px] text-[12px] font-bold text-white",
-                    item.plate.className,
-                  )}
-                >
-                  {item.plate.id}
-                </span>
+              {item.quadrant && (
+                <QuadrantPlate quadrant={item.quadrant} size="md" />
               )}
-              <span className={cn(item.plate && "sr-only sm:not-sr-only")}>
+              <span className={cn(item.quadrant && "sr-only sm:not-sr-only")}>
                 {item.label}
               </span>
               <span className="text-muted-foreground tabular-nums">

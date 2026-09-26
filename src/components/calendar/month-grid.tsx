@@ -3,26 +3,30 @@
 import {
   addDays,
   format,
-  isBefore,
-  isSameDay,
   isSameMonth,
   isToday,
-  startOfDay,
   startOfMonth,
   startOfWeek,
 } from "date-fns";
 import { CheckIcon, RepeatIcon, TriangleAlertIcon } from "lucide-react";
 
 import type { Task } from "@/lib/data";
-import { blockDisplayState, type ExpandedBlock } from "@/lib/calendar";
+import {
+  blockDisplayState,
+  blocksOn,
+  type ExpandedBlock,
+  isDueOn,
+  isOverdue,
+} from "@/lib/calendar";
 import { quadrantById } from "@/lib/quadrants";
 import { useUIStore } from "@/lib/store/ui";
 import { cn } from "@/lib/utils";
+import { QuadrantPlate } from "@/components/board/plate";
 
 const WEEKDAY_LABELS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const VISIBLE_MARKERS = 3;
 
-/** Month-view block chip; mirrors the D11 status styles of the week grid. */
+/** Month-view block chip; mirrors the D11 status styles of the timetable. */
 function MonthBlockChip({ task }: { task: Task | undefined }) {
   const display = blockDisplayState(task, false);
   const style = task ? quadrantById(task.quadrant) : undefined;
@@ -44,15 +48,7 @@ function MonthBlockChip({ task }: { task: Task | undefined }) {
       {display === "done" ? (
         <CheckIcon className="size-3 shrink-0" aria-hidden />
       ) : style && !routine ? (
-        <span
-          aria-hidden
-          className={cn(
-            "font-condensed grid size-3.5 shrink-0 place-items-center rounded-[2px] text-[10px] leading-none font-bold text-white",
-            style.plate,
-          )}
-        >
-          {style.id}
-        </span>
+        <QuadrantPlate quadrant={style.id} size="xs" />
       ) : routine ? (
         <RepeatIcon
           className="text-muted-foreground size-3 shrink-0"
@@ -98,13 +94,8 @@ export function MonthGrid({
       </div>
       <div className="grid min-h-0 flex-1 grid-cols-7 grid-rows-6">
         {weeks.flat().map((day) => {
-          const dayBlocks = blocks.filter((b) =>
-            isSameDay(b.occurrenceStart, day),
-          );
-          const dayDeadlines = deadlineTasks.filter(
-            (t) =>
-              t.deadline && isSameDay(new Date(`${t.deadline}T00:00:00`), day),
-          );
+          const dayBlocks = blocksOn(blocks, day);
+          const dayDeadlines = deadlineTasks.filter((t) => isDueOn(t, day));
           const markers = [
             ...dayDeadlines.map((t) => ({
               kind: "deadline" as const,
@@ -144,27 +135,17 @@ export function MonthGrid({
                     key={`d-${m.task.id}-${i}`}
                     className={cn(
                       "flex w-full min-w-0 items-center gap-1 rounded-[2px] border border-dashed px-1 text-[11px] leading-[18px]",
-                      isBefore(
-                        new Date(`${m.task.deadline}T00:00:00`),
-                        startOfDay(new Date()),
-                      ) &&
-                        (m.task.status === "open" ||
-                          m.task.status === "in_progress")
+                      isOverdue(m.task)
                         ? "border-q1/40 bg-q1/10 text-due-ink"
                         : "border-foreground/25 text-foreground",
                     )}
                   >
-                    {isBefore(
-                      new Date(`${m.task.deadline}T00:00:00`),
-                      startOfDay(new Date()),
-                    ) &&
-                      (m.task.status === "open" ||
-                        m.task.status === "in_progress") && (
-                        <TriangleAlertIcon
-                          className="size-3 shrink-0"
-                          aria-hidden
-                        />
-                      )}
+                    {isOverdue(m.task) && (
+                      <TriangleAlertIcon
+                        className="size-3 shrink-0"
+                        aria-hidden
+                      />
+                    )}
                     <span className="truncate">
                       <span className="font-condensed text-[10px] font-semibold tracking-[0.04em] uppercase opacity-80">
                         deadline:

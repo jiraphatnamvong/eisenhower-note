@@ -5,7 +5,7 @@ import type { Task } from "@/lib/data/types";
 export const POSITION_GAP = 1024;
 
 /**
- * Position for a card inserted between `before` and `after` (either may be
+ * Position for a row inserted between `before` and `after` (either may be
  * null at the list edges). Positions are doubles, so midpoints have ample
  * precision at v1 scale.
  */
@@ -21,9 +21,9 @@ export function positionBetween(
 
 /**
  * Position for `activeId` dropped onto `overId` inside `list` — the target
- * quadrant's tasks in display order, including the dragged card when it is
+ * quadrant's tasks in display order, including the dragged row when it is
  * already in this quadrant. Matches dnd-kit sortable (arrayMove) semantics:
- * dragging down onto a card lands after it, dragging up lands before it.
+ * dragging down onto a row lands after it, dragging up lands before it.
  * `overId` null means a drop on the container background → append at the end.
  */
 export function computeDropPosition(
@@ -41,7 +41,7 @@ export function computeDropPosition(
   const overIndex = others.findIndex((t) => t.id === overId);
   if (overIndex === -1) return last + POSITION_GAP;
 
-  // Moving down past the over card inserts after it; anything else (moving
+  // Moving down past the over row inserts after it; anything else (moving
   // up, or arriving from another quadrant) inserts before it.
   const activeIndex = list.findIndex((t) => t.id === activeId);
   const movingDown =

@@ -1,6 +1,8 @@
 // Human-readable dates and durations shown across the app. Pure functions:
 // no React, no data access — safe to unit test and reuse anywhere.
 
+import { deadlineDate } from "@/lib/calendar";
+
 export function formatEst(minutes: number | null): string | null {
   if (!minutes) return null;
   if (minutes < 60) return `est. ${minutes}m`;
@@ -12,23 +14,28 @@ export function formatDeadline(isoDate: string): {
   label: string;
   urgent: boolean;
 } {
-  const today = new Date();
-  const todayStart = new Date(
-    today.getFullYear(),
-    today.getMonth(),
-    today.getDate(),
-  );
-  const due = new Date(`${isoDate}T00:00:00`);
-  const diffDays = Math.round(
-    (due.getTime() - todayStart.getTime()) / 86_400_000,
-  );
+  const diffDays = daysUntilDeadline(isoDate);
   if (diffDays < 0) return { label: "overdue", urgent: true };
   if (diffDays === 0) return { label: "today", urgent: true };
   if (diffDays === 1) return { label: "tomorrow", urgent: false };
   return {
-    label: due.toLocaleDateString(undefined, { weekday: "short" }),
+    label: WEEKDAY.format(deadlineDate(isoDate)),
     urgent: diffDays <= 3,
   };
+}
+
+// One formatter, reused: toLocaleDateString builds a new one per call.
+const WEEKDAY = new Intl.DateTimeFormat(undefined, { weekday: "short" });
+
+/** Whole days from today to the deadline: 0 today, 1 tomorrow, -2 two days late. */
+export function daysUntilDeadline(
+  isoDate: string,
+  now: Date = new Date(),
+): number {
+  const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  return Math.round(
+    (deadlineDate(isoDate).getTime() - todayStart.getTime()) / 86_400_000,
+  );
 }
 
 /** Deadline remark for a task row: "Overdue" or "Due tomorrow" / "Due Fri". */
