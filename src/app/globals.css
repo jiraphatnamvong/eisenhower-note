@@ -4,6 +4,12 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* The board's voice: Archivo Narrow caps at 0.04em (DESIGN.md, Condensed
+   Voice Rule). Pair with a size and weight: `caps text-[13px] font-semibold`. */
+@utility caps {
+  @apply font-condensed tracking-[0.04em] uppercase;
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);

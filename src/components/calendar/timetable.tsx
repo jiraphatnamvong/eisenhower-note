@@ -86,7 +86,7 @@ export function Timetable({
       {/* Due row: the day's deadlines as readable plates (FR-C3). */}
       {deadlines.length > 0 && (
         <div className="bg-card grid shrink-0 grid-cols-[3.5rem_minmax(0,1fr)] border-b">
-          <div className="font-condensed text-muted-foreground pt-2.5 pr-2 text-right text-[11px] font-semibold tracking-[0.04em] uppercase">
+          <div className="caps text-muted-foreground pt-2.5 pr-2 text-right text-[11px] font-semibold">
             Due
           </div>
           <div className="flex flex-wrap gap-1.5 border-l px-2 py-2">
@@ -221,7 +221,7 @@ function DeadlineMarker({ task }: { task: Task }) {
         <TriangleAlertIcon className="size-3.5 shrink-0" aria-hidden />
       )}
       <span className="truncate">
-        <span className="font-condensed text-[11px] font-semibold tracking-[0.04em] uppercase opacity-75">
+        <span className="caps text-[11px] font-semibold opacity-75">
           deadline:
         </span>{" "}
         <span className="font-medium">{task.title}</span>

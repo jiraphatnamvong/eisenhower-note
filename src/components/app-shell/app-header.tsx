@@ -14,6 +14,7 @@ import { useTheme } from "next-themes";
 import { useTransition } from "react";
 
 import { signOut } from "@/app/actions/auth";
+import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -90,24 +91,24 @@ export function AppHeader({ userEmail }: { userEmail: string | null }) {
           </kbd>
         </button>
 
-        <button
-          type="button"
-          onClick={onNewTask}
-          className="text-band-foreground focus-visible:ring-band-foreground flex min-h-9 items-center gap-1.5 rounded-sm border border-white/25 px-3 text-sm font-semibold transition-colors outline-none hover:border-white/50 hover:bg-white/[0.08] focus-visible:ring-2"
-        >
-          <PlusIcon className="size-4" aria-hidden />
+        <Button variant="band-outline" size="band" onClick={onNewTask}>
+          <PlusIcon aria-hidden />
           New task
-        </button>
+        </Button>
 
         {inboxCount > 0 && (
-          <Link
-            href="/triage"
-            className="bg-signal text-signal-foreground focus-visible:ring-offset-band flex min-h-9 items-center gap-1.5 rounded-sm px-3 text-sm font-bold outline-none hover:brightness-105 focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2"
+          <Button
+            asChild
+            variant="signal"
+            size="band"
+            className="focus-visible:ring-offset-band font-bold focus-visible:border-transparent focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2"
           >
-            <ZapIcon className="size-4" aria-hidden />
-            Triage
-            <span className="tabular-nums">{inboxCount}</span>
-          </Link>
+            <Link href="/triage">
+              <ZapIcon aria-hidden />
+              Triage
+              <span className="tabular-nums">{inboxCount}</span>
+            </Link>
+          </Button>
         )}
 
         <LiveClock />
@@ -175,7 +176,7 @@ function HeaderTab({
       href={href}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "text-band-muted hover:text-band-foreground focus-visible:ring-band-foreground font-condensed relative flex items-center px-3.5 text-[13px] font-semibold tracking-[0.04em] uppercase transition-colors outline-none focus-visible:ring-2 focus-visible:ring-inset",
+        "text-band-muted hover:text-band-foreground focus-visible:ring-band-foreground caps relative flex items-center px-3.5 text-[13px] font-semibold transition-colors outline-none focus-visible:ring-2 focus-visible:ring-inset",
         active &&
           "text-band-foreground after:bg-band-foreground after:absolute after:inset-x-3.5 after:bottom-0 after:h-[3px]",
       )}

@@ -59,7 +59,7 @@ export function Board({
       {showColumns && (
         <div
           aria-hidden
-          className="text-muted-foreground bg-muted/70 font-condensed flex h-7 items-center border-b text-[10.5px] font-semibold tracking-[0.04em] uppercase"
+          className="text-muted-foreground bg-muted/70 caps flex h-7 items-center border-b text-[10.5px] font-semibold"
         >
           <span className="w-11 shrink-0" />
           <span className="w-[4.25rem] shrink-0 text-center">Time</span>
@@ -111,9 +111,7 @@ export function BoardBand({
   return (
     <div className="bg-band text-band-foreground flex min-h-11 items-center gap-3 px-3">
       {plate}
-      <Title className="font-condensed text-[15px] font-bold tracking-[0.04em] uppercase">
-        {title}
-      </Title>
+      <Title className="caps text-[15px] font-bold">{title}</Title>
       {hint && (
         <span className="text-band-muted hidden truncate text-xs sm:inline">
           {hint}

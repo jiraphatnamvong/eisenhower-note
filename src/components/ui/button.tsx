@@ -20,6 +20,15 @@ const buttonVariants = cva(
         destructive:
           "bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40",
         link: "text-primary underline-offset-4 hover:underline",
+        // Signal yellow means committed time (DESIGN.md, Signal-Yellow Law):
+        // only the schedule picker's Save and the header's Triage count.
+        signal:
+          "bg-signal text-signal-foreground hover:bg-signal/90 dark:hover:bg-signal/90",
+        // Controls that sit on an Enamel Navy band (header, board bands).
+        "band-outline":
+          "border-white/25 font-semibold text-band-foreground hover:border-white/50 hover:bg-white/[0.08] focus-visible:border-white/25 focus-visible:ring-2 focus-visible:ring-band-foreground",
+        "band-ghost":
+          "text-band-muted hover:bg-white/[0.08] hover:text-band-foreground focus-visible:border-transparent focus-visible:ring-2 focus-visible:ring-band-foreground",
       },
       size: {
         default:
@@ -33,6 +42,10 @@ const buttonVariants = cva(
         "icon-sm":
           "size-7 rounded-[min(var(--radius-md),12px)] in-data-[slot=button-group]:rounded-lg",
         "icon-lg": "size-9",
+        /** 36px band control (header New task / Triage, Notes New note). */
+        band: "h-9 gap-1.5 rounded-sm px-3",
+        /** 44px square icon hit area on a band. */
+        "band-icon": "size-11 rounded-sm",
       },
     },
     defaultVariants: {

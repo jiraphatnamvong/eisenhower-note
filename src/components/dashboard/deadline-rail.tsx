@@ -86,7 +86,7 @@ export function DeadlineRail({
                 <div className="flex items-baseline gap-2">
                   <h3
                     className={cn(
-                      "font-condensed text-[15px] font-bold tracking-[0.04em] uppercase",
+                      "caps text-[15px] font-bold",
                       stop.tone === "overdue" && "text-q1",
                     )}
                   >

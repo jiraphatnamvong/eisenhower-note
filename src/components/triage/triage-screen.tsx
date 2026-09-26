@@ -17,6 +17,7 @@ import { deadlineRemark, formatDeadline, formatEst } from "@/lib/format";
 import { QUADRANTS } from "@/lib/quadrants";
 import { triageQueue } from "@/lib/triage";
 import { cn } from "@/lib/utils";
+import { SupabaseNotice } from "@/components/app-shell/supabase-notice";
 
 /** Triage (/triage, FR-M4): a sorting desk — one task on the board, four
  *  platforms laid out as the matrix, one key or tap each. */
@@ -73,9 +74,7 @@ export function TriageScreen({ notice }: { notice: AuthNotice }) {
       <header className="bg-band text-band-foreground shrink-0">
         <div className="mx-auto flex h-14 max-w-5xl items-center gap-3 px-3 sm:px-5">
           <BrandMark />
-          <h1 className="font-condensed text-[15px] font-bold tracking-[0.04em] uppercase">
-            Triage
-          </h1>
+          <h1 className="caps text-[15px] font-bold">Triage</h1>
           {current && (
             <p className="font-condensed text-band-muted text-[15px] font-semibold tabular-nums">
               {remaining} remaining
@@ -92,14 +91,15 @@ export function TriageScreen({ notice }: { notice: AuthNotice }) {
       </header>
 
       {notice && (
-        <p
-          role="alert"
-          className="border-border bg-muted text-foreground border-b px-4 py-2 text-center text-xs"
-        >
-          {notice === "not-configured"
-            ? "Supabase is not configured — triage needs real credentials in .env.local."
-            : "Can’t reach Supabase right now."}
-        </p>
+        <SupabaseNotice
+          notice={notice}
+          effect={
+            notice === "not-configured"
+              ? "Triage won’t load until then."
+              : undefined
+          }
+          className="text-center"
+        />
       )}
 
       <main className="flex flex-1 flex-col items-center justify-start px-3 pt-3 pb-8 sm:justify-center sm:px-5 sm:pt-8">
@@ -164,7 +164,7 @@ export function TriageScreen({ notice }: { notice: AuthNotice }) {
                   ))}
                 </div>
 
-                <p className="font-condensed text-muted-foreground mt-6 hidden text-center text-[13px] font-semibold tracking-[0.04em] uppercase sm:block">
+                <p className="caps text-muted-foreground mt-6 hidden text-center text-[13px] font-semibold sm:block">
                   Press 1–4 to sort · Esc to exit
                 </p>
               </>

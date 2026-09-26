@@ -385,7 +385,7 @@ function TaskForm({ task }: { task: Task }) {
               variant={doneToday ? "secondary" : "outline"}
               onClick={toggleDoneToday}
               disabled={pending}
-              className="text-q2 min-h-11 flex-1"
+              className="min-h-11 flex-1"
             >
               {doneToday && <CheckIcon data-icon="inline-start" />}
               Done today
@@ -396,7 +396,7 @@ function TaskForm({ task }: { task: Task }) {
                 variant="outline"
                 onClick={() => setStatus("done")}
                 disabled={pending}
-                className="text-q2 min-h-11 flex-1"
+                className="min-h-11 flex-1"
               >
                 <CheckIcon data-icon="inline-start" />
                 Mark done

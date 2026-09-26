@@ -105,9 +105,7 @@ export function TodayBoard({
           {routines.length > 0 && (
             <>
               <div className="bg-muted/70 flex h-8 items-center gap-2 border-y px-3">
-                <h3 className="font-condensed text-[13px] font-bold tracking-[0.04em] uppercase">
-                  Routines
-                </h3>
+                <h3 className="caps text-[13px] font-bold">Routines</h3>
                 <span className="font-condensed text-muted-foreground ml-auto text-[13px] font-semibold tabular-nums">
                   {doneCount} of {routines.length} done
                 </span>

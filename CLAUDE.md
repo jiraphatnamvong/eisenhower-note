@@ -32,7 +32,9 @@ The UI follows the **Departure Board** design system in the root `DESIGN.md`
 Rules that are easy to break: signal yellow only for committed time (plus the
 Triage button and the schedule picker's Save); red only for due/overdue and
 destructive confirms; color is never the only signal (plates carry numerals);
-flat seams, not shadows. UI work goes through the Impeccable skill
+flat seams, not shadows. Reuse the shared pieces rather than restyling by hand:
+`<Button variant="signal" | "band-outline" | "band-ghost">`, the `caps` utility
+for condensed uppercase labels, `max-sm:min-h-11` for 44px phone targets. UI work goes through the Impeccable skill
 (`/impeccable …`); after changing a page, keep `DESIGN.md` in sync
 (`/impeccable document`).
 
