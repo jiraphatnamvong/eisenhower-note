@@ -19,8 +19,8 @@ import { toast } from "sonner";
 import { useNowMinute } from "@/components/calendar/now-band";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Board, BoardEmpty, Plate } from "@/components/workspace/board";
-import { TITLE_WEIGHT } from "@/components/workspace/task-card";
+import { Board, BoardEmpty, Plate } from "@/components/board/board";
+import { TITLE_WEIGHT } from "@/components/task/task-row";
 import {
   blockDisplayState,
   blockTimeRange,
@@ -55,7 +55,7 @@ const BAND_GLYPH = "text-band-foreground ring-1 ring-white/40 ring-inset";
 
 /** Dashboard (/dashboard) — the end-of-day check: a deadline rail from what
  *  slipped to the week ahead, today's timeboxes and routines beside it. */
-export function DashboardClient() {
+export function DashboardScreen() {
   useTasksRealtime();
   const queryClient = useQueryClient();
   const fileRef = useRef<HTMLInputElement>(null);

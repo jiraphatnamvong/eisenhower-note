@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 
-import { AppShell } from "@/components/nav/app-shell";
+import { AppShell } from "@/components/app-shell/app-shell";
 import { resolveAuth } from "@/lib/auth/resolve-auth";
 
 /** Auth guard + app chrome (sidebar/tabs, header, global overlays). */

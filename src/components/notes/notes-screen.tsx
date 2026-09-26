@@ -17,7 +17,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { Plate } from "@/components/workspace/board";
+import { Plate } from "@/components/board/board";
 import type { Note } from "@/lib/data";
 import {
   useCreateNote,
@@ -35,7 +35,7 @@ const BAND_GLYPH = "text-band-foreground ring-1 ring-white/40 ring-inset";
  * open note lives in the URL (`?note=<id>`, also the palette's deep link),
  * falling back to the most recently edited note.
  */
-export function NotesClient() {
+export function NotesScreen() {
   const { data: notes } = useNotes();
   const createNote = useCreateNote();
   const router = useRouter();

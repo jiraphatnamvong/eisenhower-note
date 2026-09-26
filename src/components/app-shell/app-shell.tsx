@@ -2,16 +2,16 @@
 
 import Link from "next/link";
 
-import { CommandPalette } from "@/components/palette/command-palette";
-import { SchedulePicker } from "@/components/calendar/schedule-picker";
-import { OfflineOverlay } from "@/components/offline-overlay";
-import { AppHeader } from "@/components/workspace/app-header";
-import { TaskSheet } from "@/components/workspace/task-sheet";
+import { CommandPalette } from "@/components/command-palette/command-palette";
+import { SchedulePicker } from "@/components/task/schedule-picker";
+import { OfflineOverlay } from "./offline-overlay";
+import { AppHeader } from "./app-header";
+import { TaskSheet } from "@/components/task/task-sheet";
 import { cn } from "@/lib/utils";
 
 import { NAV_ITEMS, useNavActive } from "./nav-items";
 
-export type WorkspaceNotice = "not-configured" | "connection-error" | null;
+export type AuthNotice = "not-configured" | "connection-error" | null;
 
 /**
  * Authed app chrome: one enamel header band (with the page tabs on
@@ -24,7 +24,7 @@ export function AppShell({
   children,
 }: {
   userEmail: string | null;
-  notice: WorkspaceNotice;
+  notice: AuthNotice;
   children: React.ReactNode;
 }) {
   return (

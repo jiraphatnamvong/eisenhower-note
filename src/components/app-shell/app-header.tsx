@@ -14,7 +14,7 @@ import { useTheme } from "next-themes";
 import { useSyncExternalStore, useTransition } from "react";
 
 import { signOut } from "@/app/actions/auth";
-import { NAV_ITEMS, useNavActive } from "@/components/nav/nav-items";
+import { NAV_ITEMS, useNavActive } from "./nav-items";
 import {
   DropdownMenu,
   DropdownMenuContent,

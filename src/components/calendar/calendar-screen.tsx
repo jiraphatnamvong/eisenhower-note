@@ -26,10 +26,10 @@ import { useUIStore, type CalendarView } from "@/lib/store/ui";
 
 import { MonthGrid } from "./month-grid";
 import { NowBand } from "./now-band";
-import { WeekGrid } from "./week-grid";
+import { Timetable } from "./timetable";
 import { WeekStrip } from "./week-strip";
 
-export function CalendarPane() {
+export function CalendarScreen() {
   const view = useUIStore((s) => s.calendarView);
   const setView = useUIStore((s) => s.setCalendarView);
   const anchorMs = useUIStore((s) => s.calendarAnchorMs);
@@ -189,7 +189,7 @@ export function CalendarPane() {
             deadlineTasks={deadlineTasks}
             tasksById={tasksById}
           />
-          <WeekGrid
+          <Timetable
             days={[anchor]}
             blocks={expanded}
             deadlineTasks={deadlineTasks}

@@ -1,10 +1,10 @@
-import type { WorkspaceNotice } from "@/components/nav/app-shell";
+import type { AuthNotice } from "@/components/app-shell/app-shell";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 
 export type AuthResolution =
   | { kind: "authed"; userEmail: string | null }
-  | { kind: "notice"; notice: Exclude<WorkspaceNotice, null> }
+  | { kind: "notice"; notice: Exclude<AuthNotice, null> }
   | { kind: "redirect" };
 
 /**

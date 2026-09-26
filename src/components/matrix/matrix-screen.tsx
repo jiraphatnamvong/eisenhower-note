@@ -23,8 +23,8 @@ import { taskKeys, useUpdateTask } from "@/lib/hooks/use-tasks";
 import { computeDropPosition } from "@/lib/ordering";
 import { isRoutine } from "@/lib/routines";
 
-import { MatrixPane } from "./matrix-pane";
-import { TaskCardOverlay } from "./task-card";
+import { MatrixLayout } from "./matrix-layout";
+import { TaskRowOverlay } from "@/components/task/task-row";
 
 type Dragged = { kind: "task"; task: Task } | null;
 
@@ -70,7 +70,7 @@ const collisionDetection: CollisionDetection = (args) => {
 };
 
 /** Matrix page (/) — inbox + quadrants with drag-triage and reorder. */
-export function Workspace() {
+export function MatrixScreen() {
   const queryClient = useQueryClient();
   const updateTask = useUpdateTask();
   const [dragged, setDragged] = useState<Dragged>(null);
@@ -194,10 +194,10 @@ export function Workspace() {
         },
       }}
     >
-      <MatrixPane />
+      <MatrixLayout />
 
       <DragOverlay dropAnimation={null}>
-        {dragged?.kind === "task" && <TaskCardOverlay task={dragged.task} />}
+        {dragged?.kind === "task" && <TaskRowOverlay task={dragged.task} />}
       </DragOverlay>
     </DndContext>
   );

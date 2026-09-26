@@ -5,10 +5,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect } from "react";
 
-import type { WorkspaceNotice } from "@/components/nav/app-shell";
+import type { AuthNotice } from "@/components/app-shell/app-shell";
 import { Button } from "@/components/ui/button";
-import { Plate } from "@/components/workspace/board";
-import { BrandMark } from "@/components/workspace/app-header";
+import { Plate } from "@/components/board/board";
+import { BrandMark } from "@/components/app-shell/app-header";
 import type { QuadrantId } from "@/lib/data";
 import { useTasks, useUpdateTask } from "@/lib/hooks/use-tasks";
 import { useTasksRealtime } from "@/lib/hooks/use-tasks-realtime";
@@ -27,7 +27,7 @@ const WASH: Record<number, string> = {
 
 /** Triage (/triage, FR-M4): a sorting desk — one task on the board, four
  *  platforms laid out as the matrix, one key or tap each. */
-export function TriageClient({ notice }: { notice: WorkspaceNotice }) {
+export function TriageScreen({ notice }: { notice: AuthNotice }) {
   const router = useRouter();
   const tasksQuery = useTasks();
   useTasksRealtime();

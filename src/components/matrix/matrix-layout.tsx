@@ -14,14 +14,14 @@ import { QUADRANTS } from "@/lib/quadrants";
 import { isRoutine } from "@/lib/routines";
 import { cn } from "@/lib/utils";
 
-import { Board, BoardEmpty, BoardRows, Plate } from "./board";
+import { Board, BoardEmpty, BoardRows, Plate } from "@/components/board/board";
 import { QuickAdd } from "./quick-add";
-import { QuadrantSection } from "./quadrant-section";
-import { TaskCard } from "./task-card";
+import { QuadrantBoard } from "./quadrant-board";
+import { TaskRow } from "@/components/task/task-row";
 
-// The DndContext lives in Workspace so rows can drop between boards and
+// The DndContext lives in MatrixScreen so rows can drop between boards and
 // reorder within them.
-export function MatrixPane() {
+export function MatrixLayout() {
   const tasksQuery = useTasks();
   useTasksRealtime();
 
@@ -56,7 +56,7 @@ export function MatrixPane() {
 
         <div className="order-2 grid gap-3 sm:gap-4 lg:grid-cols-2">
           {([1, 2, 3, 4] as const).map((id) => (
-            <QuadrantSection key={id} quadrantId={id} tasks={oneOff} />
+            <QuadrantBoard key={id} quadrantId={id} tasks={oneOff} />
           ))}
         </div>
 
@@ -119,7 +119,7 @@ function InboxSection({ tasks }: { tasks: Task[] }) {
         ) : (
           <BoardRows>
             {tasks.map((task, i) => (
-              <TaskCard key={task.id} task={task} index={i} />
+              <TaskRow key={task.id} task={task} index={i} />
             ))}
           </BoardRows>
         )}
@@ -154,7 +154,7 @@ function RoutinesSection({ tasks }: { tasks: Task[] }) {
       >
         <BoardRows>
           {tasks.map((task, i) => (
-            <TaskCard key={task.id} task={task} index={i} />
+            <TaskRow key={task.id} task={task} index={i} />
           ))}
         </BoardRows>
       </SortableContext>

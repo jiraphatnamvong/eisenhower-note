@@ -36,7 +36,7 @@ function useScheduledLabel(taskId: string) {
 }
 
 /** One departure-board row: check · TIME · title/remarks · drag handle. */
-export function TaskCard({ task }: { task: Task; index?: number }) {
+export function TaskRow({ task }: { task: Task; index?: number }) {
   const openTask = useUIStore((s) => s.openTask);
   const openSchedulePicker = useUIStore((s) => s.openSchedulePicker);
   const updateTask = useUpdateTask();
@@ -134,7 +134,7 @@ export function TaskCard({ task }: { task: Task; index?: number }) {
           onClick={() => openTask(task.id)}
           className="hover:bg-muted/70 focus-visible:ring-ring min-h-12 min-w-0 flex-1 px-3 py-2 text-left transition-colors outline-none focus-visible:ring-2 focus-visible:ring-inset"
         >
-          <TaskCardBody
+          <TaskRowBody
             task={task}
             completing={completing}
             doneToday={doneToday}
@@ -155,7 +155,7 @@ export function TaskCard({ task }: { task: Task; index?: number }) {
 }
 
 /** The lifted row inside the DragOverlay: same anatomy, one elevation step. */
-export function TaskCardOverlay({ task }: { task: Task }) {
+export function TaskRowOverlay({ task }: { task: Task }) {
   const scheduled = useScheduledLabel(task.id);
   return (
     <div className="bg-card ring-foreground/15 flex cursor-grabbing items-stretch shadow-[0_14px_32px_-10px_oklch(0.2_0.04_262/0.45),0_2px_6px_oklch(0.2_0.04_262/0.12)] ring-1">
@@ -166,7 +166,7 @@ export function TaskCardOverlay({ task }: { task: Task }) {
         <TimeCellFace scheduled={scheduled} />
       </span>
       <div className="min-h-12 min-w-0 flex-1 px-3 py-2">
-        <TaskCardBody task={task} />
+        <TaskRowBody task={task} />
       </div>
       <div className="text-foreground grid w-10 shrink-0 place-items-center">
         <GripVerticalIcon className="size-4" />
@@ -232,7 +232,7 @@ export const TITLE_WEIGHT: Record<number, string> = {
 };
 
 /** Row content — title line plus a remarks line (status, due, estimate). */
-export function TaskCardBody({
+export function TaskRowBody({
   task,
   completing = false,
   doneToday = false,

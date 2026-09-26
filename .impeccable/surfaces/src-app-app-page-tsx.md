@@ -3,7 +3,12 @@ version: 1
 slug: "src-app-app-page-tsx"
 primary_target: "src/app/(app)/page.tsx"
 related_targets:
-  ["src/components/workspace", "src/components/nav/app-shell.tsx"]
+  [
+    "src/components/matrix",
+    "src/components/task",
+    "src/components/board",
+    "src/components/app-shell",
+  ]
 ---
 
 ## Scope

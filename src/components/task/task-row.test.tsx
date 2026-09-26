@@ -12,9 +12,9 @@ import type { ReactNode } from "react";
 import type { Task } from "@/lib/data";
 import { useUIStore } from "@/lib/store/ui";
 
-import { TaskCard } from "./task-card";
+import { TaskRow } from "./task-row";
 
-// TaskCard's done-toggle goes through the data module — mock it so no
+// TaskRow's done-toggle goes through the data module — mock it so no
 // Supabase client is needed.
 const updateTaskMock = vi.hoisted(() => vi.fn().mockResolvedValue({}));
 vi.mock("@/lib/data", async (importOriginal) => {
@@ -67,15 +67,15 @@ const baseTask: Task = {
   updated_at: "2026-09-05T10:00:00Z",
 };
 
-describe("TaskCard", () => {
+describe("TaskRow", () => {
   it("renders the title and estimate", () => {
-    render(<TaskCard task={baseTask} />, { wrapper });
+    render(<TaskRow task={baseTask} />, { wrapper });
     expect(screen.getByText("Fix production bug")).toBeInTheDocument();
     expect(screen.getByText(/est\. 2h/)).toBeInTheDocument();
   });
 
   it("opens the slide-over panel when the card body is clicked", () => {
-    render(<TaskCard task={baseTask} />, { wrapper });
+    render(<TaskRow task={baseTask} />, { wrapper });
     fireEvent.click(
       screen.getByRole("button", { name: /^Fix production bug/ }),
     );
@@ -83,7 +83,7 @@ describe("TaskCard", () => {
   });
 
   it("checking the checkbox marks the task done (FR-M5)", async () => {
-    render(<TaskCard task={baseTask} />, { wrapper });
+    render(<TaskRow task={baseTask} />, { wrapper });
     fireEvent.click(
       screen.getByRole("checkbox", { name: 'Mark "Fix production bug" done' }),
     );
@@ -93,7 +93,7 @@ describe("TaskCard", () => {
   });
 
   it("flags an overdue deadline as urgent", () => {
-    render(<TaskCard task={{ ...baseTask, deadline: "2020-01-01" }} />, {
+    render(<TaskRow task={{ ...baseTask, deadline: "2020-01-01" }} />, {
       wrapper,
     });
     const meta = screen.getByText(/overdue/i);
@@ -107,7 +107,7 @@ describe("TaskCard", () => {
       repeats: "daily",
       title: "Take medicine",
     };
-    render(<TaskCard task={routine} />, { wrapper });
+    render(<TaskRow task={routine} />, { wrapper });
     fireEvent.click(
       screen.getByRole("checkbox", { name: 'Mark "Take medicine" done today' }),
     );

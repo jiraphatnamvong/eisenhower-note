@@ -10,8 +10,8 @@ import { TriangleAlertIcon } from "lucide-react";
 import type { QuadrantId, Task } from "@/lib/data";
 import { overloadWarning, quadrantById } from "@/lib/quadrants";
 
-import { Board, BoardEmpty, BoardRows, Plate } from "./board";
-import { TaskCard } from "./task-card";
+import { Board, BoardEmpty, BoardRows, Plate } from "@/components/board/board";
+import { TaskRow } from "@/components/task/task-row";
 
 // Drop-target outline per quadrant (literal classes for the Tailwind scan).
 const OUTLINE: Record<Exclude<QuadrantId, 0>, string> = {
@@ -21,7 +21,7 @@ const OUTLINE: Record<Exclude<QuadrantId, 0>, string> = {
   4: "outline-q4",
 };
 
-export function QuadrantSection({
+export function QuadrantBoard({
   quadrantId,
   tasks,
 }: {
@@ -83,7 +83,7 @@ export function QuadrantSection({
         ) : (
           <BoardRows>
             {quadrantTasks.map((task, i) => (
-              <TaskCard key={task.id} task={task} index={i} />
+              <TaskRow key={task.id} task={task} index={i} />
             ))}
           </BoardRows>
         )}

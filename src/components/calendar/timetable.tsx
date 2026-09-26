@@ -24,7 +24,7 @@ import { completionKey } from "@/lib/routines";
 import { useUIStore } from "@/lib/store/ui";
 import { cn } from "@/lib/utils";
 
-interface WeekGridProps {
+interface TimetableProps {
   days: Date[];
   blocks: ExpandedBlock[];
   /** Tasks with deadlines, for the all-day marker strip (FR-C3). */
@@ -34,13 +34,13 @@ interface WeekGridProps {
   completions: Set<string>;
 }
 
-export function WeekGrid({
+export function Timetable({
   days,
   blocks,
   deadlineTasks,
   tasksById,
   completions,
-}: WeekGridProps) {
+}: TimetableProps) {
   const columns = `3.5rem repeat(${days.length}, minmax(0, 1fr))`;
   const deadlinesOn = (day: Date) =>
     deadlineTasks.filter(
