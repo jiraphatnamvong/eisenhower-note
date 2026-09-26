@@ -50,7 +50,7 @@ describe("listBlocks", () => {
       data: [blockRow],
       error: null,
     });
-    const blocks = await listBlocks(new Date("2026-09-07T00:00:00"), client);
+    const blocks = await listBlocks(new Date("2026-09-07T00:00:00"), 7, client);
     expect(blocks).toEqual([blockRow]);
     expect(from).toHaveBeenCalledWith("scheduled_blocks");
     expect(builder.or).toHaveBeenCalledWith(
@@ -64,7 +64,7 @@ describe("listBlocks", () => {
       error: { message: "connection refused" },
     });
     await expect(
-      listBlocks(new Date("2026-09-07T00:00:00"), client),
+      listBlocks(new Date("2026-09-07T00:00:00"), 7, client),
     ).rejects.toThrow("connection refused");
   });
 });

@@ -1,10 +1,12 @@
-import type { WorkspaceNotice } from "@/components/nav/app-shell";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 
+/** Why the shell renders without live data: missing config or no connection. */
+export type AuthNotice = "not-configured" | "connection-error" | null;
+
 export type AuthResolution =
   | { kind: "authed"; userEmail: string | null }
-  | { kind: "notice"; notice: Exclude<WorkspaceNotice, null> }
+  | { kind: "notice"; notice: Exclude<AuthNotice, null> }
   | { kind: "redirect" };
 
 /**

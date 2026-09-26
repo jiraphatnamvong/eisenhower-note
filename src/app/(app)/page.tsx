@@ -1,5 +1,5 @@
-import { Workspace } from "@/components/workspace/workspace";
+import { MatrixScreen } from "@/components/matrix/matrix-screen";
 
 export default async function HomePage() {
-  return <Workspace />;
+  return <MatrixScreen />;
 }

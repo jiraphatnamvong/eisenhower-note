@@ -1,0 +1,709 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-09-26T02:04:00+00:00",
+  "title": "Design System: Eisenhower Note",
+  "extensions": {
+    "colorMeta": {
+      "background": {
+        "role": "neutral",
+        "displayName": "Platform White",
+        "canonical": "oklch(0.966 0.006 255)",
+        "dark": "oklch(0.17 0.03 263)",
+        "tonalRamp": [
+          "oklch(0.150 0.006 255)",
+          "oklch(0.264 0.006 255)",
+          "oklch(0.379 0.006 255)",
+          "oklch(0.493 0.006 255)",
+          "oklch(0.607 0.006 255)",
+          "oklch(0.721 0.006 255)",
+          "oklch(0.836 0.006 255)",
+          "oklch(0.950 0.006 255)"
+        ]
+      },
+      "foreground": {
+        "role": "neutral",
+        "displayName": "Navy Ink",
+        "canonical": "oklch(0.22 0.035 262)",
+        "dark": "oklch(0.95 0.008 255)",
+        "tonalRamp": [
+          "oklch(0.150 0.035 262)",
+          "oklch(0.264 0.035 262)",
+          "oklch(0.379 0.035 262)",
+          "oklch(0.493 0.035 262)",
+          "oklch(0.607 0.035 262)",
+          "oklch(0.721 0.035 262)",
+          "oklch(0.836 0.035 262)",
+          "oklch(0.950 0.035 262)"
+        ]
+      },
+      "card": {
+        "role": "neutral",
+        "displayName": "Board White",
+        "canonical": "oklch(1 0 0)",
+        "dark": "oklch(0.215 0.035 263)",
+        "tonalRamp": [
+          "oklch(0.150 0 0)",
+          "oklch(0.264 0 0)",
+          "oklch(0.379 0 0)",
+          "oklch(0.493 0 0)",
+          "oklch(0.607 0 0)",
+          "oklch(0.721 0 0)",
+          "oklch(0.836 0 0)",
+          "oklch(0.950 0 0)"
+        ]
+      },
+      "primary": {
+        "role": "primary",
+        "displayName": "Deep Navy Ink",
+        "canonical": "oklch(0.3 0.07 262)",
+        "dark": "oklch(0.95 0.008 255)",
+        "tonalRamp": [
+          "oklch(0.150 0.07 262)",
+          "oklch(0.264 0.07 262)",
+          "oklch(0.379 0.07 262)",
+          "oklch(0.493 0.07 262)",
+          "oklch(0.607 0.07 262)",
+          "oklch(0.721 0.07 262)",
+          "oklch(0.836 0.07 262)",
+          "oklch(0.950 0.07 262)"
+        ]
+      },
+      "primary-foreground": {
+        "role": "neutral",
+        "displayName": "Primary Ink",
+        "canonical": "oklch(0.985 0.004 255)",
+        "dark": "oklch(0.24 0.06 262)",
+        "tonalRamp": [
+          "oklch(0.150 0.004 255)",
+          "oklch(0.264 0.004 255)",
+          "oklch(0.379 0.004 255)",
+          "oklch(0.493 0.004 255)",
+          "oklch(0.607 0.004 255)",
+          "oklch(0.721 0.004 255)",
+          "oklch(0.836 0.004 255)",
+          "oklch(0.950 0.004 255)"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Muted Fill",
+        "canonical": "oklch(0.95 0.007 255)",
+        "dark": "oklch(0.255 0.035 263)",
+        "tonalRamp": [
+          "oklch(0.150 0.007 255)",
+          "oklch(0.264 0.007 255)",
+          "oklch(0.379 0.007 255)",
+          "oklch(0.493 0.007 255)",
+          "oklch(0.607 0.007 255)",
+          "oklch(0.721 0.007 255)",
+          "oklch(0.836 0.007 255)",
+          "oklch(0.950 0.007 255)"
+        ]
+      },
+      "muted-foreground": {
+        "role": "neutral",
+        "displayName": "Muted Ink",
+        "canonical": "oklch(0.47 0.03 262)",
+        "dark": "oklch(0.75 0.025 260)",
+        "tonalRamp": [
+          "oklch(0.150 0.03 262)",
+          "oklch(0.264 0.03 262)",
+          "oklch(0.379 0.03 262)",
+          "oklch(0.493 0.03 262)",
+          "oklch(0.607 0.03 262)",
+          "oklch(0.721 0.03 262)",
+          "oklch(0.836 0.03 262)",
+          "oklch(0.950 0.03 262)"
+        ]
+      },
+      "border": {
+        "role": "neutral",
+        "displayName": "Rule Gray",
+        "canonical": "oklch(0.895 0.01 255)",
+        "dark": "oklch(0.31 0.035 263)",
+        "tonalRamp": [
+          "oklch(0.150 0.01 255)",
+          "oklch(0.264 0.01 255)",
+          "oklch(0.379 0.01 255)",
+          "oklch(0.493 0.01 255)",
+          "oklch(0.607 0.01 255)",
+          "oklch(0.721 0.01 255)",
+          "oklch(0.836 0.01 255)",
+          "oklch(0.950 0.01 255)"
+        ]
+      },
+      "input": {
+        "role": "neutral",
+        "displayName": "Field Stroke",
+        "canonical": "oklch(0.85 0.014 255)",
+        "dark": "oklch(0.38 0.035 263)",
+        "tonalRamp": [
+          "oklch(0.150 0.014 255)",
+          "oklch(0.264 0.014 255)",
+          "oklch(0.379 0.014 255)",
+          "oklch(0.493 0.014 255)",
+          "oklch(0.607 0.014 255)",
+          "oklch(0.721 0.014 255)",
+          "oklch(0.836 0.014 255)",
+          "oklch(0.950 0.014 255)"
+        ]
+      },
+      "ring": {
+        "role": "neutral",
+        "displayName": "Focus Blue",
+        "canonical": "oklch(0.45 0.14 262)",
+        "dark": "oklch(0.72 0.12 258)",
+        "tonalRamp": [
+          "oklch(0.150 0.14 262)",
+          "oklch(0.264 0.14 262)",
+          "oklch(0.379 0.14 262)",
+          "oklch(0.493 0.14 262)",
+          "oklch(0.607 0.14 262)",
+          "oklch(0.721 0.14 262)",
+          "oklch(0.836 0.14 262)",
+          "oklch(0.950 0.14 262)"
+        ]
+      },
+      "destructive": {
+        "role": "neutral",
+        "displayName": "Error Red",
+        "canonical": "oklch(0.55 0.2 27)",
+        "dark": "oklch(0.68 0.19 25)",
+        "tonalRamp": [
+          "oklch(0.150 0.2 27)",
+          "oklch(0.264 0.2 27)",
+          "oklch(0.379 0.2 27)",
+          "oklch(0.493 0.2 27)",
+          "oklch(0.607 0.2 27)",
+          "oklch(0.721 0.2 27)",
+          "oklch(0.836 0.2 27)",
+          "oklch(0.950 0.2 27)"
+        ]
+      },
+      "band": {
+        "role": "primary",
+        "displayName": "Enamel Navy",
+        "canonical": "oklch(0.27 0.065 262)",
+        "dark": "oklch(0.3 0.07 262)",
+        "tonalRamp": [
+          "oklch(0.150 0.065 262)",
+          "oklch(0.264 0.065 262)",
+          "oklch(0.379 0.065 262)",
+          "oklch(0.493 0.065 262)",
+          "oklch(0.607 0.065 262)",
+          "oklch(0.721 0.065 262)",
+          "oklch(0.836 0.065 262)",
+          "oklch(0.950 0.065 262)"
+        ]
+      },
+      "band-foreground": {
+        "role": "neutral",
+        "displayName": "Band White",
+        "canonical": "oklch(0.985 0.004 255)",
+        "dark": "oklch(0.97 0.006 255)",
+        "tonalRamp": [
+          "oklch(0.150 0.004 255)",
+          "oklch(0.264 0.004 255)",
+          "oklch(0.379 0.004 255)",
+          "oklch(0.493 0.004 255)",
+          "oklch(0.607 0.004 255)",
+          "oklch(0.721 0.004 255)",
+          "oklch(0.836 0.004 255)",
+          "oklch(0.950 0.004 255)"
+        ]
+      },
+      "band-muted": {
+        "role": "neutral",
+        "displayName": "Band Muted",
+        "canonical": "oklch(0.8 0.03 262)",
+        "dark": "oklch(0.82 0.03 262)",
+        "tonalRamp": [
+          "oklch(0.150 0.03 262)",
+          "oklch(0.264 0.03 262)",
+          "oklch(0.379 0.03 262)",
+          "oklch(0.493 0.03 262)",
+          "oklch(0.607 0.03 262)",
+          "oklch(0.721 0.03 262)",
+          "oklch(0.836 0.03 262)",
+          "oklch(0.950 0.03 262)"
+        ]
+      },
+      "signal": {
+        "role": "secondary",
+        "displayName": "Signal Yellow",
+        "canonical": "oklch(0.86 0.165 92)",
+        "dark": "oklch(0.86 0.155 92)",
+        "tonalRamp": [
+          "oklch(0.150 0.165 92)",
+          "oklch(0.264 0.165 92)",
+          "oklch(0.379 0.165 92)",
+          "oklch(0.493 0.165 92)",
+          "oklch(0.607 0.165 92)",
+          "oklch(0.721 0.165 92)",
+          "oklch(0.836 0.165 92)",
+          "oklch(0.950 0.165 92)"
+        ]
+      },
+      "signal-foreground": {
+        "role": "neutral",
+        "displayName": "Signal Ink",
+        "canonical": "oklch(0.2 0.03 262)",
+        "dark": "oklch(0.2 0.03 262)",
+        "tonalRamp": [
+          "oklch(0.150 0.03 262)",
+          "oklch(0.264 0.03 262)",
+          "oklch(0.379 0.03 262)",
+          "oklch(0.493 0.03 262)",
+          "oklch(0.607 0.03 262)",
+          "oklch(0.721 0.03 262)",
+          "oklch(0.836 0.03 262)",
+          "oklch(0.950 0.03 262)"
+        ]
+      },
+      "q1": {
+        "role": "tertiary",
+        "displayName": "Do Red",
+        "canonical": "oklch(0.56 0.2 27)",
+        "dark": "oklch(0.64 0.19 27)",
+        "tonalRamp": [
+          "oklch(0.150 0.2 27)",
+          "oklch(0.264 0.2 27)",
+          "oklch(0.379 0.2 27)",
+          "oklch(0.493 0.2 27)",
+          "oklch(0.607 0.2 27)",
+          "oklch(0.721 0.2 27)",
+          "oklch(0.836 0.2 27)",
+          "oklch(0.950 0.2 27)"
+        ]
+      },
+      "q2": {
+        "role": "tertiary",
+        "displayName": "Schedule Green",
+        "canonical": "oklch(0.52 0.13 152)",
+        "dark": "oklch(0.63 0.13 152)",
+        "tonalRamp": [
+          "oklch(0.150 0.13 152)",
+          "oklch(0.264 0.13 152)",
+          "oklch(0.379 0.13 152)",
+          "oklch(0.493 0.13 152)",
+          "oklch(0.607 0.13 152)",
+          "oklch(0.721 0.13 152)",
+          "oklch(0.836 0.13 152)",
+          "oklch(0.950 0.13 152)"
+        ]
+      },
+      "q3": {
+        "role": "tertiary",
+        "displayName": "Delegate Blue",
+        "canonical": "oklch(0.52 0.16 258)",
+        "dark": "oklch(0.63 0.14 258)",
+        "tonalRamp": [
+          "oklch(0.150 0.16 258)",
+          "oklch(0.264 0.16 258)",
+          "oklch(0.379 0.16 258)",
+          "oklch(0.493 0.16 258)",
+          "oklch(0.607 0.16 258)",
+          "oklch(0.721 0.16 258)",
+          "oklch(0.836 0.16 258)",
+          "oklch(0.950 0.16 258)"
+        ]
+      },
+      "q4": {
+        "role": "tertiary",
+        "displayName": "Delete Slate",
+        "canonical": "oklch(0.54 0.025 262)",
+        "dark": "oklch(0.6 0.025 262)",
+        "tonalRamp": [
+          "oklch(0.150 0.025 262)",
+          "oklch(0.264 0.025 262)",
+          "oklch(0.379 0.025 262)",
+          "oklch(0.493 0.025 262)",
+          "oklch(0.607 0.025 262)",
+          "oklch(0.721 0.025 262)",
+          "oklch(0.836 0.025 262)",
+          "oklch(0.950 0.025 262)"
+        ]
+      },
+      "due-ink": {
+        "role": "tertiary",
+        "displayName": "Due Ink",
+        "canonical": "oklch(0.5 0.2 27)",
+        "dark": "oklch(0.76 0.14 27)",
+        "tonalRamp": [
+          "oklch(0.150 0.2 27)",
+          "oklch(0.264 0.2 27)",
+          "oklch(0.379 0.2 27)",
+          "oklch(0.493 0.2 27)",
+          "oklch(0.607 0.2 27)",
+          "oklch(0.721 0.2 27)",
+          "oklch(0.836 0.2 27)",
+          "oklch(0.950 0.2 27)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "band-title": {
+        "displayName": "Band Title",
+        "purpose": "Board names and wordmark on the enamel band; uppercase condensed."
+      },
+      "band-count": {
+        "displayName": "Band Count",
+        "purpose": "Per-board task count and the live clock."
+      },
+      "plate-numeral": {
+        "displayName": "Plate Numeral",
+        "purpose": "Quadrant number on its square plate."
+      },
+      "time": {
+        "displayName": "Time",
+        "purpose": "Zero-padded 24h time on a committed TIME plate, over a 10px uppercase day."
+      },
+      "tab": {
+        "displayName": "Tab",
+        "purpose": "Header page tabs, uppercase; 11px/0.03em on the phone tab bar."
+      },
+      "column-head": {
+        "displayName": "Column Head",
+        "purpose": "TIME / TASK strip under a board band, uppercase."
+      },
+      "body": {
+        "displayName": "Task Text",
+        "purpose": "Task titles and capture field; weight encodes quadrant importance (Do 600, Delete 400 muted)."
+      },
+      "remark": {
+        "displayName": "Remark",
+        "purpose": "Status, due, estimate, cadence under a title."
+      },
+      "time-sm": {
+        "displayName": "Small Time",
+        "purpose": "Calendar start-time plates and the NOW line plate; 11px on day boards, 15px on the NOW band departure."
+      },
+      "page-title": {
+        "displayName": "Page Title",
+        "purpose": "Dashboard page heading; the date follows on the baseline in muted condensed caps."
+      },
+      "task-headline": {
+        "displayName": "Task Headline",
+        "purpose": "The single task under decision on the Triage board; 1.5rem, 1.75rem from sm."
+      },
+      "choice-name": {
+        "displayName": "Choice Name",
+        "purpose": "Quadrant names on the Triage choice cells, uppercase condensed."
+      },
+      "note-title": {
+        "displayName": "Note title",
+        "purpose": "The open note's title field on the Writing Board (Archivo 600, 1.75rem)."
+      },
+      "note-body": {
+        "displayName": "Note body",
+        "purpose": "The note's markdown body as plain text, 16px relaxed in a 72ch measure; the one body size above 15px."
+      }
+    },
+    "shadows": [
+      {
+        "name": "drag-lift",
+        "value": "0 14px 32px -10px oklch(0.2 0.04 262 / 0.45), 0 2px 6px oklch(0.2 0.04 262 / 0.12)",
+        "purpose": "The dragged row in the overlay only, with a 1px foreground/15 ring. No other elevation exists."
+      }
+    ],
+    "motion": [
+      {
+        "name": "row-depart-slide",
+        "value": "160ms cubic-bezier(0.7, 0, 0.84, 0)",
+        "purpose": "Completed row fades and slides 1.5rem right."
+      },
+      {
+        "name": "row-depart-collapse",
+        "value": "160ms cubic-bezier(0.16, 1, 0.3, 1) 140ms",
+        "purpose": "The departed row's grid track collapses so rows below close up."
+      },
+      {
+        "name": "row-enter",
+        "value": "200ms cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Opacity-only fade for rows created in the last 10s."
+      },
+      {
+        "name": "state",
+        "value": "150ms",
+        "purpose": "Color transitions and drop-target outline."
+      },
+      {
+        "name": "triage-task-enter",
+        "value": "200ms cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "The fresh-row fade reused once per incoming Triage task (opacity only)."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px",
+        "note": "2x2 quadrants; header tabs replace bottom tab bar"
+      },
+      {
+        "name": "xl",
+        "value": "1280px",
+        "note": "Inbox/Routines column beside the grid"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Generic primary action: navy in light, near-white in dark. Never yellow.",
+      "html": "<button class=\"ds-btn-primary\">Create</button>",
+      "css": ".ds-btn-primary { background: var(--primary); color: var(--primary-foreground); height: 32px; padding: 0 10px; border: 1px solid transparent; border-radius: 0.25rem; font: 500 14px/1 var(--font-archivo), Archivo, sans-serif; cursor: pointer; transition: background 150ms; } .ds-btn-primary:hover { background: color-mix(in oklch, var(--primary) 90%, transparent); } .ds-btn-primary:focus-visible { outline: none; box-shadow: 0 0 0 3px color-mix(in oklch, var(--ring) 50%, transparent); } .ds-btn-primary:active { transform: translateY(1px); }"
+    },
+    {
+      "name": "Signal Save Button",
+      "kind": "button",
+      "refersTo": "button-signal",
+      "description": "Commits a time: the schedule picker's Save. One of three sanctioned yellow surfaces.",
+      "html": "<button class=\"ds-btn-signal\">Save</button>",
+      "css": ".ds-btn-signal { background: var(--signal); color: var(--signal-foreground); min-height: 44px; min-width: 160px; padding: 0 16px; border: 0; border-radius: 0.25rem; font: 500 14px/1 var(--font-archivo), Archivo, sans-serif; cursor: pointer; } .ds-btn-signal:hover { background: color-mix(in oklch, var(--signal) 90%, transparent); } .ds-btn-signal:focus-visible { outline: none; box-shadow: 0 0 0 3px color-mix(in oklch, var(--ring) 50%, transparent); }"
+    },
+    {
+      "name": "Header Band",
+      "kind": "nav",
+      "refersTo": "board-band",
+      "description": "The enamel app header: wordmark, condensed tabs with a 3px active underline, New task outline, Triage count, clock.",
+      "html": "<header class=\"ds-hdr\"><span class=\"ds-hdr-mark\"><i style=\"background:var(--q1)\"></i><i style=\"background:var(--q2)\"></i><i style=\"background:var(--q3)\"></i><i style=\"background:var(--q4)\"></i></span><span class=\"ds-hdr-word\">Eisenhower Note</span><nav class=\"ds-hdr-tabs\"><a href=\"#\" class=\"ds-hdr-tab\" aria-current=\"page\">Matrix</a><a href=\"#\" class=\"ds-hdr-tab\">Notes</a><a href=\"#\" class=\"ds-hdr-tab\">Calendar</a></nav><span class=\"ds-hdr-sp\"></span><button class=\"ds-hdr-new\"><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14\"/><path d=\"M12 5v14\"/></svg>New task</button><a href=\"#\" class=\"ds-hdr-triage\"><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z\"/></svg>Triage <span>3</span></a><time class=\"ds-hdr-clock\">06:57</time></header>",
+      "css": ".ds-hdr { display: flex; align-items: center; gap: 12px; height: 56px; padding: 0 16px; background: var(--band); color: var(--band-foreground); } .ds-hdr-mark { display: grid; grid-template-columns: 11px 11px; gap: 2px; } .ds-hdr-mark i { width: 11px; height: 11px; border-radius: 1px; } .ds-hdr-word { font: 700 15px/1 var(--font-archivo-narrow), \"Archivo Narrow\", Archivo, sans-serif; letter-spacing: 0.03em; text-transform: uppercase; } .ds-hdr-tabs { display: flex; align-self: stretch; margin-left: 16px; } .ds-hdr-tab { position: relative; display: flex; align-items: center; padding: 0 14px; color: var(--band-muted); text-decoration: none; font: 600 13px/1 var(--font-archivo-narrow), \"Archivo Narrow\", Archivo, sans-serif; letter-spacing: 0.04em; text-transform: uppercase; transition: color 150ms; } .ds-hdr-tab:hover, .ds-hdr-tab[aria-current] { color: var(--band-foreground); } .ds-hdr-tab[aria-current]::after { content: ''; position: absolute; left: 14px; right: 14px; bottom: 0; height: 3px; background: var(--band-foreground); } .ds-hdr-tab:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--band-foreground); } .ds-hdr-sp { flex: 1; } .ds-hdr-new { display: flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; background: transparent; color: var(--band-foreground); border: 1px solid rgb(255 255 255 / 0.25); border-radius: 2.4px; font: 600 14px/1 var(--font-archivo), Archivo, sans-serif; cursor: pointer; } .ds-hdr-new:hover { border-color: rgb(255 255 255 / 0.5); background: rgb(255 255 255 / 0.08); } .ds-hdr-triage { display: flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; background: var(--signal); color: var(--signal-foreground); border-radius: 2.4px; text-decoration: none; font: 700 14px/1 var(--font-archivo), Archivo, sans-serif; font-variant-numeric: tabular-nums; } .ds-hdr-triage:hover { filter: brightness(1.05); } .ds-hdr-triage:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--band), 0 0 0 4px #fff; } .ds-hdr-clock { font: 600 18px/1 var(--font-archivo-narrow), \"Archivo Narrow\", Archivo, sans-serif; letter-spacing: 0.025em; font-variant-numeric: tabular-nums; }"
+    },
+    {
+      "name": "Departure Board",
+      "kind": "card",
+      "refersTo": "board-band",
+      "description": "A quadrant board: navy band with plate, name, hint, tabular count; column heads; rule-divided rows.",
+      "html": "<section class=\"ds-board\"><div class=\"ds-board-band\"><span class=\"ds-plate\" style=\"background:var(--q2)\">2</span><h3 class=\"ds-board-title\">Schedule</h3><span class=\"ds-board-hint\">important, not urgent</span><span class=\"ds-board-count\">4</span></div><div class=\"ds-board-cols\"><span style=\"width:44px\"></span><span style=\"width:4.25rem;text-align:center\">Time</span><span style=\"padding:0 12px\">Task</span></div><div class=\"ds-board-rows\"><div class=\"ds-board-row\">Draft the 2027 roadmap</div><div class=\"ds-board-row\">Learn Postgres indexing properly</div></div></section>",
+      "css": ".ds-board { max-width: 500px; background: var(--card); color: var(--foreground); border: 1px solid var(--border); border-radius: 0.25rem; overflow: hidden; } .ds-board-band { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; background: var(--band); color: var(--band-foreground); } .ds-plate { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 3px; color: #fff; font: 700 17px/1 var(--font-archivo-narrow), \"Archivo Narrow\", Archivo, sans-serif; font-variant-numeric: tabular-nums; } .ds-board-title { margin: 0; font: 700 15px/1 var(--font-archivo-narrow), \"Archivo Narrow\", Archivo, sans-serif; letter-spacing: 0.04em; text-transform: uppercase; } .ds-board-hint { color: var(--band-muted); font: 12px var(--font-archivo), Archivo, sans-serif; } .ds-board-count { margin-left: auto; font: 600 18px/1 var(--font-archivo-narrow), \"Archivo Narrow\", Archivo, sans-serif; font-variant-numeric: tabular-nums; } .ds-board-cols { display: flex; align-items: center; height: 28px; background: color-mix(in oklch, var(--muted) 70%, transparent); border-bottom: 1px solid var(--border); color: var(--muted-foreground); font: 600 10.5px/1 var(--font-archivo-narrow), \"Archivo Narrow\", Archivo, sans-serif; letter-spacing: 0.04em; text-transform: uppercase; } .ds-board-row { display: flex; align-items: center; min-height: 48px; padding: 0 12px 0 calc(44px + 4.25rem + 12px); font: 500 15px/1.375 var(--font-archivo), Archivo, sans-serif; } .ds-board-row + .ds-board-row { border-top: 1px solid var(--border); }"
+    },
+    {
+      "name": "Task Row with TIME Cell",
+      "kind": "custom",
+      "refersTo": "task-row",
+      "description": "Signature row: 44px check cell, TIME cell (yellow committed plate or dashed --:--), title with remarks, drag handle.",
+      "html": "<div class=\"ds-row\"><label class=\"ds-row-check\"><input type=\"checkbox\" aria-label=\"Mark done\"></label><button class=\"ds-time ds-time-set\" aria-label=\"Schedule\"><span class=\"ds-time-day\">Sun</span><span class=\"ds-time-hm\">09:00</span></button><button class=\"ds-row-body\"><span class=\"ds-row-title\">Fix production login redirect bug</span><span class=\"ds-row-rem\"><span class=\"ds-due\">Overdue</span><span>est. 1.5h</span></span></button><button class=\"ds-row-grip\" aria-label=\"Drag\"><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"9\" cy=\"12\" r=\"1\"/><circle cx=\"9\" cy=\"5\" r=\"1\"/><circle cx=\"9\" cy=\"19\" r=\"1\"/><circle cx=\"15\" cy=\"12\" r=\"1\"/><circle cx=\"15\" cy=\"5\" r=\"1\"/><circle cx=\"15\" cy=\"19\" r=\"1\"/></svg></button></div><div class=\"ds-row\"><label class=\"ds-row-check\"><input type=\"checkbox\" aria-label=\"Mark done\"></label><button class=\"ds-time ds-time-empty\" aria-label=\"Schedule\">--:--</button><button class=\"ds-row-body\"><span class=\"ds-row-title\" style=\"font-weight:400;color:var(--muted-foreground)\">Reorganize browser bookmarks</span></button><button class=\"ds-row-grip\" aria-label=\"Drag\"><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"9\" cy=\"12\" r=\"1\"/><circle cx=\"9\" cy=\"5\" r=\"1\"/><circle cx=\"9\" cy=\"19\" r=\"1\"/><circle cx=\"15\" cy=\"12\" r=\"1\"/><circle cx=\"15\" cy=\"5\" r=\"1\"/><circle cx=\"15\" cy=\"19\" r=\"1\"/></svg></button></div>",
+      "css": ".ds-row { display: flex; align-items: stretch; max-width: 500px; background: var(--card); color: var(--foreground); border-bottom: 1px solid var(--border); } .ds-row-check { display: grid; place-items: center; width: 44px; flex-shrink: 0; cursor: pointer; } .ds-row-check input { width: 18px; height: 18px; margin: 0; accent-color: var(--primary); } .ds-time { display: flex; flex-direction: column; align-items: center; justify-content: center; align-self: center; width: 4.25rem; height: 36px; flex-shrink: 0; border-radius: 3px; cursor: pointer; line-height: 1; transition: color 150ms, border-color 150ms; } .ds-time-set { background: var(--signal); color: var(--signal-foreground); border: 0; } .ds-time-set:hover { filter: brightness(1.05); } .ds-time-day { font: 700 10px/1 var(--font-archivo-narrow), \"Archivo Narrow\", Archivo, sans-serif; letter-spacing: 0.04em; text-transform: uppercase; } .ds-time-hm { margin-top: 2px; font: 700 16px/1 var(--font-archivo-narrow), \"Archivo Narrow\", Archivo, sans-serif; font-variant-numeric: tabular-nums; } .ds-time-empty { background: transparent; border: 1px dashed var(--input); color: var(--muted-foreground); font: 600 15px/1 var(--font-archivo-narrow), \"Archivo Narrow\", Archivo, sans-serif; font-variant-numeric: tabular-nums; } .ds-time-empty:hover { border-color: color-mix(in oklch, var(--foreground) 50%, transparent); color: var(--foreground); } .ds-time:focus-visible, .ds-row-body:focus-visible, .ds-row-grip:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--ring); } .ds-row-body { flex: 1; min-width: 0; min-height: 48px; padding: 8px 12px; background: transparent; border: 0; color: inherit; text-align: left; cursor: pointer; transition: background 150ms; } .ds-row-body:hover { background: color-mix(in oklch, var(--muted) 70%, transparent); } .ds-row-title { display: block; font: 600 15px/1.375 var(--font-archivo), Archivo, sans-serif; } .ds-row-rem { display: flex; gap: 12px; margin-top: 2px; color: var(--muted-foreground); font: 400 12px var(--font-archivo), Archivo, sans-serif; font-variant-numeric: tabular-nums; } .ds-due { color: var(--q1); font-weight: 600; } .ds-row-grip { display: grid; place-items: center; width: 40px; flex-shrink: 0; background: transparent; border: 0; color: color-mix(in oklch, var(--muted-foreground) 70%, transparent); cursor: grab; } .ds-row-grip:hover { color: var(--foreground); }"
+    },
+    {
+      "name": "Quadrant Plates",
+      "kind": "chip",
+      "refersTo": "plate-q1",
+      "description": "Square sign plates: white numeral on the quadrant signal; never color alone.",
+      "html": "<div class=\"ds-plates\"><span class=\"ds-plate-q\" style=\"background:var(--q1)\">1</span><span class=\"ds-plate-q\" style=\"background:var(--q2)\">2</span><span class=\"ds-plate-q\" style=\"background:var(--q3)\">3</span><span class=\"ds-plate-q\" style=\"background:var(--q4)\">4</span></div>",
+      "css": ".ds-plates { display: flex; gap: 8px; padding: 8px; background: var(--band); width: max-content; } .ds-plate-q { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 3px; color: #fff; font: 700 17px/1 var(--font-archivo-narrow), \"Archivo Narrow\", Archivo, sans-serif; font-variant-numeric: tabular-nums; }"
+    },
+    {
+      "name": "Capture Row",
+      "kind": "input",
+      "refersTo": "quick-add",
+      "description": "Borderless 48px capture field at the top of the Inbox board.",
+      "html": "<div class=\"ds-capture\"><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14\"/><path d=\"M12 5v14\"/></svg><input placeholder=\"Add a task… (Enter)\" aria-label=\"Add a task to inbox\"></div>",
+      "css": ".ds-capture { display: flex; align-items: center; max-width: 368px; background: var(--card); border-bottom: 1px solid var(--border); color: var(--muted-foreground); } .ds-capture svg { margin: 0 14px; flex-shrink: 0; } .ds-capture:focus-within { background: color-mix(in oklab, var(--muted) 70%, var(--card)); box-shadow: inset 0 0 0 2px var(--ring); } .ds-capture input { flex: 1; min-width: 0; height: 48px; background: transparent; border: 0; outline: none; color: var(--foreground); font: 400 15px var(--font-archivo), Archivo, sans-serif; text-rendering: inherit; } .ds-capture input::placeholder { color: var(--muted-foreground); }"
+    },
+    {
+      "name": "Day Board",
+      "kind": "card",
+      "refersTo": "day-board",
+      "description": "Week strip board: navy band with date plate, weekday, count; up to three yellow start plates; hours bar and due mark. Selected = 2px ink outline.",
+      "html": "<div class=\"ds-days\"><button class=\"ds-day\" aria-pressed=\"true\"><span class=\"ds-day-band\"><span class=\"ds-day-date ds-day-today\">26</span><span class=\"ds-day-name\">Sat</span><span class=\"ds-day-tag\">Today</span><span class=\"ds-day-count\">3</span></span><span class=\"ds-day-body\"><span class=\"ds-day-entry\"><span class=\"ds-start\">08:00</span><span>Draft the 2027 roadmap</span></span><span class=\"ds-day-entry\"><span class=\"ds-start\">09:00</span><span>Fix production login redirect bug</span></span><span class=\"ds-day-entry\"><span class=\"ds-start ds-start-settled\">11:00</span><span class=\"ds-day-settled\">Book a meeting room</span></span></span><span class=\"ds-day-foot\"><span class=\"ds-day-bar\"><i style=\"width:19%;background:var(--q1)\"></i><i style=\"width:25%;background:var(--q2)\"></i><i style=\"width:6%;background:color-mix(in oklch, var(--foreground) 30%, transparent)\"></i></span><span class=\"ds-day-total\">4h 00m</span><span class=\"ds-day-due\"><svg viewBox=\"0 0 24 24\" width=\"12\" height=\"12\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\"/><path d=\"M12 9v4\"/><path d=\"M12 17h.01\"/></svg>2 due</span></span></button><button class=\"ds-day\" aria-pressed=\"false\"><span class=\"ds-day-band\"><span class=\"ds-day-date\">27</span><span class=\"ds-day-name\">Sun</span><span class=\"ds-day-count\">0</span></span><span class=\"ds-day-body\"><span class=\"ds-day-empty\">No timeboxes</span></span><span class=\"ds-day-foot\"><span class=\"ds-day-bar\"></span><span class=\"ds-day-total\">0m</span></span></button></div>",
+      "css": ".ds-days { display: grid; grid-template-columns: repeat(2, 13rem); gap: 8px; } .ds-day { display: flex; flex-direction: column; padding: 0; overflow: hidden; background: var(--card); color: var(--foreground); border: 1px solid var(--border); border-radius: 4px; text-align: left; cursor: pointer; outline-offset: 2px; transition: outline-color 150ms, border-color 150ms; } .ds-day:hover { border-color: color-mix(in oklch, var(--foreground) 30%, transparent); } .ds-day[aria-pressed=\"true\"] { outline: 2px solid var(--foreground); } .ds-day:focus-visible { box-shadow: 0 0 0 2px var(--ring); } .ds-day-band { display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 10px; background: var(--band); color: var(--band-foreground); } .ds-day-date { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 3px; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.4); font: 700 15px/1 var(--font-archivo-narrow), \"Archivo Narrow\", Archivo, sans-serif; font-variant-numeric: tabular-nums; } .ds-day-today { background: var(--band-foreground); color: var(--band); box-shadow: none; } .ds-day-name { font: 700 13px/1 var(--font-archivo-narrow), \"Archivo Narrow\", Archivo, sans-serif; letter-spacing: 0.04em; text-transform: uppercase; } .ds-day-tag { color: var(--band-muted); font: 600 11px/1 var(--font-archivo-narrow), \"Archivo Narrow\", Archivo, sans-serif; letter-spacing: 0.04em; text-transform: uppercase; } .ds-day-count { margin-left: auto; font: 600 14px/1 var(--font-archivo-narrow), \"Archivo Narrow\", Archivo, sans-serif; font-variant-numeric: tabular-nums; } .ds-day-body { display: flex; flex-direction: column; gap: 4px; min-height: 4.75rem; padding: 8px 10px; font: 400 12px/1.3 var(--font-archivo), Archivo, sans-serif; } .ds-day-entry { display: flex; align-items: center; gap: 6px; min-width: 0; white-space: nowrap; overflow: hidden; } .ds-start { flex-shrink: 0; padding: 0 4px; border-radius: 2px; background: var(--signal); color: var(--signal-foreground); font: 700 11px/16px var(--font-archivo-narrow), \"Archivo Narrow\", Archivo, sans-serif; font-variant-numeric: tabular-nums; } .ds-start-settled { background: var(--muted); color: var(--muted-foreground); } .ds-day-settled { color: var(--muted-foreground); text-decoration: line-through; } .ds-day-empty { color: var(--muted-foreground); } .ds-day-foot { display: flex; align-items: center; gap: 8px; margin-top: auto; padding: 6px 10px; border-top: 1px solid var(--border); } .ds-day-bar { display: flex; flex: 1; height: 6px; overflow: hidden; border-radius: 1px; background: var(--muted); } .ds-day-total, .ds-day-due { color: var(--muted-foreground); font: 600 11px/1 var(--font-archivo-narrow), \"Archivo Narrow\", Archivo, sans-serif; font-variant-numeric: tabular-nums; } .ds-day-due { display: inline-flex; align-items: center; gap: 2px; color: var(--q1); }"
+    },
+    {
+      "name": "NOW Band",
+      "kind": "custom",
+      "refersTo": "now-band",
+      "description": "Navy departure line above the timetable: NOW clock, next departure on a yellow start plate with countdown, due-today count, overdue plate.",
+      "html": "<div class=\"ds-now\"><span class=\"ds-now-f\"><span class=\"ds-now-l\">Now</span><span class=\"ds-now-clock\">07:30</span></span><span class=\"ds-now-f\"><span class=\"ds-now-l\">Next</span><span class=\"ds-now-dep\">08:00</span><strong>Draft the 2027 roadmap</strong><span class=\"ds-now-note\">in 30m</span></span><span class=\"ds-now-due\"><span><span class=\"ds-tnum\">2</span> due today</span><span class=\"ds-now-over\"><span class=\"ds-tnum\">1</span> overdue</span></span></div>",
+      "css": ".ds-now { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; min-height: 44px; padding: 8px 16px; background: var(--band); color: var(--band-foreground); font: 400 14px/1.3 var(--font-archivo), Archivo, sans-serif; } .ds-now-f { display: flex; align-items: center; gap: 8px; min-width: 0; } .ds-now-l { color: var(--band-muted); font: 600 11px/1 var(--font-archivo-narrow), \"Archivo Narrow\", Archivo, sans-serif; letter-spacing: 0.04em; text-transform: uppercase; } .ds-now-clock { font: 600 18px/1 var(--font-archivo-narrow), \"Archivo Narrow\", Archivo, sans-serif; font-variant-numeric: tabular-nums; } .ds-now-dep { padding: 0 6px; border-radius: 2px; background: var(--signal); color: var(--signal-foreground); font: 700 15px/24px var(--font-archivo-narrow), \"Archivo Narrow\", Archivo, sans-serif; font-variant-numeric: tabular-nums; } .ds-now-f strong { font-weight: 600; } .ds-now-note { color: var(--band-muted); } .ds-now-due { display: flex; align-items: center; gap: 16px; margin-left: auto; font: 600 13px/1 var(--font-archivo-narrow), \"Archivo Narrow\", Archivo, sans-serif; letter-spacing: 0.04em; text-transform: uppercase; } .ds-now-over { padding: 2px 6px; border-radius: 2px; background: var(--q1); color: var(--band-foreground); } .ds-tnum { font-variant-numeric: tabular-nums; }"
+    },
+    {
+      "name": "Timetable Blocks and NOW Line",
+      "kind": "custom",
+      "refersTo": "timetable-block",
+      "description": "Single-day timetable: quadrant Tint blocks with ink text, numeral plate, yellow start plate, range line; the ink NOW line with its time plate.",
+      "html": "<div class=\"ds-tt\"><div class=\"ds-tt-hours\"><span>7:00</span><span>8:00</span><span>9:00</span></div><div class=\"ds-tt-col\"><div class=\"ds-now-line\" style=\"top:28px\"><span class=\"ds-now-plate\">07:30</span><i></i></div><div class=\"ds-blk\" style=\"top:56px;height:110px;left:1px;width:calc(50% - 2px);background:color-mix(in oklab, var(--q2) 12%, var(--card));border-color:color-mix(in oklch, var(--q2) 45%, transparent)\"><span class=\"ds-blk-head\"><span class=\"ds-blk-q\" style=\"background:var(--q2)\">2</span><span class=\"ds-blk-start\">08:00</span><span>Draft the 2027 roadmap</span></span><span class=\"ds-blk-range\">8:00–10:00</span></div><div class=\"ds-blk\" style=\"top:112px;height:54px;left:calc(50% + 1px);width:calc(50% - 2px);background:color-mix(in oklab, var(--q1) 12%, var(--card));border-color:color-mix(in oklch, var(--q1) 45%, transparent)\"><span class=\"ds-blk-head\"><span class=\"ds-blk-q\" style=\"background:var(--q1)\">1</span><span class=\"ds-blk-start\">09:00</span><span>Fix login redirect</span></span><span class=\"ds-blk-range\">9:00–10:00</span></div></div></div>",
+      "css": ".ds-tt { display: grid; grid-template-columns: 3.5rem 1fr; max-width: 560px; background: var(--card); color: var(--foreground); border: 1px solid var(--border); } .ds-tt-hours span { display: block; height: 56px; padding-right: 8px; text-align: right; color: var(--muted-foreground); font: 600 12px/1 var(--font-archivo-narrow), \"Archivo Narrow\", Archivo, sans-serif; font-variant-numeric: tabular-nums; } .ds-tt-col { position: relative; height: 168px; border-left: 1px solid var(--border); background: repeating-linear-gradient(to bottom, transparent 0 55px, var(--border) 55px 56px); } .ds-now-line { position: absolute; left: 0; right: 0; z-index: 2; display: flex; align-items: center; transform: translateY(-9px); pointer-events: none; } .ds-now-plate { padding: 0 4px; border-radius: 2px; background: var(--foreground); color: var(--background); font: 700 12px/18px var(--font-archivo-narrow), \"Archivo Narrow\", Archivo, sans-serif; font-variant-numeric: tabular-nums; } .ds-now-line i { flex: 1; height: 2px; background: var(--foreground); } .ds-blk { position: absolute; z-index: 1; display: flex; flex-direction: column; overflow: hidden; padding: 4px 8px; border: 1px solid; border-radius: 3px; color: var(--foreground); font: 600 13px/1.3 var(--font-archivo), Archivo, sans-serif; cursor: pointer; } .ds-blk:focus-visible { outline: 2px solid var(--ring); outline-offset: 1px; } .ds-blk-head { display: flex; align-items: flex-start; gap: 6px; min-width: 0; } .ds-blk-q { display: grid; place-items: center; flex-shrink: 0; width: 18px; height: 18px; border-radius: 2px; color: #fff; font: 700 12px/1 var(--font-archivo-narrow), \"Archivo Narrow\", Archivo, sans-serif; } .ds-blk-start { flex-shrink: 0; padding: 0 4px; border-radius: 2px; background: var(--signal); color: var(--signal-foreground); font: 700 12px/18px var(--font-archivo-narrow), \"Archivo Narrow\", Archivo, sans-serif; font-variant-numeric: tabular-nums; } .ds-blk-range { opacity: 0.85; font: 600 12px/1.4 var(--font-archivo-narrow), \"Archivo Narrow\", Archivo, sans-serif; font-variant-numeric: tabular-nums; }"
+    },
+    {
+      "name": "Month Chips",
+      "kind": "chip",
+      "refersTo": "month-chip",
+      "description": "Month cell entries: quadrant Tint with a 14px numeral plate; routines neutral with a Repeat icon (never Q4 slate); done muted with a check.",
+      "html": "<div class=\"ds-mcell\"><span class=\"ds-mdate ds-mdate-today\">26</span><span class=\"ds-mchip\" style=\"background:color-mix(in oklab, var(--q2) 12%, var(--card));border-color:color-mix(in oklch, var(--q2) 45%, transparent)\"><span class=\"ds-mq\" style=\"background:var(--q2)\">2</span><span class=\"ds-mt\">Draft the 2027 roadmap</span></span><span class=\"ds-mchip\"><svg viewBox=\"0 0 24 24\" width=\"12\" height=\"12\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" style=\"color:var(--muted-foreground)\"><path d=\"m17 2 4 4-4 4\"/><path d=\"M3 11v-1a4 4 0 0 1 4-4h14\"/><path d=\"m7 22-4-4 4-4\"/><path d=\"M21 13v1a4 4 0 0 1-4 4H3\"/></svg><span class=\"ds-mt\">Inbox sweep</span></span><span class=\"ds-mchip ds-mchip-done\"><svg viewBox=\"0 0 24 24\" width=\"12\" height=\"12\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20 6 9 17l-5-5\"/></svg><span class=\"ds-mt\">Call the dentist back</span></span></div>",
+      "css": ".ds-mcell { display: flex; flex-direction: column; gap: 2px; width: 12rem; padding: 6px; background: var(--card); border: 1px solid var(--border); } .ds-mdate { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 3px; color: var(--foreground); font: 700 14px/1 var(--font-archivo-narrow), \"Archivo Narrow\", Archivo, sans-serif; font-variant-numeric: tabular-nums; } .ds-mdate-today { background: var(--band); color: var(--band-foreground); } .ds-mchip { display: flex; align-items: center; gap: 4px; min-width: 0; padding: 0 4px; background: var(--card); color: var(--foreground); border: 1px solid var(--border); border-radius: 2px; font: 500 11px/18px var(--font-archivo), Archivo, sans-serif; } .ds-mchip-done { background: var(--muted); color: var(--muted-foreground); } .ds-mq { display: grid; place-items: center; flex-shrink: 0; width: 14px; height: 14px; border-radius: 2px; color: #fff; font: 700 10px/1 var(--font-archivo-narrow), \"Archivo Narrow\", Archivo, sans-serif; } .ds-mt { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }"
+    },
+    {
+      "name": "Deadline Plates",
+      "kind": "chip",
+      "refersTo": "deadline-plate",
+      "description": "Due-row deadline plates: condensed \"deadline:\" label + title; overdue takes the q1 wash, Due Ink text, and a triangle icon.",
+      "html": "<div class=\"ds-due-row\"><span class=\"ds-due-l\">Due</span><span class=\"ds-dl ds-dl-over\"><svg viewBox=\"0 0 24 24\" width=\"14\" height=\"14\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\"/><path d=\"M12 9v4\"/><path d=\"M12 17h.01\"/></svg><span><span class=\"ds-dl-k\">deadline:</span> <b>Submit expense report</b></span></span><span class=\"ds-dl\"><span><span class=\"ds-dl-k\">deadline:</span> <b>Book a meeting room for Friday</b></span></span></div>",
+      "css": ".ds-due-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px; background: var(--card); border-bottom: 1px solid var(--border); } .ds-due-l { width: 3rem; color: var(--muted-foreground); text-align: right; font: 600 11px/1 var(--font-archivo-narrow), \"Archivo Narrow\", Archivo, sans-serif; letter-spacing: 0.04em; text-transform: uppercase; } .ds-dl { display: flex; align-items: center; gap: 6px; max-width: 100%; padding: 4px 8px; background: var(--card); color: var(--foreground); border: 1px solid var(--border); border-radius: 3px; font: 400 13px/1.3 var(--font-archivo), Archivo, sans-serif; } .ds-dl b { font-weight: 500; } .ds-dl-k { opacity: 0.75; font: 600 11px/1 var(--font-archivo-narrow), \"Archivo Narrow\", Archivo, sans-serif; letter-spacing: 0.04em; text-transform: uppercase; } .ds-dl-over { background: color-mix(in oklch, var(--q1) 10%, var(--card)); border-color: color-mix(in oklch, var(--q1) 40%, transparent); color: var(--due-ink); }"
+    },
+    {
+      "name": "Deadline Rail",
+      "kind": "custom",
+      "refersTo": "rail-stop-today",
+      "description": "Dashboard Due & overdue body: a 2px rail (foreground/50, red through the overdue stop) with 28px square stops (red triangle, navy today date plate, outlined day plates), h3 stop labels with counts, then due rows; overdue rows take the q1 wash with a Due Ink late remark.",
+      "html": "<ol class=\"ds-rail\"><li class=\"ds-stop ds-stop-over\"><span class=\"ds-seg ds-seg-over ds-seg-first\"></span><span class=\"ds-sp ds-sp-over\"><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\"/><path d=\"M12 9v4\"/><path d=\"M12 17h.01\"/></svg></span><div class=\"ds-sb\"><h3 class=\"ds-sl ds-sl-over\">Overdue <span class=\"ds-sc\">1</span></h3><button class=\"ds-due ds-due-over\"><span class=\"ds-qp\" style=\"background:var(--q1)\">1</span><span class=\"ds-dt\"><b>Submit expense report</b><span class=\"ds-late\">Due Sep 22 · 4d late</span></span><span class=\"ds-dn\">Do</span></button></div></li><li class=\"ds-stop\"><span class=\"ds-seg\"></span><span class=\"ds-sp ds-sp-today\">26</span><div class=\"ds-sb\"><h3 class=\"ds-sl\">Today <span class=\"ds-sc\">1</span></h3><button class=\"ds-due\"><span class=\"ds-qp\" style=\"background:var(--q2)\">2</span><span class=\"ds-dt\"><span>Draft Q4 roadmap</span></span><span class=\"ds-dn\">Schedule</span></button></div></li><li class=\"ds-stop\"><span class=\"ds-seg ds-seg-last\"></span><span class=\"ds-sp ds-sp-day\">27</span><div class=\"ds-sb\"><h3 class=\"ds-sl\">Tomorrow <span class=\"ds-sc\">1</span></h3><button class=\"ds-due\"><span class=\"ds-qp ds-qp-inbox\">&middot;</span><span class=\"ds-dt\"><span>Renew passport</span></span><span class=\"ds-dn\">Inbox</span></button></div></li></ol>",
+      "css": ".ds-rail { list-style: none; margin: 0; padding: 4px 0; background: var(--card); color: var(--foreground); } .ds-stop { position: relative; display: grid; grid-template-columns: 3.5rem minmax(0,1fr); } .ds-seg { position: absolute; left: 1.75rem; top: 0; bottom: 0; width: 2px; transform: translateX(-50%); background: color-mix(in oklab, var(--foreground) 50%, transparent); } .ds-seg-over { background: var(--q1); } .ds-seg-first { top: 20px; } .ds-seg-last { bottom: auto; height: 20px; } .ds-sp { position: relative; z-index: 1; justify-self: center; margin-top: 8px; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 3px; font: 700 15px/1 var(--font-archivo-narrow), \"Archivo Narrow\", Archivo, sans-serif; font-variant-numeric: tabular-nums; } .ds-sp-over { background: var(--q1); color: #fff; } .ds-sp-today { background: var(--band); color: var(--band-foreground); } .ds-sp-day { background: var(--card); color: var(--foreground); box-shadow: 0 0 0 1px color-mix(in oklab, var(--foreground) 50%, transparent); } .ds-sb { min-width: 0; padding: 10px 12px 12px 0; } .ds-sl { margin: 0 0 4px; font: 700 15px/1.3 var(--font-archivo-narrow), \"Archivo Narrow\", Archivo, sans-serif; letter-spacing: 0.04em; text-transform: uppercase; } .ds-sl-over { color: var(--q1); } .ds-sc { margin-left: 6px; color: var(--muted-foreground); font: 600 14px/1 var(--font-archivo-narrow), \"Archivo Narrow\", Archivo, sans-serif; font-variant-numeric: tabular-nums; text-transform: none; letter-spacing: 0; } .ds-due { display: flex; align-items: center; gap: 10px; width: calc(100% + 1rem); min-height: 44px; margin: 0 -8px; padding: 8px; border: 1px solid transparent; border-radius: 3px; background: transparent; color: inherit; text-align: left; font: 500 15px/1.375 var(--font-archivo), Archivo, sans-serif; cursor: pointer; transition: background-color 150ms; } .ds-due:hover { background: color-mix(in oklab, var(--muted) 70%, transparent); } .ds-due:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--ring); } .ds-due-over { margin: 4px -8px; background: color-mix(in oklab, var(--q1) 10%, transparent); border-color: color-mix(in oklab, var(--q1) 40%, transparent); } .ds-due-over:hover { background: color-mix(in oklab, var(--q1) 15%, transparent); } .ds-due-over b { font-weight: 600; } .ds-qp { display: grid; place-items: center; flex-shrink: 0; width: 20px; height: 20px; border-radius: 3px; color: #fff; font: 700 13px/1 var(--font-archivo-narrow), \"Archivo Narrow\", Archivo, sans-serif; } .ds-qp-inbox { color: var(--muted-foreground); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--foreground) 30%, transparent); } .ds-dt { flex: 1; min-width: 0; display: flex; flex-direction: column; } .ds-late { color: var(--due-ink); font: 600 13px/1.2 var(--font-archivo-narrow), \"Archivo Narrow\", Archivo, sans-serif; font-variant-numeric: tabular-nums; } .ds-dn { width: 4rem; flex-shrink: 0; color: var(--muted-foreground); font: 600 13px/1 var(--font-archivo-narrow), \"Archivo Narrow\", Archivo, sans-serif; }"
+    },
+    {
+      "name": "Today at a Glance",
+      "kind": "custom",
+      "refersTo": "timebox-time-plate",
+      "description": "Dashboard timebox rows (yellow time plate ahead or running, muted once past), the ink NOW divider before the first block ahead or trailing at end of day, and the Routines strip with N of M done over 44px checkbox rows.",
+      "html": "<ul class=\"ds-tb\"><li><button class=\"ds-tr\"><span class=\"ds-tp ds-tp-past\">09:00</span><span class=\"ds-tx\"><span class=\"ds-tt\"><span class=\"ds-qp\" style=\"background:var(--q2);width:18px;height:18px;font-size:12px\">2</span><span class=\"ds-muted\">Draft Q4 roadmap</span></span><span class=\"ds-rg\">9:00–10:30</span></span></button></li><li class=\"ds-now-div\"><span class=\"ds-np\">14:05</span><span class=\"ds-nr\"></span></li><li><button class=\"ds-tr\"><span class=\"ds-tp\">15:00</span><span class=\"ds-tx\"><span class=\"ds-tt\"><span class=\"ds-qp\" style=\"background:var(--q1);width:18px;height:18px;font-size:12px\">1</span><b>Client review</b></span><span class=\"ds-rg\">15:00–16:00</span></span></button></li></ul><div class=\"ds-rs\"><h3>Routines</h3><span>1 of 2 done</span></div><ul class=\"ds-tb\"><li class=\"ds-rr\"><label class=\"ds-rc\"><input type=\"checkbox\" checked aria-label=\"Mark &quot;Stretch&quot; done today\"></label><span class=\"ds-rt ds-done\"><svg viewBox=\"0 0 24 24\" width=\"14\" height=\"14\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m17 2 4 4-4 4\"/><path d=\"M3 11v-1a4 4 0 0 1 4-4h14\"/><path d=\"m7 22-4-4 4-4\"/><path d=\"M21 13v1a4 4 0 0 1-4 4H3\"/></svg>Stretch</span></li><li class=\"ds-rr\"><label class=\"ds-rc\"><input type=\"checkbox\" aria-label=\"Mark &quot;Inbox zero&quot; done today\"></label><span class=\"ds-rt\"><svg viewBox=\"0 0 24 24\" width=\"14\" height=\"14\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m17 2 4 4-4 4\"/><path d=\"M3 11v-1a4 4 0 0 1 4-4h14\"/><path d=\"m7 22-4-4 4-4\"/><path d=\"M21 13v1a4 4 0 0 1-4 4H3\"/></svg>Inbox zero</span></li></ul>",
+      "css": ".ds-tb { list-style: none; margin: 0; padding: 0; background: var(--card); color: var(--foreground); } .ds-tb > li + li { border-top: 1px solid var(--border); } .ds-tr { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 8px 12px; border: 0; background: transparent; color: inherit; text-align: left; font: 500 15px/1.375 var(--font-archivo), Archivo, sans-serif; cursor: pointer; transition: background-color 150ms; } .ds-tr:hover { background: color-mix(in oklab, var(--muted) 70%, transparent); } .ds-tr:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--ring); } .ds-tp { display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 3.5rem; height: 36px; border-radius: 3px; background: var(--signal); color: var(--signal-foreground); font: 700 15px/1 var(--font-archivo-narrow), \"Archivo Narrow\", Archivo, sans-serif; font-variant-numeric: tabular-nums; } .ds-tp-past { background: var(--muted); color: var(--muted-foreground); } .ds-tx { flex: 1; min-width: 0; } .ds-tt { display: flex; align-items: center; gap: 6px; } .ds-tt b { font-weight: 600; } .ds-qp { display: grid; place-items: center; flex-shrink: 0; border-radius: 3px; color: #fff; font: 700 12px/1 var(--font-archivo-narrow), \"Archivo Narrow\", Archivo, sans-serif; } .ds-muted { color: var(--muted-foreground); } .ds-rg { color: var(--muted-foreground); font: 600 12px/1.4 var(--font-archivo-narrow), \"Archivo Narrow\", Archivo, sans-serif; font-variant-numeric: tabular-nums; } .ds-now-div { display: flex; align-items: center; gap: 8px; padding: 6px 12px; } .ds-np { padding: 0 4px; border-radius: 2px; background: var(--foreground); color: var(--background); font: 700 12px/18px var(--font-archivo-narrow), \"Archivo Narrow\", Archivo, sans-serif; font-variant-numeric: tabular-nums; } .ds-nr { flex: 1; height: 2px; background: var(--foreground); } .ds-rs { display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; background: color-mix(in oklab, var(--muted) 70%, transparent); border-block: 1px solid var(--border); } .ds-rs h3 { margin: 0; font: 700 13px/1 var(--font-archivo-narrow), \"Archivo Narrow\", Archivo, sans-serif; letter-spacing: 0.04em; text-transform: uppercase; } .ds-rs span { margin-left: auto; color: var(--muted-foreground); font: 600 13px/1 var(--font-archivo-narrow), \"Archivo Narrow\", Archivo, sans-serif; font-variant-numeric: tabular-nums; } .ds-rr { display: flex; align-items: stretch; } .ds-rc { display: grid; place-items: center; width: 44px; flex-shrink: 0; cursor: pointer; } .ds-rc input { width: 18px; height: 18px; accent-color: var(--primary); } .ds-rt { display: flex; align-items: center; gap: 8px; min-height: 44px; padding-right: 12px; font: 500 15px/1.375 var(--font-archivo), Archivo, sans-serif; } .ds-rt svg { color: var(--muted-foreground); flex-shrink: 0; } .ds-done { color: var(--muted-foreground); text-decoration: line-through; }"
+    },
+    {
+      "name": "Triage Choice Board",
+      "kind": "custom",
+      "refersTo": "choice-cell",
+      "description": "Four quadrant choices as one seamed board in matrix order: 32px numeral plate, condensed caps name, single-digit key cap, hint; hover is an opaque quadrant wash so the gap-px seams never show through.",
+      "html": "<div class=\"ds-cb\"><button class=\"ds-cc ds-c1\"><span class=\"ds-ch\"><span class=\"ds-cp\" style=\"background:var(--q1)\">1</span><span class=\"ds-cn\">DO</span><kbd class=\"ds-kc\">1</kbd></span><span class=\"ds-hint\">urgent + important</span></button><button class=\"ds-cc ds-c2\"><span class=\"ds-ch\"><span class=\"ds-cp\" style=\"background:var(--q2)\">2</span><span class=\"ds-cn\">SCHEDULE</span><kbd class=\"ds-kc\">2</kbd></span><span class=\"ds-hint\">important, not urgent</span></button><button class=\"ds-cc ds-c3\"><span class=\"ds-ch\"><span class=\"ds-cp\" style=\"background:var(--q3)\">3</span><span class=\"ds-cn\">DELEGATE</span><kbd class=\"ds-kc\">3</kbd></span><span class=\"ds-hint\">urgent, not important</span></button><button class=\"ds-cc ds-c4\"><span class=\"ds-ch\"><span class=\"ds-cp\" style=\"background:var(--q4)\">4</span><span class=\"ds-cn\">DELETE</span><kbd class=\"ds-kc\">4</kbd></span><span class=\"ds-hint\">neither</span></button></div>",
+      "css": ".ds-cb { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: 4px; overflow: hidden; } .ds-cc { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-height: 112px; padding: 16px; border: 0; background: var(--card); color: var(--foreground); text-align: left; cursor: pointer; outline: none; transition: background-color 150ms; } .ds-cc:focus-visible { box-shadow: inset 0 0 0 2px var(--ring); } .ds-c1:hover { background: color-mix(in oklab, var(--q1) 10%, var(--card)); } .ds-c2:hover { background: color-mix(in oklab, var(--q2) 10%, var(--card)); } .ds-c3:hover { background: color-mix(in oklab, var(--q3) 10%, var(--card)); } .ds-c4:hover { background: color-mix(in oklab, var(--q4) 10%, var(--card)); } .ds-ch { display: flex; align-items: center; gap: 10px; width: 100%; } .ds-cp { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 3px; color: #fff; font-family: var(--font-condensed), 'Archivo Narrow', sans-serif; font-size: 19px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; } .ds-cn { font-family: var(--font-condensed), 'Archivo Narrow', sans-serif; font-size: 1.125rem; font-weight: 700; letter-spacing: 0.04em; } .ds-kc { margin-left: auto; height: 24px; min-width: 24px; padding: 0 4px; border: 1px solid var(--border); border-radius: 3px; font-family: var(--font-condensed), 'Archivo Narrow', sans-serif; font-size: 13px; font-weight: 600; line-height: 22px; text-align: center; color: var(--muted-foreground); font-variant-numeric: tabular-nums; } .ds-hint { font-size: 13px; line-height: 1.375; color: var(--muted-foreground); }"
+    },
+    {
+      "name": "Triage Task Board",
+      "kind": "card",
+      "refersTo": "task-on-board",
+      "description": "The one task under decision: an Inbox band (outlined plate, INBOX, oldest first, count) over the title as a 1.5-1.75rem headline with its remarks line.",
+      "html": "<section class=\"ds-tob\" aria-label=\"Task to sort\"><div class=\"ds-tob-band\"><span class=\"ds-op\"><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><polyline points=\"22 12 16 12 14 15 10 15 8 12 2 12\"/><path d=\"M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z\"/></svg></span><span class=\"ds-bt\">INBOX</span><span class=\"ds-bh\">oldest first</span><span class=\"ds-bc\">3</span></div><div class=\"ds-tob-body\"><h2>Reply to Mara about the Q4 budget</h2><p><span>Due tomorrow</span><span>est. 30m</span></p></div></section>",
+      "css": ".ds-tob { background: var(--card); color: var(--foreground); border: 1px solid var(--border); border-radius: 4px; overflow: hidden; } .ds-tob-band { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; background: var(--band); color: var(--band-foreground); } .ds-op { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 3px; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.4); } .ds-bt { font-family: var(--font-condensed), 'Archivo Narrow', sans-serif; font-size: 15px; font-weight: 700; letter-spacing: 0.04em; } .ds-bh { font-size: 12px; color: var(--band-muted); } .ds-bc { margin-left: auto; font-family: var(--font-condensed), 'Archivo Narrow', sans-serif; font-size: 1.125rem; font-weight: 600; font-variant-numeric: tabular-nums; } .ds-tob-body { padding: 28px 24px; } .ds-tob-body h2 { margin: 0; font-size: 1.75rem; font-weight: 600; line-height: 1.25; text-wrap: pretty; } .ds-tob-body p { display: flex; flex-wrap: wrap; gap: 0 12px; margin: 8px 0 0; font-size: 14px; color: var(--muted-foreground); }"
+    },
+    {
+      "name": "Writing Board",
+      "kind": "card",
+      "refersTo": "writing-board",
+      "description": "Notes: one wide board whose band is the only chrome (plate, switcher, save state, New note, delete) over borderless title and body fields; the seam between them turns Focus Blue on focus.",
+      "html": "<section class=\"ds-wb\" aria-label=\"Notes\"><div class=\"ds-wb-band\"><span class=\"ds-op\"><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M16 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8Z\"/><path d=\"M15 3v4a2 2 0 0 0 2 2h4\"/></svg></span><button type=\"button\" class=\"ds-wb-sw\"><span class=\"ds-wb-t\">HOW TO DEPLOY</span><span class=\"ds-wb-m\"><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m6 9 6 6 6-6\"/></svg></span><span class=\"ds-wb-n\">5 notes</span></button><span class=\"ds-wb-s\" aria-live=\"polite\">SAVED</span><button type=\"button\" class=\"ds-wb-new\"><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14\"/><path d=\"M12 5v14\"/></svg>New note</button><button type=\"button\" class=\"ds-wb-del\" aria-label=\"Delete note\"><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 6h18\"/><path d=\"M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6\"/><path d=\"M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2\"/><line x1=\"10\" x2=\"10\" y1=\"11\" y2=\"17\"/><line x1=\"14\" x2=\"14\" y1=\"11\" y2=\"17\"/></svg></button></div><div class=\"ds-wb-body\"><div class=\"ds-wb-f\"><input aria-label=\"Note title\" value=\"How to deploy\"><div class=\"ds-wb-seam\"></div><textarea aria-label=\"Note content\" rows=\"4\">npm run build\\nThen push the tag and watch the pipeline.</textarea></div></div></section>",
+      "css": ".ds-wb { background: var(--card); color: var(--foreground); border: 1px solid var(--border); border-radius: 4px; overflow: hidden; max-width: 56rem; } .ds-wb-band { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 12px; background: var(--band); color: var(--band-foreground); } .ds-op { display: grid; place-items: center; width: 28px; height: 28px; flex-shrink: 0; border-radius: 3px; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.4); } .ds-wb-sw { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 6px; border: 0; border-radius: 2.4px; background: transparent; color: inherit; cursor: pointer; } .ds-wb-sw:hover { background: rgb(255 255 255 / 0.08); } .ds-wb-sw:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--band-foreground); } .ds-wb-t { font-family: var(--font-condensed), 'Archivo Narrow', sans-serif; font-size: 15px; font-weight: 700; letter-spacing: 0.04em; } .ds-wb-m { display: grid; color: var(--band-muted); } .ds-wb-n { font-family: var(--font-condensed), 'Archivo Narrow', sans-serif; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--band-muted); } .ds-wb-s { margin-left: auto; font-family: var(--font-condensed), 'Archivo Narrow', sans-serif; font-size: 13px; font-weight: 600; letter-spacing: 0.04em; color: var(--band-muted); } .ds-wb-new { display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 10px; border: 1px solid rgb(255 255 255 / 0.25); border-radius: 2.4px; background: transparent; color: var(--band-foreground); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; transition: border-color 0.15s, background 0.15s; } .ds-wb-new:hover { border-color: rgb(255 255 255 / 0.5); background: rgb(255 255 255 / 0.08); } .ds-wb-new:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--band-foreground); } .ds-wb-del { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 2.4px; background: transparent; color: var(--band-muted); cursor: pointer; } .ds-wb-del:hover { color: var(--band-foreground); background: rgb(255 255 255 / 0.08); } .ds-wb-del:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--band-foreground); } .ds-wb-body { padding: 32px 40px; } .ds-wb-f { max-width: 72ch; margin: 0 auto; display: flex; flex-direction: column; } .ds-wb-f input, .ds-wb-f textarea { border: 0; background: transparent; color: inherit; outline: none; caret-color: var(--ring); font-family: inherit; padding: 0; resize: none; } .ds-wb-f input { font-size: 1.75rem; font-weight: 600; line-height: 1.25; } .ds-wb-f textarea { font-size: 16px; line-height: 1.625; field-sizing: content; } .ds-wb-seam { height: 1px; margin: 16px 0; background: var(--border); transition: background 0.15s; } .ds-wb-f:focus-within .ds-wb-seam { background: var(--ring); }"
+    },
+    {
+      "name": "Note Switcher",
+      "kind": "custom",
+      "refersTo": "note-switcher-row",
+      "description": "The Notes band's popover: a flat framed board listing every note by last edit, current row checked on the muted fill, edited-at stamp and plain-text first-line preview.",
+      "html": "<ul class=\"ds-ns\"><li><button type=\"button\" class=\"ds-ns-row\" aria-current=\"true\"><span class=\"ds-ns-ck\"><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20 6 9 17l-5-5\"/></svg></span><span class=\"ds-ns-c\"><span class=\"ds-ns-l\"><span class=\"ds-ns-t\">How to deploy</span><span class=\"ds-ns-d\">08:58</span></span><span class=\"ds-ns-p\">npm run build</span></span></button></li><li><button type=\"button\" class=\"ds-ns-row\"><span class=\"ds-ns-ck\"></span><span class=\"ds-ns-c\"><span class=\"ds-ns-l\"><span class=\"ds-ns-t\">Groceries</span><span class=\"ds-ns-d\">Sep 24</span></span><span class=\"ds-ns-p\">oat milk</span></span></button></li><li><button type=\"button\" class=\"ds-ns-row\"><span class=\"ds-ns-ck\"></span><span class=\"ds-ns-c\"><span class=\"ds-ns-l\"><span class=\"ds-ns-t\">Wi-Fi &amp; door codes</span><span class=\"ds-ns-d\">Sep 19</span></span><span class=\"ds-ns-p\">Office Wi-Fi: Harbor-5G</span></span></button></li></ul>",
+      "css": ".ds-ns { list-style: none; margin: 0; padding: 0; width: 24rem; max-height: 60vh; overflow-y: auto; background: var(--card); color: var(--foreground); border: 1px solid var(--border); border-radius: 4px; box-shadow: none; } .ds-ns li + li { border-top: 1px solid var(--border); } .ds-ns-row { display: flex; align-items: flex-start; gap: 8px; width: 100%; min-height: 48px; padding: 8px 12px 8px 8px; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; transition: background 0.15s; } .ds-ns-row:hover { background: color-mix(in oklab, var(--muted) 60%, transparent); } .ds-ns-row[aria-current] { background: var(--muted); } .ds-ns-row:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--ring); } .ds-ns-ck { display: grid; place-items: center; width: 16px; flex-shrink: 0; padding-top: 4px; } .ds-ns-c { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; } .ds-ns-l { display: flex; align-items: baseline; gap: 8px; } .ds-ns-t { font-size: 15px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .ds-ns-row[aria-current] .ds-ns-t { font-weight: 600; } .ds-ns-d { margin-left: auto; flex-shrink: 0; font-family: var(--font-condensed), 'Archivo Narrow', sans-serif; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--muted-foreground); } .ds-ns-p { font-size: 13px; color: var(--muted-foreground); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Departure Board",
+    "overview": "**Creative North Star: \"The Departure Board\"**\n\nA priority is a departure with no time until you give it one. The Matrix is four departure boards plus an Inbox and a Routines lane: each board is an enamel navy header band over white rows divided by hairline rules, and every row is led by a TIME cell. A row either shows a committed slot on a signal-yellow plate or an empty dashed `--:--`, so the page answers one question at a glance: which priorities already have a time.\n\nThe world is transit signage, not productivity software. Condensed caps on enamel bands, square numbered plates in four signal colors, tabular figures for every time and count, near-square corners, no floating cards. Density is high but calm: 48px rows, rules instead of padding-heavy containers, color spent only where it carries meaning. The rejected default is the category's: equal soft cards floating on gray with an indigo accent.\n\nDark mode is the same station at night: night-navy ground, boards one step lighter, the same plates and the same yellow.",
+    "keyCharacteristics": [
+      "Enamel navy header bands (app header and every board) with white condensed caps.",
+      "Square quadrant plates: white numeral on red 1, green 2, blue 3, slate 4.",
+      "White boards on cool platform-white ground, divided by 1px rules; no resting shadows.",
+      "Signal yellow reserved by law for committed time.",
+      "Archivo for task text, Archivo Narrow for the board's voice, tabular figures everywhere numbers appear.",
+      "Near-square corners (2-4px).",
+      "One page scroll; one authored motion (a completed row departs)."
+    ],
+    "rules": [
+      {
+        "name": "The Signal-Yellow Law",
+        "body": "Yellow appears only on committed-time plates (a TIME cell that has a slot), the Triage count button, and the schedule picker's Save. Never on tabs, the clock, focus rings, or generic primary buttons. On the Calendar, an active block's start-time plate is a committed-time plate. If yellow shows up anywhere else, something is lying about committed time.",
+        "section": "colors"
+      },
+      {
+        "name": "The Red Means Due Rule",
+        "body": "Red is reserved for due today/overdue remarks and for Q1 as its quadrant signal (plate, drop outline, overload notice). It is never decoration or a generic alert color.",
+        "section": "colors"
+      },
+      {
+        "name": "The Due Ink Rule",
+        "body": "Red text on a q1 wash is always Due Ink, never q1. q1 stays for fills, rails, borders, and red text on plain board or band surfaces.",
+        "section": "colors"
+      },
+      {
+        "name": "The Never Color Alone Rule",
+        "body": "Color is never the only quadrant signal: a plate always carries its numeral and sits beside the quadrant name.",
+        "section": "colors"
+      },
+      {
+        "name": "The Ink Now Rule",
+        "body": "NOW is ink: a 2px Navy Ink rule with an ink time plate on the timetable, plain band-white figures on the NOW band. NOW is never yellow (yellow is committed time) and never red (red is due).",
+        "section": "colors"
+      },
+      {
+        "name": "The Opaque Fill Rule",
+        "body": "Any quadrant fill on a cell inside a seamed board (a `gap-px` grid over Rule Gray, or a column crossed by hour rules) is an opaque `color-mix` into Board White, never a translucent quadrant alpha: the seams behind would show through and read as a grid inside the cell.",
+        "section": "colors"
+      },
+      {
+        "name": "The Neutral Routine Rule",
+        "body": "Routines carry no quadrant color. They render neutral with a Repeat line icon (month chips) or a neutral fill (timetable), and count as foreground/30 in hours bars; they are never painted Q4 slate.",
+        "section": "colors"
+      },
+      {
+        "name": "The Condensed Voice Rule",
+        "body": "Bands, tabs, column heads, plates, and times speak in Archivo Narrow with tracking no wider than 0.04em; task text speaks in Archivo. Every time and count uses tabular figures.",
+        "section": "typography"
+      },
+      {
+        "name": "The Ink Weight Rule",
+        "body": "Title weight encodes importance: Do titles 600, Schedule/Delegate/Inbox/Routines 500, Delete 400 in muted ink.",
+        "section": "typography"
+      },
+      {
+        "name": "The Geometric Precision Rule",
+        "body": "The root sets `text-rendering: geometricPrecision` and buttons, inputs, selects, and textareas inherit it; without this, Archivo mis-spaces bold glyphs in form controls.",
+        "section": "typography"
+      },
+      {
+        "name": "The Seams Not Shadows Rule",
+        "body": "Boards and rows divide on 1px rules. Only the lifted drag row gets elevation.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Flat Popover Rule",
+        "body": "A popover in this world is a small board, not a floating card: 4px corners, a 1px Rule Gray frame, no shadow and no ring, rows divided by 1px seams (the Note Switcher is the reference).",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** lead every task row with a TIME cell: yellow plate when scheduled, dashed `--:--` when not.",
+      "**Do** put every board under an Enamel Navy band with plate, condensed caps name, and a tabular count.",
+      "**Do** divide boards and rows with 1px rules and keep them flat.",
+      "**Do** pair every quadrant color with its numeral and name.",
+      "**Do** set times and counts in Archivo Narrow with tabular figures, tracking no wider than 0.04em.",
+      "**Do** keep one page scroll and 44px minimum targets.",
+      "**Do** keep corners between 2px and 4px.",
+      "**Do** paint active calendar blocks with the quadrant Tint and ink text, led by the numeral plate and a yellow start-time plate.",
+      "**Do** label every deadline marker with the \"deadline:\" text; overdue adds the q1 wash and a triangle icon.",
+      "**Do** set red text on a q1 wash in Due Ink.",
+      "**Do** drop a timebox's time plate to muted once the block is past; yellow is for time still ahead or running.",
+      "**Do** lay quadrant choices out in matrix order (1 Do / 2 Schedule; 3 Delegate / 4 Delete), each with numeral plate, condensed caps name, and hint.",
+      "**Do** bind keyboard shortcuts to bare keys only: ignore auto-repeat, Cmd/Ctrl/Alt combinations, and keystrokes in editable fields.",
+      "**Do** build popovers as flat framed boards: 4px corners, 1px Rule Gray frame, seams between rows, no shadow.",
+      "**Do** give borderless fields a visible focus through their seam: Rule Gray at rest, Focus Blue while focused.",
+      "**Do** let long-form fields grow with their content so the page scrolls, not the field or the board."
+    ],
+    "donts": [
+      "**Don't** use Signal Yellow on tabs, clocks, focus rings, generic primary buttons, or focus and \"today\" highlight tints; it means committed time.",
+      "**Don't** use red for anything but due/overdue and the Q1 signal.",
+      "**Don't** float rows or boards on shadows; only the dragged row lifts.",
+      "**Don't** nest scroll containers inside boards.",
+      "**Don't** add hover lifts, scale effects, or entrance animations beyond the row depart, the fresh-row fade, and the brief open/close transition of overlays (popovers, menus, sheets, dialogs).",
+      "**Don't** return to equal soft cards on gray with an indigo accent.",
+      "**Don't** mark NOW in yellow or red; NOW is ink.",
+      "**Don't** paint routines Q4 slate or any quadrant color.",
+      "**Don't** set q1 as the text color on a q1 wash; it fails AA on the tint.",
+      "**Don't** use translucent fills on cells inside a seamed `gap-px` board; the Rule Gray backing shows through. Mix opaque into Board White.",
+      "**Don't** give popovers or menus a drop shadow or soft floating-card treatment."
+    ]
+  }
+}

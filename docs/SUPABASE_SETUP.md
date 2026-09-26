@@ -30,7 +30,7 @@ Wait ~2 minutes for provisioning.
 
 ## 4. Database schema & security
 
-Handled by SQL migrations in `supabase/migrations/` (tables, indexes, RLS policies per DESIGN.md §5). Apply via the dashboard SQL editor or Supabase CLI — see the migration files.
+Handled by SQL migrations in `supabase/migrations/` (tables, indexes, RLS policies per `docs/ARCHITECTURE.md` §5). Apply via the dashboard SQL editor or Supabase CLI — see the migration files.
 
 ## 5. Realtime
 

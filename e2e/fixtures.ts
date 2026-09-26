@@ -16,6 +16,21 @@ export const workerEmail = (i: number) => `e2e-worker-${i}@example.com`;
 const AUTH_DIR = path.join(__dirname, ".auth");
 
 /**
+ * Each parallel slot owns one account and one storage file, both keyed by
+ * `parallelIndex` — Playwright guarantees workers running at the same time
+ * have different ones. Never key on `workerIndex` / TEST_WORKER_INDEX: it
+ * grows every time a worker restarts after a failure, so it would pick an
+ * account that doesn't exist or that another running slot owns (two slots
+ * on one account wipe each other's data mid-test).
+ */
+function slotAccount(parallelIndex: number) {
+  return {
+    email: workerEmail(parallelIndex),
+    file: path.join(AUTH_DIR, `worker-${parallelIndex}.json`),
+  };
+}
+
+/**
  * Supabase rate-limits sign-ups (~30/5min/IP), so one account per parallel
  * worker is created once (or signed into on later runs) and reused via
  * storageState. Tests get a clean slate via wipeUserData() instead.
@@ -57,15 +72,17 @@ export const test = base.extend<
   },
   workerStorageState: [
     async ({ browser }, use, testInfo) => {
-      const id = testInfo.parallelIndex;
-      const file = path.join(AUTH_DIR, `worker-${id}.json`);
-      if (!fs.existsSync(file)) {
+      const { email, file } = slotAccount(testInfo.parallelIndex);
+      // Reuse the stored session only if it belongs to this slot's account;
+      // a file holding another account (left by an older fixture bug) would
+      // make two slots share data.
+      if (storedSessionEmail(file) !== email) {
         fs.mkdirSync(AUTH_DIR, { recursive: true });
         const context = await browser.newContext({
           baseURL: "http://localhost:3000",
         });
         const page = await context.newPage();
-        await signInOrSignUp(page, workerEmail(id));
+        await signInOrSignUp(page, email);
         await context.storageState({ path: file });
         await context.close();
       }
@@ -79,8 +96,15 @@ export const test = base.extend<
   persistAuth: [
     async ({ context }, use, testInfo) => {
       await use();
-      const file = path.join(AUTH_DIR, `worker-${testInfo.parallelIndex}.json`);
-      await context.storageState({ path: file });
+      const { email, file } = slotAccount(testInfo.parallelIndex);
+      const found = decodeSessionCookie(
+        await context.cookies("http://localhost:3000"),
+      );
+      // Only ever write this slot's own session back (tests that sign out,
+      // or use another account, must not overwrite the slot's file).
+      if (found && tokenEmail(found.session.access_token) === email) {
+        await context.storageState({ path: file });
+      }
     },
     { scope: "test", auto: true },
   ],
@@ -119,6 +143,32 @@ function decodeSessionCookie(cookies: { name: string; value: string }[]) {
     }
   }
   return null;
+}
+
+function tokenEmail(accessToken: string): string | undefined {
+  try {
+    return (
+      JSON.parse(
+        Buffer.from(accessToken.split(".")[1], "base64url").toString(),
+      ) as { email?: string }
+    ).email;
+  } catch {
+    return undefined;
+  }
+}
+
+/** The account a storage-state file is signed in as (undefined if none). */
+function storedSessionEmail(file: string): string | undefined {
+  if (!fs.existsSync(file)) return undefined;
+  try {
+    const { cookies } = JSON.parse(fs.readFileSync(file, "utf8")) as {
+      cookies: { name: string; value: string }[];
+    };
+    const found = decodeSessionCookie(cookies);
+    return found ? tokenEmail(found.session.access_token) : undefined;
+  } catch {
+    return undefined;
+  }
 }
 
 /**
@@ -198,20 +248,36 @@ export async function wipeUserData(page: Page) {
 
 /** Clean slate + land on the workspace. */
 export async function signInAndWipe(page: Page) {
+  const { email } = slotAccount(test.info().parallelIndex);
   // Refresh via the token endpoint if the stored JWT is near expiry, then
   // navigate (the proxy also refreshes cookies as a second layer).
   await ensureFreshSession(page);
   await page.goto("/");
   if (page.url().includes("/login")) {
-    // Stored session is fully dead — log the worker account in again.
-    const id = Number(process.env.TEST_WORKER_INDEX ?? 0);
-    await page.getByLabel("Email").fill(workerEmail(id));
-    await page.getByLabel("Password").fill(E2E_PASSWORD);
-    await page.getByRole("button", { name: "Sign in", exact: true }).click();
-    await page.waitForURL(/\/$/, { timeout: 10_000 });
+    // Stored session is fully dead — sign this slot's account in again
+    // (creating it if this slot has never run before).
+    await signInOrSignUp(page, email);
+  }
+  // Never wipe an account this slot doesn't own.
+  const signedInAs = tokenEmail(await accessToken(page));
+  if (signedInAs !== email) {
+    throw new Error(`signed in as ${signedInAs}, expected ${email}`);
   }
   await wipeUserData(page);
   await page.reload();
+}
+
+/**
+ * A calendar date as `yyyy-MM-dd` in the local timezone, `days` from today.
+ * The browser shares the host timezone and the app shows local dates, so
+ * never derive dates from `toISOString()` (UTC): east of UTC it is still
+ * yesterday for part of the morning, west of UTC already tomorrow.
+ */
+export function localDate(days = 0): string {
+  const d = new Date();
+  d.setDate(d.getDate() + days);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
 
 export async function addTask(page: Page, title: string) {

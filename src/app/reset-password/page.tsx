@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 
-import { ResetPasswordForm } from "./reset-password-form";
+import { ResetPasswordScreen } from "@/components/auth/reset-password-screen";
 
 export const metadata = { title: "Choose a new password — Eisenhower Note" };
 
@@ -17,5 +17,5 @@ export default async function ResetPasswordPage() {
     if (!user) redirect("/forgot-password?error=link");
   }
 
-  return <ResetPasswordForm configured={isSupabaseConfigured()} />;
+  return <ResetPasswordScreen configured={isSupabaseConfigured()} />;
 }

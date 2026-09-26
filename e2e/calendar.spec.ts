@@ -1,6 +1,7 @@
 import {
   addTask,
   expect,
+  localDate,
   scheduleViaPicker,
   signInAndWipe,
   SUPABASE_READY,
@@ -97,10 +98,8 @@ test.describe("calendar (M3)", () => {
   test("deadline tasks appear as markers (FR-C3)", async ({ page }) => {
     await signInAndWipe(page);
 
-    const today = new Date().toISOString().slice(0, 10);
-    const lastWeek = new Date(Date.now() - 7 * 86_400_000)
-      .toISOString()
-      .slice(0, 10);
+    const today = localDate();
+    const lastWeek = localDate(-7);
 
     // Due today → marker in the current week strip.
     await addTask(page, "Submit tax documents");
@@ -190,9 +189,7 @@ test.describe("calendar (D10/D11/D12)", () => {
     await addTask(page, "Write Q3 report");
 
     // Schedule next week so the block is definitely in the future.
-    const nextWeek = new Date(Date.now() + 7 * 86_400_000)
-      .toISOString()
-      .slice(0, 10);
+    const nextWeek = localDate(7);
     await scheduleViaPicker(page, "Write Q3 report", { date: nextWeek });
 
     // Mark done — the block must NOT disappear.

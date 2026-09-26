@@ -14,7 +14,7 @@ import { listNotes } from "./notes";
 import { listTags } from "./tags";
 import { listAllTasks } from "./tasks";
 
-// DESIGN.md §6 export contract. Pure builders are in src/lib/export.ts.
+// docs/ARCHITECTURE.md §6 export contract. Pure builders are in src/lib/export.ts.
 
 async function gather(client: SupabaseClient) {
   const [tasks, blocks, completions, tags, notes] = await Promise.all([

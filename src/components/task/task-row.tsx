@@ -1,0 +1,212 @@
+"use client";
+
+import { useSortable } from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
+import { CheckIcon, GripVerticalIcon } from "lucide-react";
+import { useState } from "react";
+
+import type { Task } from "@/lib/data";
+import { deadlineRemark, formatDeadline, formatEst } from "@/lib/format";
+import { TITLE_WEIGHT } from "@/lib/quadrants";
+import { useToggleRoutineToday } from "@/lib/hooks/use-completions";
+import { useFutureBlocksToast } from "@/lib/hooks/use-future-blocks-toast";
+import { useUpdateTask } from "@/lib/hooks/use-tasks";
+import { isRoutine, routineDoneToday } from "@/lib/routines";
+import { useUIStore } from "@/lib/store/ui";
+import { cn } from "@/lib/utils";
+
+import { CheckCell } from "./check-cell";
+import { TimeCell, TimeCellFace } from "./time-cell";
+import { useTaskRowData } from "./task-row-data";
+
+// Slide (160ms) then collapse (160ms after a 140ms hold) — see globals.css.
+const COMPLETE_ANIMATION_MS = 300;
+/** Only rows created moments ago fade in; the rest render at rest. */
+const FRESH_MS = 10_000;
+
+/** One departure-board row: check · TIME · title/remarks · drag handle. */
+export function TaskRow({ task }: { task: Task }) {
+  const openTask = useUIStore((s) => s.openTask);
+  const openSchedulePicker = useUIStore((s) => s.openSchedulePicker);
+  const updateTask = useUpdateTask();
+  const notifyFutureBlocks = useFutureBlocksToast();
+  const [completing, setCompleting] = useState(false);
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id: task.id, data: { task } });
+
+  const { scheduled: scheduledByTask, completions } = useTaskRowData();
+  const scheduled = scheduledByTask.get(task.id) ?? null;
+  // Captured on mount: a new row fades in once, never on later re-renders.
+  const [fresh] = useState(
+    () => Date.now() - Date.parse(task.created_at) < FRESH_MS,
+  );
+
+  // D12: routine check-off state comes from the completion log, never status.
+  const toggleRoutineToday = useToggleRoutineToday();
+  const routine = isRoutine(task);
+  const doneToday = routineDoneToday(task, completions, new Date());
+
+  function toggleDone(checked: boolean | "indeterminate") {
+    if (routine) {
+      toggleRoutineToday(task.id, checked === true);
+      return;
+    }
+    if (checked === true) {
+      // The row departs (strike + slide) so completing feels deliberate,
+      // then the optimistic mutation removes it from the board.
+      setCompleting(true);
+      window.setTimeout(() => {
+        updateTask.mutate(
+          { id: task.id, patch: { status: "done" } },
+          {
+            onError: () => setCompleting(false),
+            // D11: blocks stay; surface future ones with an optional cleanup.
+            onSuccess: () => void notifyFutureBlocks(task),
+          },
+        );
+      }, COMPLETE_ANIMATION_MS);
+    } else {
+      updateTask.mutate({ id: task.id, patch: { status: "open" } });
+    }
+  }
+
+  return (
+    <div
+      ref={setNodeRef}
+      style={{ transform: CSS.Translate.toString(transform), transition }}
+      className={cn(
+        "bg-card grid grid-rows-[1fr]",
+        fresh && "task-row-enter",
+        isDragging && "opacity-35",
+        completing && "task-row-depart",
+      )}
+    >
+      <div className="relative flex min-h-0 items-stretch overflow-hidden">
+        <CheckCell
+          label={
+            routine
+              ? `Mark "${task.title}" done today`
+              : `Mark "${task.title}" done`
+          }
+          checked={routine ? doneToday : completing || task.status === "done"}
+          onCheckedChange={toggleDone}
+        />
+        <TimeCell
+          title={task.title}
+          scheduled={scheduled}
+          onClick={() => openSchedulePicker(task.id)}
+        />
+        <button
+          type="button"
+          onClick={() => openTask(task.id)}
+          className="hover:bg-muted/70 focus-visible:ring-ring min-h-12 min-w-0 flex-1 px-3 py-2 text-left transition-colors outline-none focus-visible:ring-2 focus-visible:ring-inset"
+        >
+          <TaskRowBody
+            task={task}
+            completing={completing}
+            doneToday={doneToday}
+          />
+        </button>
+        <button
+          type="button"
+          aria-label={`Drag "${task.title}"`}
+          className="text-muted-foreground/70 hover:text-foreground focus-visible:ring-ring grid w-10 shrink-0 cursor-grab touch-none place-items-center outline-none focus-visible:ring-2 focus-visible:ring-inset active:cursor-grabbing"
+          {...listeners}
+          {...attributes}
+        >
+          <GripVerticalIcon className="size-4" />
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/** The lifted row inside the DragOverlay: same anatomy, one elevation step. */
+export function TaskRowOverlay({ task }: { task: Task }) {
+  const scheduled = useTaskRowData().scheduled.get(task.id) ?? null;
+  return (
+    <div className="bg-card ring-foreground/15 flex cursor-grabbing items-stretch shadow-[0_14px_32px_-10px_oklch(0.2_0.04_262/0.45),0_2px_6px_oklch(0.2_0.04_262/0.12)] ring-1">
+      <div className="grid w-11 shrink-0 place-items-center">
+        <span className="border-foreground/40 size-[18px] rounded-[3px] border" />
+      </div>
+      <span className="flex w-[4.25rem] shrink-0 items-center">
+        <TimeCellFace scheduled={scheduled} />
+      </span>
+      <div className="min-h-12 min-w-0 flex-1 px-3 py-2">
+        <TaskRowBody task={task} />
+      </div>
+      <div className="text-foreground grid w-10 shrink-0 place-items-center">
+        <GripVerticalIcon className="size-4" />
+      </div>
+    </div>
+  );
+}
+
+/** Row content — title line plus a remarks line (status, due, estimate). */
+function TaskRowBody({
+  task,
+  completing = false,
+  doneToday = false,
+}: {
+  task: Task;
+  completing?: boolean;
+  doneToday?: boolean;
+}) {
+  const deadline = task.deadline ? formatDeadline(task.deadline) : null;
+  const est = formatEst(task.est_minutes);
+  const routine = task.type === "routine";
+  const cadence = routine
+    ? task.repeats === "weekly"
+      ? "Every week"
+      : "Every day"
+    : null;
+  const inProgress = task.status === "in_progress";
+  const hasRemarks = inProgress || deadline || est || cadence;
+
+  return (
+    <>
+      <span
+        className={cn(
+          "block text-[15px] leading-snug text-pretty",
+          routine ? "font-medium" : TITLE_WEIGHT[task.quadrant],
+          doneToday && "text-muted-foreground",
+          completing && "line-through decoration-2",
+        )}
+      >
+        {task.title}
+        {doneToday && (
+          <span className="bg-foreground/10 text-foreground ml-2 inline-flex items-center gap-0.5 rounded-[2px] px-1.5 py-px align-[1px] text-[11px] font-semibold whitespace-nowrap">
+            <CheckIcon className="size-3" aria-hidden />
+            today
+          </span>
+        )}
+      </span>
+      {hasRemarks && (
+        <span className="text-muted-foreground mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs">
+          {inProgress && (
+            <span className="text-foreground inline-flex items-center gap-1.5 font-semibold">
+              <span
+                className="bg-foreground size-2 rounded-[1px]"
+                aria-hidden
+              />
+              In progress
+            </span>
+          )}
+          {deadline && (
+            <span className={cn(deadline.urgent && "text-q1 font-semibold")}>
+              {deadlineRemark(deadline.label)}
+            </span>
+          )}
+          {est && <span className="tabular-nums">{est}</span>}
+          {cadence && <span>{cadence}</span>}
+        </span>
+      )}
+    </>
+  );
+}

@@ -36,7 +36,7 @@ None binding (confirmed 2026-09-18): the name "Eisenhower Note", the current zin
 
 ## Evidence on Hand
 
-`docs/REQUIREMENTS.md` (FR/NFR/D-numbered decisions), `docs/DESIGN.md` (architecture, ADRs), `prototype/` (early static mockups), e2e suite as behavioral spec. No user testimonials, metrics, or external proof exist — future work must not fabricate any.
+`docs/REQUIREMENTS.md` (FR/NFR/D-numbered decisions), `docs/ARCHITECTURE.md` (architecture, ADRs), root `DESIGN.md` (visual design system), `prototype/` (early static mockups), e2e suite as behavioral spec. No user testimonials, metrics, or external proof exist — future work must not fabricate any.
 
 ## Product Principles
 

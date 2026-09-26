@@ -49,6 +49,10 @@ playwright-report/
 # Supabase CLI local state
 supabase/.temp/
 
-# AI tool harness state (impeccable skill installs)
+# Claude Code harness state (impeccable skill install)
 .claude/
-.cursor/
+
+# Impeccable scratch state (durable records — design.json, surfaces/ — stay tracked)
+.impeccable/review/
+.impeccable/questions/
+.impeccable/hook.cache.json

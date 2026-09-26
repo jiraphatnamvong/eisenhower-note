@@ -13,11 +13,11 @@ describe("positionBetween", () => {
     expect(positionBetween(1024, 2048)).toBe(1536);
   });
 
-  it("goes before the first card", () => {
+  it("goes before the first row", () => {
     expect(positionBetween(null, 1024)).toBe(0);
   });
 
-  it("goes after the last card", () => {
+  it("goes after the last row", () => {
     expect(positionBetween(2048, null)).toBe(2048 + POSITION_GAP);
   });
 
@@ -33,28 +33,28 @@ describe("computeDropPosition", () => {
     expect(computeDropPosition(list, "x", null)).toBe(3072 + POSITION_GAP);
   });
 
-  it("inserts before a card when arriving from another quadrant", () => {
+  it("inserts before a row when arriving from another quadrant", () => {
     expect(computeDropPosition(list, "x", "c")).toBe(2560);
     expect(computeDropPosition(list, "x", "a")).toBe(0);
   });
 
-  it("lands after the over card when moving down", () => {
+  it("lands after the over row when moving down", () => {
     // Dragging a down onto b: a ends up between b and c (arrayMove semantics).
     expect(computeDropPosition(list, "a", "b")).toBe(2560);
-    // Onto the last card: a moves to the end.
+    // Onto the last row: a moves to the end.
     expect(computeDropPosition(list, "a", "c")).toBe(3072 + POSITION_GAP);
   });
 
-  it("lands before the over card when moving up", () => {
+  it("lands before the over row when moving up", () => {
     // Dragging c up onto a: c ends up before a.
     expect(computeDropPosition(list, "c", "a")).toBe(0);
   });
 
-  it("appends when the over card is not in the list", () => {
+  it("appends when the over row is not in the list", () => {
     expect(computeDropPosition(list, "x", "missing")).toBe(3072 + POSITION_GAP);
   });
 
-  it("keeps the dragged card's position in a single-card quadrant", () => {
+  it("keeps the dragged row's position in a single-row quadrant", () => {
     expect(computeDropPosition([task("a", 1024)], "a", null)).toBe(1024);
   });
 

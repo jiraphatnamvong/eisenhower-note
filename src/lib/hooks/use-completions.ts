@@ -97,3 +97,13 @@ export function useCompleteOccurrence() {
 export function useUncompleteOccurrence() {
   return useCompletionMutation(false);
 }
+
+/** Tick or untick today's occurrence of a routine (D12). */
+export function useToggleRoutineToday() {
+  const complete = useCompleteOccurrence();
+  const uncomplete = useUncompleteOccurrence();
+  return (taskId: string, done: boolean) => {
+    const args = { taskId, date: format(new Date(), "yyyy-MM-dd") };
+    (done ? complete : uncomplete).mutate(args);
+  };
+}
