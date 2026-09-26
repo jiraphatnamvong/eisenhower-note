@@ -86,6 +86,16 @@ typography:
     fontSize: "1.125rem"
     fontWeight: 700
     letterSpacing: "0.04em"
+  note-title:
+    fontFamily: "Archivo, sans-serif"
+    fontSize: "1.75rem"
+    fontWeight: 600
+    lineHeight: 1.25
+  note-body:
+    fontFamily: "Archivo, sans-serif"
+    fontSize: "16px"
+    fontWeight: 400
+    lineHeight: 1.625
 rounded:
   plate-sm: "2px"
   plate: "3px"
@@ -253,6 +263,36 @@ components:
     typography: "{typography.task-headline}"
     rounded: "{rounded.board}"
     padding: "20px 16px"
+  writing-board:
+    backgroundColor: "{colors.card}"
+    textColor: "{colors.foreground}"
+    rounded: "{rounded.board}"
+    width: "56rem"
+  writing-board-band:
+    backgroundColor: "{colors.band}"
+    textColor: "{colors.band-foreground}"
+    typography: "{typography.band-title}"
+    height: "48px"
+    padding: "0 12px"
+  note-switcher-row:
+    backgroundColor: "{colors.card}"
+    textColor: "{colors.foreground}"
+    typography: "{typography.body}"
+    height: "48px"
+    padding: "8px 12px 8px 8px"
+  note-switcher-row-current:
+    backgroundColor: "{colors.muted}"
+    textColor: "{colors.foreground}"
+    typography: "{typography.body}"
+    height: "48px"
+    padding: "8px 12px 8px 8px"
+  note-title-field:
+    textColor: "{colors.foreground}"
+    typography: "{typography.note-title}"
+  note-body-field:
+    textColor: "{colors.foreground}"
+    typography: "{typography.note-body}"
+    width: "72ch"
 ---
 
 # Design System: Eisenhower Note
@@ -307,12 +347,12 @@ On the Triage choice board each quadrant cell takes a lighter **Wash** on hover:
 - **Platform White** (`background`): page ground, a cool off-white under the boards.
 - **Board White** (`card`): board and row surface.
 - **Navy Ink** (`foreground`): text; also the base for the drag-lift shadow tint, the Calendar's NOW line and its time plate, and the selected day board's outline. At 30% it marks routine and inbox minutes in a day board's hours bar.
-- **Band Muted** (`band-muted`): inactive tabs, hints, and search text on the band.
+- **Band Muted** (`band-muted`): inactive tabs, hints, and search text on the band; on the Notes band, the switcher's chevron and "N notes" count, the Saved / Saving… state, and the resting delete icon.
 - **Rule Gray** (`border`): the 1px seams between rows and around boards.
 - **Field Stroke** (`input`): dashed empty TIME cell border, scrollbar thumb.
 - **Muted Ink** (`muted-foreground`): remarks, column heads, Delete titles, empty-board notes.
-- **Focus Blue** (`ring`): focus rings on light surfaces.
-- **Error Red** (`destructive`): form and load errors only.
+- **Focus Blue** (`ring`): focus rings on light surfaces; on Notes, also the text caret in both fields and the seam under the title while either field has focus.
+- **Error Red** (`destructive`): form and load errors, and the confirm button of an irreversible delete (task, note, recurring series). Nothing else.
 
 ### Named Rules
 
@@ -355,6 +395,8 @@ On the Triage choice board each quadrant cell takes a lighter **Wash** on hover:
 - **Late remark** (600, 13px, tabular, Narrow, Due Ink): "Due Sep 22 · 4d late" under an overdue title.
 - **Task headline** (600, 1.5rem, 1.75rem from `sm`, line-height 1.25, Archivo, `text-wrap: pretty`): the single task under decision on the Triage board, over a 14px muted remarks line (due in q1 600 when due today or overdue, tabular estimate).
 - **Choice name** (700, 1.125rem, 0.04em, uppercase, Narrow): DO / SCHEDULE / DELEGATE / DELETE on the Triage choice cells, beside a 32px plate with a 19px numeral and over a 13px muted hint. The Inbox Zero headline is the same voice at 1.875rem.
+- **Note title** (600, 1.75rem, line-height 1.25, Archivo): the open note's title field on the Writing Board; placeholder "Untitled note" in muted ink at 70%.
+- **Note body** (400, 16px, line-height 1.625, Archivo): the note's markdown body, set as plain text in a measure capped at 72ch. The one place body text runs above 15px: it is for reading and writing paragraphs, not scanning rows.
 
 ### Named Rules
 
@@ -371,6 +413,8 @@ One page scroll: the Matrix pane is the only scroll container; boards never scro
 At `xl` (1280px) the page is two columns: a left column up to 23rem holding the Inbox board (capture row first) above the Routines board, and a right 2x2 grid of Do, Schedule / Delegate, Delete. From `lg` (1024px) the quadrants form the 2x2; below `lg` all boards stack (Inbox, quadrants, Routines last), a sticky board index with mini plates and counts sits under the header, and the header tabs move to a fixed bottom tab bar.
 
 The Calendar's Week view stacks a toolbar, the week strip, the NOW band, an optional Due row, and one day's timetable. From `lg` the strip is seven equal columns (8px gaps); below `lg` it is a horizontally snap-scrolling row of 9rem boards. The timetable is a single-day, 24-hour axis at 56px per hour with a 3.5rem hour gutter, auto-scrolled to the current hour (or 07:00 on other days); overlapping blocks split into side-by-side lanes. Day view is the NOW band and timetable alone. Month is a seven-column grid under an Enamel Navy weekday band, days outside the month on a muted fill. Phone toolbar controls grow to 44px.
+
+Notes is one Writing Board: a centered board up to 56rem (12px page padding on phones, 20px from `sm`) that fills at least the viewport height and grows with its note (`flex: 1 0 auto`), so a long note scrolls the page, never the board. Inside, the fields sit in a centered column capped at 72ch with 16px side padding (40px from `sm`), 20px top (32px from `sm`), 32px bottom. The open note is owned by the URL (`/notes?note=<id>`, also the palette's deep link) and falls back to the most recently edited note; switching replaces the URL without scrolling.
 
 The Dashboard is a centered column up to 80rem (12px padding and gaps on phones, 20px padding and 16px gaps from `sm`): the page title row, then from `lg` two columns at 2fr / 1fr, the Due & overdue board left and Today at a glance right (top-aligned), then a full-width Export & backup row. Below `lg` the three stack in that order.
 
@@ -389,6 +433,8 @@ Flat by construction. Boards and rows separate on 1px seams and tonal steps (pla
 ### Named Rules
 
 **The Seams Not Shadows Rule.** Boards and rows divide on 1px rules. Only the lifted drag row gets elevation.
+
+**The Flat Popover Rule.** A popover in this world is a small board, not a floating card: 4px corners, a 1px Rule Gray frame, no shadow and no ring, rows divided by 1px seams (the Note Switcher is the reference).
 
 ## Shapes
 
@@ -420,6 +466,8 @@ Plain and flat; color carries meaning, not the button.
 
 - **Capture row (Quick add):** a borderless 48px field at the top of the Inbox with a leading plus icon and "Add a task… (Enter)"; an Enter hint appears once text is typed. Focus shows an inset 2px ring.
 - **Checkbox:** 18px square with 3px corners and a foreground/40 stroke, centered in a 44px hit cell; checked fills with primary.
+
+- **Note fields (Writing Board):** borderless, transparent title and body fields with a Focus Blue caret. The only visible focus is the 1px seam between them, which turns from Rule Gray to Focus Blue while either field has focus. The body grows with its content (`field-sizing: content`, with a scroll-height fallback), a minimum of 50vh, never scrolling internally or resizing by hand.
 
 ### Navigation
 
@@ -499,6 +547,22 @@ One task on the board, four platforms laid out as the matrix. Full-screen, outsi
 - **Inbox Zero board:** a 28rem board, centered text: 44px band with an outlined plate reading 0 and INBOX, then "Inbox zero" in condensed bold, "Every task has a quadrant." in muted 14px, and a primary "Back to workspace" button at 44px.
 - **Keyboard:** bare keys only. 1–4 assign Q1–Q4 and Esc exits to the workspace; auto-repeat, any Cmd/Ctrl/Alt combination, and keystrokes in inputs, textareas, selects, or contenteditable targets are ignored, so holding a key never empties the inbox and browser shortcuts stay intact.
 
+### Writing Board (Notes)
+
+One wide board for the open note; its band is the only chrome.
+
+- **Band:** a 48px minimum Enamel Navy strip: an outlined plate (inset white/40 ring) with a sticky-note line icon, the Note Switcher trigger, then right-aligned the save state ("Saved" / "Saving…" in 13px 600 0.04em condensed caps, band-muted, in a polite live region), New note (a 36px band-outline button: 1px white/25 border to white/50 with a white/8 fill on hover, plus icon and 14px 600 label; icon-only on phones in a 44px hit area, name kept for assistive tech), and a 44px delete icon button (band-muted, band-white with a white/8 fill on hover). Delete asks first ("Delete this note?", a destructive Delete confirm).
+- **Body:** the note fields (see Inputs), title over seam over body.
+- **Empty state:** a band with the outlined plate, NOTES in band-title caps and a tabular 0, then centered on the board: "No notes yet — capture a thought." in 15px muted ink over a 44px primary New note button with a plus icon. No illustration.
+
+### Note Switcher
+
+The band's signature: every note, one click away.
+
+- **Trigger:** the current title in band-title caps (truncating), a band-muted chevron, and from `sm` a 13px 600 tabular band-muted "N notes" count; 44px tall, white/8 fill on hover, band-white focus ring.
+- **Popover:** up to 24rem wide (viewport minus 1.5rem on phones), aligned to the trigger's start, flat per the Flat Popover Rule; the list caps at 60vh. Notes are ordered by last edit.
+- **Rows:** 48px minimum buttons: a 16px leading check slot (a check icon on the current row only), the title at 15px (600 current, 500 others), a right-aligned edited-at stamp in 13px 600 tabular muted Narrow (`HH:mm` for today, `MMM d` otherwise), and below it a 13px muted one-line preview: the body's first non-empty line with markdown markers stripped ("No additional text" when empty). The current row sits on the muted fill and carries `aria-current`; others take muted/60 on hover; focus is an inset 2px ring.
+
 ### Task Row motion
 
 - **Depart (the one authored motion):** on completion the title strikes through, the row slides 1.5rem right and fades (160ms, `cubic-bezier(0.7, 0, 0.84, 0)`), then its grid track collapses to zero (160ms after a 140ms hold, `cubic-bezier(0.16, 1, 0.3, 1)`) so the rows below close up.
@@ -522,6 +586,9 @@ One task on the board, four platforms laid out as the matrix. Full-screen, outsi
 - **Do** drop a timebox's time plate to muted once the block is past; yellow is for time still ahead or running.
 - **Do** lay quadrant choices out in matrix order (1 Do / 2 Schedule; 3 Delegate / 4 Delete), each with numeral plate, condensed caps name, and hint.
 - **Do** bind keyboard shortcuts to bare keys only: ignore auto-repeat, Cmd/Ctrl/Alt combinations, and keystrokes in editable fields.
+- **Do** build popovers as flat framed boards: 4px corners, 1px Rule Gray frame, seams between rows, no shadow.
+- **Do** give borderless fields a visible focus through their seam: Rule Gray at rest, Focus Blue while focused.
+- **Do** let long-form fields grow with their content so the page scrolls, not the field or the board.
 
 ### Don't:
 
@@ -529,9 +596,10 @@ One task on the board, four platforms laid out as the matrix. Full-screen, outsi
 - **Don't** use red for anything but due/overdue and the Q1 signal.
 - **Don't** float rows or boards on shadows; only the dragged row lifts.
 - **Don't** nest scroll containers inside boards.
-- **Don't** add hover lifts, scale effects, or entrance animations beyond the row depart and fresh-row fade.
+- **Don't** add hover lifts, scale effects, or entrance animations beyond the row depart, the fresh-row fade, and the brief open/close transition of overlays (popovers, menus, sheets, dialogs).
 - **Don't** return to equal soft cards on gray with an indigo accent.
 - **Don't** mark NOW in yellow or red; NOW is ink.
 - **Don't** paint routines Q4 slate or any quadrant color.
 - **Don't** set q1 as the text color on a q1 wash; it fails AA on the tint.
 - **Don't** use translucent fills on cells inside a seamed `gap-px` board; the Rule Gray backing shows through. Mix opaque into Board White.
+- **Don't** give popovers or menus a drop shadow or soft floating-card treatment.

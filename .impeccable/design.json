@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-09-26T20:00:00+00:00",
+  "generatedAt": "2026-09-26T02:04:00+00:00",
   "title": "Design System: Eisenhower Note",
   "extensions": {
     "colorMeta": {
@@ -389,6 +389,14 @@
       "choice-name": {
         "displayName": "Choice Name",
         "purpose": "Quadrant names on the Triage choice cells, uppercase condensed."
+      },
+      "note-title": {
+        "displayName": "Note title",
+        "purpose": "The open note's title field on the Writing Board (Archivo 600, 1.75rem)."
+      },
+      "note-body": {
+        "displayName": "Note body",
+        "purpose": "The note's markdown body as plain text, 16px relaxed in a 72ch measure; the one body size above 15px."
       }
     },
     "shadows": [
@@ -574,6 +582,22 @@
       "description": "The one task under decision: an Inbox band (outlined plate, INBOX, oldest first, count) over the title as a 1.5-1.75rem headline with its remarks line.",
       "html": "<section class=\"ds-tob\" aria-label=\"Task to sort\"><div class=\"ds-tob-band\"><span class=\"ds-op\"><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><polyline points=\"22 12 16 12 14 15 10 15 8 12 2 12\"/><path d=\"M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z\"/></svg></span><span class=\"ds-bt\">INBOX</span><span class=\"ds-bh\">oldest first</span><span class=\"ds-bc\">3</span></div><div class=\"ds-tob-body\"><h2>Reply to Mara about the Q4 budget</h2><p><span>Due tomorrow</span><span>est. 30m</span></p></div></section>",
       "css": ".ds-tob { background: var(--card); color: var(--foreground); border: 1px solid var(--border); border-radius: 4px; overflow: hidden; } .ds-tob-band { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; background: var(--band); color: var(--band-foreground); } .ds-op { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 3px; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.4); } .ds-bt { font-family: var(--font-condensed), 'Archivo Narrow', sans-serif; font-size: 15px; font-weight: 700; letter-spacing: 0.04em; } .ds-bh { font-size: 12px; color: var(--band-muted); } .ds-bc { margin-left: auto; font-family: var(--font-condensed), 'Archivo Narrow', sans-serif; font-size: 1.125rem; font-weight: 600; font-variant-numeric: tabular-nums; } .ds-tob-body { padding: 28px 24px; } .ds-tob-body h2 { margin: 0; font-size: 1.75rem; font-weight: 600; line-height: 1.25; text-wrap: pretty; } .ds-tob-body p { display: flex; flex-wrap: wrap; gap: 0 12px; margin: 8px 0 0; font-size: 14px; color: var(--muted-foreground); }"
+    },
+    {
+      "name": "Writing Board",
+      "kind": "card",
+      "refersTo": "writing-board",
+      "description": "Notes: one wide board whose band is the only chrome (plate, switcher, save state, New note, delete) over borderless title and body fields; the seam between them turns Focus Blue on focus.",
+      "html": "<section class=\"ds-wb\" aria-label=\"Notes\"><div class=\"ds-wb-band\"><span class=\"ds-op\"><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M16 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8Z\"/><path d=\"M15 3v4a2 2 0 0 0 2 2h4\"/></svg></span><button type=\"button\" class=\"ds-wb-sw\"><span class=\"ds-wb-t\">HOW TO DEPLOY</span><span class=\"ds-wb-m\"><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m6 9 6 6 6-6\"/></svg></span><span class=\"ds-wb-n\">5 notes</span></button><span class=\"ds-wb-s\" aria-live=\"polite\">SAVED</span><button type=\"button\" class=\"ds-wb-new\"><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14\"/><path d=\"M12 5v14\"/></svg>New note</button><button type=\"button\" class=\"ds-wb-del\" aria-label=\"Delete note\"><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 6h18\"/><path d=\"M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6\"/><path d=\"M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2\"/><line x1=\"10\" x2=\"10\" y1=\"11\" y2=\"17\"/><line x1=\"14\" x2=\"14\" y1=\"11\" y2=\"17\"/></svg></button></div><div class=\"ds-wb-body\"><div class=\"ds-wb-f\"><input aria-label=\"Note title\" value=\"How to deploy\"><div class=\"ds-wb-seam\"></div><textarea aria-label=\"Note content\" rows=\"4\">npm run build\\nThen push the tag and watch the pipeline.</textarea></div></div></section>",
+      "css": ".ds-wb { background: var(--card); color: var(--foreground); border: 1px solid var(--border); border-radius: 4px; overflow: hidden; max-width: 56rem; } .ds-wb-band { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 12px; background: var(--band); color: var(--band-foreground); } .ds-op { display: grid; place-items: center; width: 28px; height: 28px; flex-shrink: 0; border-radius: 3px; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.4); } .ds-wb-sw { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 6px; border: 0; border-radius: 2.4px; background: transparent; color: inherit; cursor: pointer; } .ds-wb-sw:hover { background: rgb(255 255 255 / 0.08); } .ds-wb-sw:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--band-foreground); } .ds-wb-t { font-family: var(--font-condensed), 'Archivo Narrow', sans-serif; font-size: 15px; font-weight: 700; letter-spacing: 0.04em; } .ds-wb-m { display: grid; color: var(--band-muted); } .ds-wb-n { font-family: var(--font-condensed), 'Archivo Narrow', sans-serif; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--band-muted); } .ds-wb-s { margin-left: auto; font-family: var(--font-condensed), 'Archivo Narrow', sans-serif; font-size: 13px; font-weight: 600; letter-spacing: 0.04em; color: var(--band-muted); } .ds-wb-new { display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 10px; border: 1px solid rgb(255 255 255 / 0.25); border-radius: 2.4px; background: transparent; color: var(--band-foreground); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; transition: border-color 0.15s, background 0.15s; } .ds-wb-new:hover { border-color: rgb(255 255 255 / 0.5); background: rgb(255 255 255 / 0.08); } .ds-wb-new:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--band-foreground); } .ds-wb-del { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 2.4px; background: transparent; color: var(--band-muted); cursor: pointer; } .ds-wb-del:hover { color: var(--band-foreground); background: rgb(255 255 255 / 0.08); } .ds-wb-del:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--band-foreground); } .ds-wb-body { padding: 32px 40px; } .ds-wb-f { max-width: 72ch; margin: 0 auto; display: flex; flex-direction: column; } .ds-wb-f input, .ds-wb-f textarea { border: 0; background: transparent; color: inherit; outline: none; caret-color: var(--ring); font-family: inherit; padding: 0; resize: none; } .ds-wb-f input { font-size: 1.75rem; font-weight: 600; line-height: 1.25; } .ds-wb-f textarea { font-size: 16px; line-height: 1.625; field-sizing: content; } .ds-wb-seam { height: 1px; margin: 16px 0; background: var(--border); transition: background 0.15s; } .ds-wb-f:focus-within .ds-wb-seam { background: var(--ring); }"
+    },
+    {
+      "name": "Note Switcher",
+      "kind": "custom",
+      "refersTo": "note-switcher-row",
+      "description": "The Notes band's popover: a flat framed board listing every note by last edit, current row checked on the muted fill, edited-at stamp and plain-text first-line preview.",
+      "html": "<ul class=\"ds-ns\"><li><button type=\"button\" class=\"ds-ns-row\" aria-current=\"true\"><span class=\"ds-ns-ck\"><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20 6 9 17l-5-5\"/></svg></span><span class=\"ds-ns-c\"><span class=\"ds-ns-l\"><span class=\"ds-ns-t\">How to deploy</span><span class=\"ds-ns-d\">08:58</span></span><span class=\"ds-ns-p\">npm run build</span></span></button></li><li><button type=\"button\" class=\"ds-ns-row\"><span class=\"ds-ns-ck\"></span><span class=\"ds-ns-c\"><span class=\"ds-ns-l\"><span class=\"ds-ns-t\">Groceries</span><span class=\"ds-ns-d\">Sep 24</span></span><span class=\"ds-ns-p\">oat milk</span></span></button></li><li><button type=\"button\" class=\"ds-ns-row\"><span class=\"ds-ns-ck\"></span><span class=\"ds-ns-c\"><span class=\"ds-ns-l\"><span class=\"ds-ns-t\">Wi-Fi &amp; door codes</span><span class=\"ds-ns-d\">Sep 19</span></span><span class=\"ds-ns-p\">Office Wi-Fi: Harbor-5G</span></span></button></li></ul>",
+      "css": ".ds-ns { list-style: none; margin: 0; padding: 0; width: 24rem; max-height: 60vh; overflow-y: auto; background: var(--card); color: var(--foreground); border: 1px solid var(--border); border-radius: 4px; box-shadow: none; } .ds-ns li + li { border-top: 1px solid var(--border); } .ds-ns-row { display: flex; align-items: flex-start; gap: 8px; width: 100%; min-height: 48px; padding: 8px 12px 8px 8px; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; transition: background 0.15s; } .ds-ns-row:hover { background: color-mix(in oklab, var(--muted) 60%, transparent); } .ds-ns-row[aria-current] { background: var(--muted); } .ds-ns-row:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--ring); } .ds-ns-ck { display: grid; place-items: center; width: 16px; flex-shrink: 0; padding-top: 4px; } .ds-ns-c { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; } .ds-ns-l { display: flex; align-items: baseline; gap: 8px; } .ds-ns-t { font-size: 15px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .ds-ns-row[aria-current] .ds-ns-t { font-weight: 600; } .ds-ns-d { margin-left: auto; flex-shrink: 0; font-family: var(--font-condensed), 'Archivo Narrow', sans-serif; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--muted-foreground); } .ds-ns-p { font-size: 13px; color: var(--muted-foreground); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }"
     }
   ],
   "narrative": {
@@ -643,6 +667,11 @@
         "name": "The Seams Not Shadows Rule",
         "body": "Boards and rows divide on 1px rules. Only the lifted drag row gets elevation.",
         "section": "elevation"
+      },
+      {
+        "name": "The Flat Popover Rule",
+        "body": "A popover in this world is a small board, not a floating card: 4px corners, a 1px Rule Gray frame, no shadow and no ring, rows divided by 1px seams (the Note Switcher is the reference).",
+        "section": "elevation"
       }
     ],
     "dos": [
@@ -655,22 +684,26 @@
       "**Do** keep corners between 2px and 4px.",
       "**Do** paint active calendar blocks with the quadrant Tint and ink text, led by the numeral plate and a yellow start-time plate.",
       "**Do** label every deadline marker with the \"deadline:\" text; overdue adds the q1 wash and a triangle icon.",
-      "Do set red text on a q1 wash in Due Ink.",
-      "Do drop a timebox's time plate to muted once the block is past; yellow is for time still ahead or running.",
+      "**Do** set red text on a q1 wash in Due Ink.",
+      "**Do** drop a timebox's time plate to muted once the block is past; yellow is for time still ahead or running.",
       "**Do** lay quadrant choices out in matrix order (1 Do / 2 Schedule; 3 Delegate / 4 Delete), each with numeral plate, condensed caps name, and hint.",
-      "**Do** bind keyboard shortcuts to bare keys only: ignore auto-repeat, Cmd/Ctrl/Alt combinations, and keystrokes in editable fields."
+      "**Do** bind keyboard shortcuts to bare keys only: ignore auto-repeat, Cmd/Ctrl/Alt combinations, and keystrokes in editable fields.",
+      "**Do** build popovers as flat framed boards: 4px corners, 1px Rule Gray frame, seams between rows, no shadow.",
+      "**Do** give borderless fields a visible focus through their seam: Rule Gray at rest, Focus Blue while focused.",
+      "**Do** let long-form fields grow with their content so the page scrolls, not the field or the board."
     ],
     "donts": [
       "**Don't** use Signal Yellow on tabs, clocks, focus rings, generic primary buttons, or focus and \"today\" highlight tints; it means committed time.",
       "**Don't** use red for anything but due/overdue and the Q1 signal.",
       "**Don't** float rows or boards on shadows; only the dragged row lifts.",
       "**Don't** nest scroll containers inside boards.",
-      "**Don't** add hover lifts, scale effects, or entrance animations beyond the row depart and fresh-row fade.",
+      "**Don't** add hover lifts, scale effects, or entrance animations beyond the row depart, the fresh-row fade, and the brief open/close transition of overlays (popovers, menus, sheets, dialogs).",
       "**Don't** return to equal soft cards on gray with an indigo accent.",
       "**Don't** mark NOW in yellow or red; NOW is ink.",
       "**Don't** paint routines Q4 slate or any quadrant color.",
-      "Don't set q1 as the text color on a q1 wash; it fails AA on the tint.",
-      "**Don't** use translucent fills on cells inside a seamed `gap-px` board; the Rule Gray backing shows through. Mix opaque into Board White."
+      "**Don't** set q1 as the text color on a q1 wash; it fails AA on the tint.",
+      "**Don't** use translucent fills on cells inside a seamed `gap-px` board; the Rule Gray backing shows through. Mix opaque into Board White.",
+      "**Don't** give popovers or menus a drop shadow or soft floating-card treatment."
     ]
   }
 }

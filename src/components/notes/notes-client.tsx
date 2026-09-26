@@ -1,19 +1,23 @@
 "use client";
 
-import { format } from "date-fns";
+import { format, isToday } from "date-fns";
 import {
-  ChevronLeftIcon,
+  CheckIcon,
+  ChevronDownIcon,
   PlusIcon,
   StickyNoteIcon,
   Trash2Icon,
 } from "lucide-react";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
-import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import { Plate } from "@/components/workspace/board";
 import type { Note } from "@/lib/data";
 import {
   useCreateNote,
@@ -23,114 +27,113 @@ import {
 } from "@/lib/hooks/use-notes";
 import { cn } from "@/lib/utils";
 
+const BAND_GLYPH = "text-band-foreground ring-1 ring-white/40 ring-inset";
+
 /**
- * Notes workspace (FR-N1/N2): list + markdown editor. Desktop shows both
- * panes side by side; phones show the list first and slide into a
- * full-screen editor on selection.
+ * Notes (FR-N1): one wide writing board. The band is the only chrome — a
+ * switcher listing every note, New note, the save state, and delete. The
+ * open note lives in the URL (`?note=<id>`, also the palette's deep link),
+ * falling back to the most recently edited note.
  */
 export function NotesClient() {
   const { data: notes } = useNotes();
   const createNote = useCreateNote();
+  const router = useRouter();
   const searchParams = useSearchParams();
-  // Deep link from the command palette (/notes?note=<id>).
-  const [selectedId, setSelectedId] = useState<string | null>(
-    searchParams.get("note"),
-  );
+  const selectedId = searchParams.get("note");
+  // The note created in this visit opens with the title ready to type.
+  const [justCreated, setJustCreated] = useState<string | null>(null);
 
-  const selected = notes?.find((n) => n.id === selectedId) ?? null;
+  const recent = [...(notes ?? [])].sort((a, b) =>
+    b.updated_at.localeCompare(a.updated_at),
+  );
+  const selected = notes?.find((n) => n.id === selectedId) ?? recent[0] ?? null;
+
+  function open(id: string | null) {
+    router.replace(id ? `/notes?note=${id}` : "/notes", { scroll: false });
+  }
 
   function newNote() {
     createNote.mutate(undefined, {
-      onSuccess: (note) => setSelectedId(note.id),
+      onSuccess: (note) => {
+        setJustCreated(note.id);
+        open(note.id);
+      },
     });
   }
 
-  if (notes && notes.length === 0) {
-    return <EmptyNotes onNew={newNote} pending={createNote.isPending} />;
-  }
-
   return (
-    <div className="flex min-h-0 flex-1">
-      {/* List pane — full width on phones, fixed rail on desktop. */}
-      <aside
-        className={cn(
-          "bg-card w-full flex-col border-r lg:flex lg:w-80 lg:shrink-0",
-          selected ? "hidden" : "flex",
-        )}
-      >
-        <div className="flex items-center justify-between gap-2 border-b px-3 py-2">
-          <h2 className="text-sm font-semibold">Notes</h2>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={newNote}
-            disabled={createNote.isPending}
-            className="min-h-11 lg:min-h-7"
-          >
-            <PlusIcon aria-hidden />
-            New note
-          </Button>
-        </div>
-        <ul className="min-h-0 flex-1 overflow-y-auto">
-          {(notes ?? []).map((note) => (
-            <li key={note.id}>
-              <button
-                type="button"
-                onClick={() => setSelectedId(note.id)}
-                aria-current={selectedId === note.id ? "true" : undefined}
-                className={cn(
-                  "hover:bg-muted/60 flex min-h-11 w-full flex-col gap-0.5 border-b px-3 py-2 text-left transition-colors",
-                  selectedId === note.id && "bg-primary/10 hover:bg-primary/10",
-                )}
-              >
-                <span className="flex items-baseline justify-between gap-2">
-                  <span className="truncate text-sm font-medium">
-                    {note.title.trim() || "Untitled note"}
-                  </span>
-                  <span className="text-muted-foreground shrink-0 text-xs">
-                    {format(new Date(note.updated_at), "MMM d")}
-                  </span>
-                </span>
-                <span className="text-muted-foreground truncate text-xs">
-                  {preview(note.content_md)}
-                </span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      </aside>
-
-      {/* Editor pane — full screen on phones once a note is open. */}
+    // One page scroll: the board grows with its note instead of scrolling
+    // inside itself.
+    <div className="relative flex min-h-0 flex-1 flex-col overflow-y-auto p-3 sm:p-5">
       <section
-        className={cn(
-          "min-w-0 flex-1 flex-col",
-          selected ? "flex" : "hidden lg:flex",
-        )}
+        aria-label="Notes"
+        className="bg-card mx-auto flex w-full max-w-4xl flex-[1_0_auto] flex-col overflow-hidden rounded-[4px] border"
       >
-        {selected ? (
+        {notes && notes.length === 0 ? (
+          <EmptyNotes onNew={newNote} pending={createNote.isPending} />
+        ) : selected ? (
           <NoteEditor
             key={selected.id}
             note={selected}
-            onBack={() => setSelectedId(null)}
-            onDeleted={() => setSelectedId(null)}
+            notes={recent}
+            autoFocusTitle={selected.id === justCreated}
+            onPick={open}
+            onNew={newNote}
+            newPending={createNote.isPending}
+            onDeleted={() => open(null)}
           />
         ) : (
-          <div className="text-muted-foreground flex min-h-0 flex-1 items-center justify-center text-sm">
-            Select a note
-          </div>
+          <p className="text-muted-foreground m-auto text-sm">Loading notes…</p>
         )}
       </section>
     </div>
   );
 }
 
-/** First non-empty line of the body, minus markdown list syntax. */
+/** First non-empty line of the body as plain text: list/heading markers
+ *  and inline markdown (bold, italics, code, links) stripped. */
 function preview(contentMd: string): string {
   const line = contentMd
     .split("\n")
-    .map((l) => l.replace(/^[-*#>\s]+/, "").trim())
+    .map((l) =>
+      l
+        .replace(/^\s*(?:[-*+>#]+|\d+[.)])\s*/, "")
+        .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+        .replace(/[*_`~]/g, "")
+        .trim(),
+    )
     .find((l) => l.length > 0);
   return line ?? "No additional text";
+}
+
+/** Today's edits read as a time, older ones as a date. */
+function editedAt(iso: string): string {
+  const d = new Date(iso);
+  return isToday(d) ? format(d, "HH:mm") : format(d, "MMM d");
+}
+
+function NewNoteButton({
+  onNew,
+  pending,
+}: {
+  onNew: () => void;
+  pending: boolean;
+}) {
+  return (
+    // 44px hit area on phones around a 36px outlined box.
+    <button
+      type="button"
+      onClick={onNew}
+      disabled={pending}
+      className="group/new text-band-foreground grid min-h-11 min-w-11 place-items-center outline-none disabled:opacity-50 sm:min-h-0 sm:min-w-0"
+    >
+      <span className="group-focus-visible/new:ring-band-foreground flex h-9 min-w-9 items-center justify-center gap-1.5 rounded-sm border border-white/25 px-2 text-sm font-semibold transition-colors group-hover/new:border-white/50 group-hover/new:bg-white/[0.08] group-focus-visible/new:ring-2 sm:px-2.5">
+        <PlusIcon className="size-4" aria-hidden />
+        <span className="sr-only sm:not-sr-only">New note</span>
+      </span>
+    </button>
+  );
 }
 
 function EmptyNotes({
@@ -141,33 +144,142 @@ function EmptyNotes({
   pending: boolean;
 }) {
   return (
-    <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-3 px-4 text-center">
-      <span className="bg-primary/10 text-primary grid size-10 place-items-center rounded-xl">
-        <StickyNoteIcon className="size-5" aria-hidden />
-      </span>
-      <p className="text-muted-foreground text-sm">
-        No notes yet — capture a thought.
-      </p>
-      <Button onClick={onNew} disabled={pending} className="min-h-11">
-        <PlusIcon aria-hidden />
-        New note
-      </Button>
-    </div>
+    <>
+      <div className="bg-band text-band-foreground flex min-h-11 items-center gap-3 px-3">
+        <Plate className={BAND_GLYPH}>
+          <StickyNoteIcon className="size-4" />
+        </Plate>
+        <h2 className="font-condensed text-[15px] font-bold tracking-[0.04em] uppercase">
+          Notes
+        </h2>
+        <span className="font-condensed ml-auto text-lg font-semibold tabular-nums">
+          0
+        </span>
+      </div>
+      <div className="flex flex-1 flex-col items-center justify-center gap-4 px-6 py-16 text-center">
+        <p className="text-muted-foreground text-[15px]">
+          No notes yet — capture a thought.
+        </p>
+        <button
+          type="button"
+          onClick={onNew}
+          disabled={pending}
+          className="bg-primary text-primary-foreground focus-visible:ring-ring hover:bg-primary/90 flex min-h-11 items-center gap-1.5 rounded-sm px-4 text-sm font-semibold outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:opacity-50"
+        >
+          <PlusIcon className="size-4" aria-hidden />
+          New note
+        </button>
+      </div>
+    </>
+  );
+}
+
+function NoteSwitcher({
+  current,
+  notes,
+  onPick,
+}: {
+  current: string;
+  notes: Note[];
+  onPick: (id: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const currentNote = notes.find((n) => n.id === current);
+
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        <button
+          type="button"
+          className="focus-visible:ring-band-foreground flex min-h-11 min-w-0 items-center gap-2 rounded-sm px-1.5 text-left outline-none hover:bg-white/[0.08] focus-visible:ring-2"
+        >
+          <span className="font-condensed truncate text-[15px] font-bold tracking-[0.04em] uppercase">
+            {currentNote?.title.trim() || "Untitled note"}
+          </span>
+          <ChevronDownIcon
+            className="text-band-muted size-4 shrink-0"
+            aria-hidden
+          />
+          <span className="font-condensed text-band-muted hidden shrink-0 text-[13px] font-semibold tabular-nums sm:inline">
+            {notes.length} {notes.length === 1 ? "note" : "notes"}
+          </span>
+        </button>
+      </PopoverTrigger>
+      {/* Flat like every board: a 1px frame and seams, no resting shadow. */}
+      <PopoverContent
+        align="start"
+        collisionPadding={12}
+        className="w-[min(24rem,calc(100vw-1.5rem))] gap-0 rounded-[4px] border p-0 shadow-none ring-0"
+      >
+        <ul className="max-h-[60vh] divide-y overflow-y-auto">
+          {notes.map((note) => {
+            const isCurrent = note.id === current;
+            return (
+              <li key={note.id}>
+                <button
+                  type="button"
+                  aria-current={isCurrent ? "true" : undefined}
+                  onClick={() => {
+                    onPick(note.id);
+                    setOpen(false);
+                  }}
+                  className={cn(
+                    "focus-visible:ring-ring flex min-h-12 w-full items-start gap-2 py-2 pr-3 pl-2 text-left transition-colors outline-none focus-visible:ring-2 focus-visible:ring-inset",
+                    isCurrent ? "bg-muted" : "hover:bg-muted/60",
+                  )}
+                >
+                  <span className="grid w-4 shrink-0 place-items-center pt-1">
+                    {isCurrent && <CheckIcon className="size-4" aria-hidden />}
+                  </span>
+                  <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                    <span className="flex items-baseline gap-2">
+                      <span
+                        className={cn(
+                          "truncate text-[15px]",
+                          isCurrent ? "font-semibold" : "font-medium",
+                        )}
+                      >
+                        {note.title.trim() || "Untitled note"}
+                      </span>
+                      <span className="font-condensed text-muted-foreground ml-auto shrink-0 text-[13px] font-semibold tabular-nums">
+                        {editedAt(note.updated_at)}
+                      </span>
+                    </span>
+                    <span className="text-muted-foreground truncate text-[13px]">
+                      {preview(note.content_md)}
+                    </span>
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </PopoverContent>
+    </Popover>
   );
 }
 
 function NoteEditor({
   note,
-  onBack,
+  notes,
+  autoFocusTitle,
+  onPick,
+  onNew,
+  newPending,
   onDeleted,
 }: {
   note: Note;
-  onBack: () => void;
+  notes: Note[];
+  autoFocusTitle: boolean;
+  onPick: (id: string) => void;
+  onNew: () => void;
+  newPending: boolean;
   onDeleted: () => void;
 }) {
   const updateNote = useUpdateNote();
   const deleteNote = useDeleteNote();
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const bodyRef = useRef<HTMLTextAreaElement>(null);
 
   const [title, setTitle] = useState(note.title);
   const [content, setContent] = useState(note.content_md);
@@ -203,54 +315,70 @@ function NoteEditor({
     return () => clearTimeout(t);
   }, [dirty, title, content, note.id, updateNote]);
 
+  // The body grows with its text (CSS field-sizing where supported, a
+  // scrollHeight fallback elsewhere) so the page — not the board — scrolls.
+  useEffect(() => {
+    const el = bodyRef.current;
+    if (!el || CSS.supports("field-sizing", "content")) return;
+    el.style.height = "auto";
+    el.style.height = `${el.scrollHeight}px`;
+  }, [content]);
+
   function confirmDeleteNote() {
     deleteNote.mutate(note.id, { onSuccess: onDeleted });
   }
 
   return (
     <>
-      <div className="flex items-center gap-2 border-b px-3 py-2">
-        <Button
-          variant="ghost"
-          size="icon"
-          onClick={onBack}
-          aria-label="Back to notes list"
-          className="min-h-11 min-w-11 lg:hidden"
-        >
-          <ChevronLeftIcon aria-hidden />
-        </Button>
+      <div className="bg-band text-band-foreground flex min-h-12 items-center gap-1 px-2 sm:gap-3 sm:px-3">
+        <Plate className={BAND_GLYPH}>
+          <StickyNoteIcon className="size-4" />
+        </Plate>
+        <NoteSwitcher current={note.id} notes={notes} onPick={onPick} />
         <span
           aria-live="polite"
-          className="text-muted-foreground ml-auto text-xs"
+          className="font-condensed text-band-muted ml-auto shrink-0 px-1 text-[13px] font-semibold tracking-[0.04em] uppercase"
         >
           {dirty || updateNote.isPending ? "Saving…" : "Saved"}
         </span>
-        <Button
-          variant="ghost"
-          size="icon"
+        <NewNoteButton onNew={onNew} pending={newPending} />
+        <button
+          type="button"
           onClick={() => setConfirmDelete(true)}
           aria-label="Delete note"
-          className="text-muted-foreground hover:text-destructive min-h-11 min-w-11"
+          className="text-band-muted hover:text-band-foreground focus-visible:ring-band-foreground grid min-h-11 min-w-11 place-items-center rounded-sm outline-none hover:bg-white/[0.08] focus-visible:ring-2"
         >
-          <Trash2Icon aria-hidden />
-        </Button>
+          <Trash2Icon className="size-4" aria-hidden />
+        </button>
       </div>
-      <div className="flex min-h-0 flex-1 flex-col px-4 py-3">
-        <Input
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-          placeholder="Untitled note"
-          aria-label="Note title"
-          className="border-0 px-0 text-lg font-semibold shadow-none focus-visible:ring-0"
-        />
-        <Textarea
-          value={content}
-          onChange={(e) => setContent(e.target.value)}
-          placeholder="Write in markdown…"
-          aria-label="Note content"
-          className="min-h-0 flex-1 resize-none border-0 px-0 font-mono text-sm shadow-none focus-visible:ring-0"
-        />
+
+      <div className="flex flex-1 flex-col px-4 pt-5 pb-8 sm:px-10 sm:pt-8">
+        {/* The seam under the title lights Focus Blue while either field
+            has focus — the borderless fields' visible focus state. */}
+        <div className="group/fields mx-auto flex w-full max-w-[72ch] flex-1 flex-col">
+          <input
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            placeholder="Untitled note"
+            aria-label="Note title"
+            autoFocus={autoFocusTitle}
+            className="placeholder:text-muted-foreground/70 w-full bg-transparent text-[1.75rem] leading-tight font-semibold caret-[var(--ring)] outline-none"
+          />
+          <div
+            aria-hidden
+            className="bg-border group-focus-within/fields:bg-ring my-4 h-px transition-colors"
+          />
+          <textarea
+            ref={bodyRef}
+            value={content}
+            onChange={(e) => setContent(e.target.value)}
+            placeholder="Write in markdown…"
+            aria-label="Note content"
+            className="placeholder:text-muted-foreground [field-sizing:content] min-h-[50vh] w-full flex-1 resize-none overflow-hidden bg-transparent text-base leading-relaxed caret-[var(--ring)] outline-none"
+          />
+        </div>
       </div>
+
       <ConfirmDialog
         open={confirmDelete}
         onOpenChange={setConfirmDelete}
