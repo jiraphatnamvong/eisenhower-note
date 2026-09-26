@@ -24,7 +24,7 @@ import { computeDropPosition } from "@/lib/ordering";
 import { isRoutine } from "@/lib/routines";
 
 import { MatrixPane } from "./matrix-pane";
-import { TaskCardBody } from "./task-card";
+import { TaskCardOverlay } from "./task-card";
 
 type Dragged = { kind: "task"; task: Task } | null;
 
@@ -197,11 +197,7 @@ export function Workspace() {
       <MatrixPane />
 
       <DragOverlay dropAnimation={null}>
-        {dragged?.kind === "task" && (
-          <div className="bg-card ring-primary/30 rotate-2 rounded-md border px-3 py-2 text-sm shadow-xl ring-2">
-            <TaskCardBody task={dragged.task} />
-          </div>
-        )}
+        {dragged?.kind === "task" && <TaskCardOverlay task={dragged.task} />}
       </DragOverlay>
     </DndContext>
   );

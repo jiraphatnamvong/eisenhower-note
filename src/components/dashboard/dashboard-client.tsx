@@ -143,10 +143,8 @@ export function DashboardClient() {
           <div className="mt-2 space-y-3">
             {overdue.length > 0 && (
               <div>
-                <h3 className="text-xs font-semibold text-red-600 dark:text-red-400">
-                  Overdue
-                </h3>
-                <ul className="mt-1 divide-y divide-red-200/60 dark:divide-red-900/40">
+                <h3 className="text-q1 text-xs font-semibold">Overdue</h3>
+                <ul className="divide-q1/20 mt-1 divide-y">
                   {overdue.map((task) => {
                     const q = quadrantById(task.quadrant);
                     return (
@@ -154,7 +152,7 @@ export function DashboardClient() {
                         <button
                           type="button"
                           onClick={() => openTask(task.id)}
-                          className="flex min-h-11 w-full items-center gap-2.5 rounded-md px-2 py-2 text-left transition-colors hover:bg-red-50/60 dark:hover:bg-red-950/20"
+                          className="hover:bg-q1/5 flex min-h-11 w-full items-center gap-2.5 rounded-md px-2 py-2 text-left transition-colors"
                         >
                           <span
                             className={cn(
@@ -163,10 +161,10 @@ export function DashboardClient() {
                             )}
                             aria-hidden
                           />
-                          <span className="flex-1 text-sm font-medium text-red-700 dark:text-red-400">
+                          <span className="text-q1 flex-1 text-sm font-medium">
                             {task.title}
                           </span>
-                          <span className="shrink-0 text-xs text-red-600/80 tabular-nums dark:text-red-400/80">
+                          <span className="text-q1/85 shrink-0 text-xs tabular-nums">
                             {format(
                               new Date(`${task.deadline}T00:00:00`),
                               "MMM d",

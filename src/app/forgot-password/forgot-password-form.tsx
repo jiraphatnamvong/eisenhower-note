@@ -40,7 +40,7 @@ export function ForgotPasswordForm({
         </div>
 
         {!configured && (
-          <p className="mb-4 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800 dark:border-amber-900/50 dark:bg-amber-950/40 dark:text-amber-300">
+          <p className="border-signal/60 bg-signal/15 text-foreground mb-4 rounded-md border px-3 py-2 text-xs">
             Supabase is not configured — auth calls will fail until you set real
             credentials in <code>.env.local</code>.
           </p>
@@ -72,7 +72,7 @@ export function ForgotPasswordForm({
             </p>
           )}
           {state.message && (
-            <p role="status" className="text-sm text-emerald-600">
+            <p role="status" className="text-q2 text-sm">
               {state.message}
             </p>
           )}
@@ -86,7 +86,7 @@ export function ForgotPasswordForm({
           Remembered it?{" "}
           <Link
             href="/login"
-            className="font-medium text-indigo-600 hover:underline dark:text-indigo-400"
+            className="text-primary font-medium underline-offset-4 hover:underline"
           >
             Back to sign in
           </Link>

@@ -96,8 +96,8 @@ describe("TaskCard", () => {
     render(<TaskCard task={{ ...baseTask, deadline: "2020-01-01" }} />, {
       wrapper,
     });
-    const meta = screen.getByText(/overdue/);
-    expect(meta.className).toMatch(/text-red-600/);
+    const meta = screen.getByText(/overdue/i);
+    expect(meta.className).toMatch(/text-q1/);
   });
 
   it("routine checkbox completes today instead of closing the task (D12)", () => {

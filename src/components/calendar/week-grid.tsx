@@ -83,7 +83,7 @@ export function WeekGrid({
             className={cn(
               "border-l py-2 text-center text-xs font-medium",
               isToday(day)
-                ? "bg-indigo-50/50 font-semibold text-indigo-700 dark:bg-indigo-950/30 dark:text-indigo-300"
+                ? "bg-signal/20 text-foreground font-semibold"
                 : "text-muted-foreground",
             )}
           >
@@ -188,10 +188,7 @@ function DayColumn({
 
   return (
     <div
-      className={cn(
-        "relative border-l",
-        isToday(day) && "bg-indigo-50/40 dark:bg-indigo-950/20",
-      )}
+      className={cn("relative border-l", isToday(day) && "bg-signal/[0.07]")}
     >
       {GRID_HOURS.map((hour) => (
         <SlotCell key={hour} day={day} hour={hour} />
@@ -233,7 +230,7 @@ function DeadlineMarker({ task }: { task: Task }) {
       className={cn(
         "flex items-center gap-1 truncate rounded px-1.5 py-0.5 text-[10px] font-medium",
         overdue
-          ? "border border-red-300 bg-red-100 text-red-800 dark:border-red-800 dark:bg-red-950/60 dark:text-red-300"
+          ? "border-q1/40 bg-q1/12 text-q1 border"
           : "bg-muted text-muted-foreground border",
       )}
       title={task.title}

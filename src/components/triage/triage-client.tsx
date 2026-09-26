@@ -27,7 +27,7 @@ const CHOICES: {
     label: "DO",
     hint: "urgent + important",
     classes:
-      "border-red-400/50 bg-red-500/20 text-red-200 hover:bg-red-500/40 [&_.key]:text-red-300 [&_.hint]:text-red-300/70",
+      "border-q1/70 bg-q1/30 text-white hover:bg-q1/50 [&_.key]:text-white [&_.hint]:text-white/75",
   },
   {
     quadrant: 2,
@@ -35,7 +35,7 @@ const CHOICES: {
     label: "SCHEDULE",
     hint: "important, not urgent",
     classes:
-      "border-blue-400/50 bg-blue-500/20 text-blue-200 hover:bg-blue-500/40 [&_.key]:text-blue-300 [&_.hint]:text-blue-300/70",
+      "border-q2/70 bg-q2/30 text-white hover:bg-q2/50 [&_.key]:text-white [&_.hint]:text-white/75",
   },
   {
     quadrant: 3,
@@ -43,7 +43,7 @@ const CHOICES: {
     label: "DELEGATE",
     hint: "urgent, not important",
     classes:
-      "border-amber-400/50 bg-amber-500/20 text-amber-200 hover:bg-amber-500/40 [&_.key]:text-amber-300 [&_.hint]:text-amber-300/70",
+      "border-q3/70 bg-q3/30 text-white hover:bg-q3/50 [&_.key]:text-white [&_.hint]:text-white/75",
   },
   {
     quadrant: 4,
@@ -51,7 +51,7 @@ const CHOICES: {
     label: "DELETE",
     hint: "neither",
     classes:
-      "border-zinc-400/50 bg-zinc-500/20 text-zinc-200 hover:bg-zinc-500/40 [&_.key]:text-zinc-300 [&_.hint]:text-zinc-300/70",
+      "border-q4/70 bg-q4/30 text-white hover:bg-q4/50 [&_.key]:text-white [&_.hint]:text-white/75",
   },
 ];
 
@@ -89,12 +89,12 @@ export function TriageClient({ notice }: { notice: WorkspaceNotice }) {
   }, [assign, router]);
 
   return (
-    <main className="flex min-h-dvh flex-col items-center justify-center bg-zinc-950/95 p-6 text-white">
+    <main className="bg-band text-band-foreground flex min-h-dvh flex-col items-center justify-center p-6">
       <Button
         variant="ghost"
         size="icon"
         asChild
-        className="absolute top-5 right-6 min-h-11 min-w-11 text-zinc-400 hover:text-white"
+        className="text-band-muted hover:text-band-foreground absolute top-5 right-6 min-h-11 min-w-11"
       >
         <Link href="/" aria-label="Exit triage">
           <XIcon className="size-6" />
@@ -104,7 +104,7 @@ export function TriageClient({ notice }: { notice: WorkspaceNotice }) {
       {notice && (
         <p
           role="alert"
-          className="absolute top-6 left-6 max-w-xs rounded-md border border-amber-400/40 bg-amber-500/10 px-3 py-2 text-xs text-amber-300"
+          className="border-signal/40 bg-signal/10 text-signal absolute top-6 left-6 max-w-xs rounded-md border px-3 py-2 text-xs"
         >
           {notice === "not-configured"
             ? "Supabase is not configured — triage needs real credentials in .env.local."
@@ -113,15 +113,15 @@ export function TriageClient({ notice }: { notice: WorkspaceNotice }) {
       )}
 
       {tasksQuery.isLoading ? (
-        <p className="text-sm text-zinc-400">Loading inbox…</p>
+        <p className="text-band-muted text-sm">Loading inbox…</p>
       ) : tasksQuery.isError ? (
         <div className="text-center">
-          <p className="text-sm text-zinc-400">
+          <p className="text-band-muted text-sm">
             Couldn’t load tasks: {tasksQuery.error.message}
           </p>
           <Button
             variant="outline"
-            className="mt-4 min-h-11 border-zinc-600 bg-transparent text-white hover:bg-zinc-800"
+            className="text-band-foreground mt-4 min-h-11 border-white/30 bg-transparent hover:bg-white/10"
             onClick={() => tasksQuery.refetch()}
           >
             Retry
@@ -129,12 +129,12 @@ export function TriageClient({ notice }: { notice: WorkspaceNotice }) {
         </div>
       ) : !current ? (
         <div className="flex flex-col items-center gap-4 text-center">
-          <span className="grid size-14 place-items-center rounded-2xl bg-emerald-500/15">
-            <SparklesIcon className="size-7 text-emerald-400" />
+          <span className="bg-q2/20 grid size-14 place-items-center rounded-[4px]">
+            <SparklesIcon className="text-q2 size-7" />
           </span>
           <div>
             <h1 className="text-xl font-semibold tracking-tight">Inbox zero</h1>
-            <p className="mt-1 text-sm text-zinc-400">
+            <p className="text-band-muted mt-1 text-sm">
               Everything has a home. That’s the whole game.
             </p>
           </div>
@@ -144,14 +144,14 @@ export function TriageClient({ notice }: { notice: WorkspaceNotice }) {
         </div>
       ) : (
         <>
-          <p className="mb-6 text-sm text-zinc-400">
+          <p className="text-band-muted mb-6 text-sm">
             Inbox:{" "}
-            <span className="font-semibold text-amber-400">
+            <span className="text-signal font-semibold">
               {remaining} remaining
             </span>
           </p>
 
-          <div className="mb-10 w-full max-w-md rounded-xl bg-white px-8 py-6 text-center text-xl font-semibold text-zinc-800 shadow-2xl dark:bg-zinc-900 dark:text-zinc-100">
+          <div className="bg-card text-card-foreground mb-10 w-full max-w-md rounded-[4px] px-8 py-6 text-center text-xl font-semibold shadow-[0_24px_48px_-16px_oklch(0_0_0/0.5)]">
             {current.title}
           </div>
 
@@ -173,7 +173,7 @@ export function TriageClient({ notice }: { notice: WorkspaceNotice }) {
             ))}
           </div>
 
-          <p className="mt-8 text-xs text-zinc-400">
+          <p className="text-band-muted mt-8 text-xs">
             desktop: press 1–4 · mobile: tap · Esc to exit
           </p>
         </>

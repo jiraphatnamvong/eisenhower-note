@@ -35,7 +35,7 @@ function MonthBlockChip({ task }: { task: Task | undefined }) {
           ? cn("border border-dashed bg-transparent", style?.hollow)
           : cn(
               "text-white",
-              style?.dot ?? "bg-zinc-400",
+              style?.dot ?? "bg-q4",
               display === "done" && "opacity-60 saturate-50",
             ),
       )}
@@ -106,7 +106,7 @@ export function MonthGrid({
               className={cn(
                 "border-border/60 hover:bg-muted/60 flex min-h-11 flex-col gap-0.5 border-b border-l p-1 text-left transition-colors nth-[7n+1]:border-l-0",
                 !isSameMonth(day, anchor) && "opacity-40",
-                isToday(day) && "bg-indigo-50/50 dark:bg-indigo-950/30",
+                isToday(day) && "bg-signal/10",
               )}
             >
               <span
@@ -131,7 +131,7 @@ export function MonthGrid({
                       ) &&
                         (m.task.status === "open" ||
                           m.task.status === "in_progress")
-                        ? "bg-red-100 text-red-800 dark:bg-red-950/60 dark:text-red-300"
+                        ? "bg-q1/12 text-q1"
                         : "bg-muted text-muted-foreground",
                     )}
                   >

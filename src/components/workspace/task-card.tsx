@@ -3,13 +3,7 @@
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { addDays, format, startOfWeek } from "date-fns";
-import {
-  CalendarIcon,
-  CalendarClockIcon,
-  CheckIcon,
-  GripVerticalIcon,
-  RepeatIcon,
-} from "lucide-react";
+import { CheckIcon, GripVerticalIcon } from "lucide-react";
 import { useState } from "react";
 
 import { Checkbox } from "@/components/ui/checkbox";
@@ -28,27 +22,43 @@ import { completionSet, isRoutine, routineDoneToday } from "@/lib/routines";
 import { useUIStore } from "@/lib/store/ui";
 import { cn } from "@/lib/utils";
 
-const COMPLETE_ANIMATION_MS = 220;
+// Slide (160ms) then collapse (160ms after a 140ms hold) — see globals.css.
+const COMPLETE_ANIMATION_MS = 300;
+/** Only rows created moments ago fade in; the rest render at rest. */
+const FRESH_MS = 10_000;
 
-export function TaskCard({ task, index = 0 }: { task: Task; index?: number }) {
+/** The next slot label for a task, anchored to the real current week — not
+ *  the week the calendar page happens to be viewing. */
+function useScheduledLabel(taskId: string) {
+  const weekStart = startOfWeek(new Date(), { weekStartsOn: 1 });
+  const { data: blocks } = useBlocks(weekStart);
+  return scheduledLabel(taskId, blocks ?? [], weekStart);
+}
+
+/** One departure-board row: check · TIME · title/remarks · drag handle. */
+export function TaskCard({ task }: { task: Task; index?: number }) {
   const openTask = useUIStore((s) => s.openTask);
   const openSchedulePicker = useUIStore((s) => s.openSchedulePicker);
   const updateTask = useUpdateTask();
   const notifyFutureBlocks = useFutureBlocksToast();
   const [completing, setCompleting] = useState(false);
-  const { attributes, listeners, setNodeRef, transform, isDragging } =
-    useSortable({ id: task.id, data: { task } });
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id: task.id, data: { task } });
 
-  // Badge + check-off anchor to the real current week — not the week the
-  // calendar pane happens to be viewing, so paging the calendar never
-  // rewrites the card.
-  const weekStart = startOfWeek(new Date(), {
-    weekStartsOn: 1,
-  });
-  const { data: blocks } = useBlocks(weekStart);
-  const scheduled = scheduledLabel(task.id, blocks ?? [], weekStart);
+  const scheduled = useScheduledLabel(task.id);
+  // Captured on mount: a new row fades in once, never on later re-renders.
+  const [fresh] = useState(
+    () => Date.now() - Date.parse(task.created_at) < FRESH_MS,
+  );
 
   // D12: routine check-off state comes from the completion log, never status.
+  const weekStart = startOfWeek(new Date(), { weekStartsOn: 1 });
   const { data: completions } = useCompletions(
     weekStart,
     addDays(weekStart, 7),
@@ -71,8 +81,8 @@ export function TaskCard({ task, index = 0 }: { task: Task; index?: number }) {
       return;
     }
     if (checked === true) {
-      // Brief strikethrough/fade so completing feels deliberate, then the
-      // (optimistic) mutation removes the card from the matrix.
+      // The row departs (strike + slide) so completing feels deliberate,
+      // then the optimistic mutation removes it from the board.
       setCompleting(true);
       window.setTimeout(() => {
         updateTask.mutate(
@@ -92,118 +102,198 @@ export function TaskCard({ task, index = 0 }: { task: Task; index?: number }) {
   return (
     <div
       ref={setNodeRef}
-      style={{
-        transform: CSS.Translate.toString(transform),
-        animationDelay: `${Math.min(index, 8) * 30}ms`,
-      }}
+      style={{ transform: CSS.Translate.toString(transform), transition }}
       className={cn(
-        "task-card-enter bg-card flex items-stretch rounded-md border shadow-sm transition-all duration-150 hover:-translate-y-px hover:shadow-md",
-        task.quadrant === 4 && "text-muted-foreground",
-        isDragging && "opacity-40",
-        completing && "scale-[0.98] opacity-50",
-        doneToday && "opacity-60",
+        "bg-card grid grid-rows-[1fr]",
+        fresh && "task-row-enter",
+        isDragging && "opacity-35",
+        completing && "task-row-depart",
       )}
     >
-      <div className="grid place-items-center pl-2.5">
-        <Checkbox
-          aria-label={
-            routine
-              ? `Mark "${task.title}" done today`
-              : `Mark "${task.title}" done`
-          }
-          checked={routine ? doneToday : completing || task.status === "done"}
-          onCheckedChange={toggleDone}
-          className="size-5"
-        />
-      </div>
-      <button
-        type="button"
-        onClick={() => openTask(task.id)}
-        className="hover:bg-muted/60 min-h-11 flex-1 rounded-md px-2.5 py-2 text-left text-sm transition-colors"
-      >
-        <TaskCardBody
-          task={task}
-          completing={completing}
+      <div className="relative flex min-h-0 items-stretch overflow-hidden">
+        {/* The whole 44px cell is the hit area; the label forwards clicks. */}
+        <label className="grid w-11 shrink-0 cursor-pointer place-items-center">
+          <Checkbox
+            aria-label={
+              routine
+                ? `Mark "${task.title}" done today`
+                : `Mark "${task.title}" done`
+            }
+            checked={routine ? doneToday : completing || task.status === "done"}
+            onCheckedChange={toggleDone}
+            className="border-foreground/40 size-[18px] rounded-[3px]"
+          />
+        </label>
+        <TimeCell
+          title={task.title}
           scheduled={scheduled}
-          doneToday={doneToday}
+          onClick={() => openSchedulePicker(task.id)}
         />
-      </button>
-      <button
-        type="button"
-        aria-label={`Schedule "${task.title}"`}
-        onClick={() => openSchedulePicker(task.id)}
-        className="text-muted-foreground hover:text-foreground grid min-h-11 min-w-11 place-items-center"
-      >
-        <CalendarClockIcon className="size-4" />
-      </button>
-      <button
-        type="button"
-        aria-label={`Drag "${task.title}"`}
-        className="text-muted-foreground/70 hover:text-foreground grid min-w-11 cursor-grab touch-none place-items-center active:cursor-grabbing"
-        {...listeners}
-        {...attributes}
-      >
-        <GripVerticalIcon className="size-4" />
-      </button>
+        <button
+          type="button"
+          onClick={() => openTask(task.id)}
+          className="hover:bg-muted/70 focus-visible:ring-ring min-h-12 min-w-0 flex-1 px-3 py-2 text-left transition-colors outline-none focus-visible:ring-2 focus-visible:ring-inset"
+        >
+          <TaskCardBody
+            task={task}
+            completing={completing}
+            doneToday={doneToday}
+          />
+        </button>
+        <button
+          type="button"
+          aria-label={`Drag "${task.title}"`}
+          className="text-muted-foreground/70 hover:text-foreground focus-visible:ring-ring grid w-10 shrink-0 cursor-grab touch-none place-items-center outline-none focus-visible:ring-2 focus-visible:ring-inset active:cursor-grabbing"
+          {...listeners}
+          {...attributes}
+        >
+          <GripVerticalIcon className="size-4" />
+        </button>
+      </div>
     </div>
   );
 }
 
-/** Shared card content — also rendered inside the DragOverlay. */
+/** The lifted row inside the DragOverlay: same anatomy, one elevation step. */
+export function TaskCardOverlay({ task }: { task: Task }) {
+  const scheduled = useScheduledLabel(task.id);
+  return (
+    <div className="bg-card ring-foreground/15 flex cursor-grabbing items-stretch shadow-[0_14px_32px_-10px_oklch(0.2_0.04_262/0.45),0_2px_6px_oklch(0.2_0.04_262/0.12)] ring-1">
+      <div className="grid w-11 shrink-0 place-items-center">
+        <span className="border-foreground/40 size-[18px] rounded-[3px] border" />
+      </div>
+      <span className="flex w-[4.25rem] shrink-0 items-center">
+        <TimeCellFace scheduled={scheduled} />
+      </span>
+      <div className="min-h-12 min-w-0 flex-1 px-3 py-2">
+        <TaskCardBody task={task} />
+      </div>
+      <div className="text-foreground grid w-10 shrink-0 place-items-center">
+        <GripVerticalIcon className="size-4" />
+      </div>
+    </div>
+  );
+}
+
+/** The signature control: a yellow slot plate once the task has a time,
+ *  an empty --:-- until then. Either way, it opens the schedule picker. */
+function TimeCell({
+  title,
+  scheduled,
+  onClick,
+}: {
+  title: string;
+  scheduled: string | null;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      aria-label={`Schedule "${title}"`}
+      title={scheduled ? `Scheduled ${scheduled}` : "Give it a time"}
+      onClick={onClick}
+      className="group/time focus-visible:ring-ring flex w-[4.25rem] shrink-0 items-center outline-none focus-visible:ring-2 focus-visible:ring-inset"
+    >
+      <TimeCellFace scheduled={scheduled} />
+    </button>
+  );
+}
+
+function TimeCellFace({ scheduled }: { scheduled: string | null }) {
+  if (!scheduled) {
+    return (
+      <span className="border-input text-muted-foreground group-hover/time:border-foreground/50 group-hover/time:text-foreground font-condensed flex h-9 w-[4.25rem] items-center justify-center rounded-[3px] border border-dashed text-[15px] font-semibold tabular-nums transition-colors">
+        --:--
+      </span>
+    );
+  }
+  // "Tue 9:00" → day plate over a zero-padded 24h time.
+  const [day, time] = scheduled.split(" ");
+  return (
+    <span className="bg-signal text-signal-foreground flex h-9 w-[4.25rem] flex-col items-center justify-center rounded-[3px] leading-none group-hover/time:brightness-105">
+      <span className="font-condensed text-[10px] font-bold tracking-[0.04em] uppercase">
+        {day}
+      </span>
+      {/* Keeps the text "Tue 09:00" for search and assistive tech. */}{" "}
+      <span className="font-condensed mt-0.5 text-[16px] font-bold tabular-nums">
+        {time.padStart(5, "0")}
+      </span>
+    </span>
+  );
+}
+
+// Ink weight carries importance: Do reads heaviest, Delete lightest.
+const TITLE_WEIGHT: Record<number, string> = {
+  0: "font-medium",
+  1: "font-semibold",
+  2: "font-medium",
+  3: "font-medium",
+  4: "font-normal text-muted-foreground",
+};
+
+/** Row content — title line plus a remarks line (status, due, estimate). */
 export function TaskCardBody({
   task,
   completing = false,
-  scheduled = null,
   doneToday = false,
 }: {
   task: Task;
   completing?: boolean;
-  scheduled?: string | null;
   doneToday?: boolean;
 }) {
   const deadline = task.deadline ? formatDeadline(task.deadline) : null;
   const est = formatEst(task.est_minutes);
+  const routine = task.type === "routine";
+  const cadence = routine
+    ? task.repeats === "weekly"
+      ? "Every week"
+      : "Every day"
+    : null;
+  const inProgress = task.status === "in_progress";
+  const hasRemarks = inProgress || deadline || est || cadence;
 
   return (
     <>
-      <span className={cn("block font-medium", completing && "line-through")}>
-        {task.status === "in_progress" && (
-          <span className="mr-1.5 inline-block size-1.5 animate-pulse rounded-full bg-amber-500 align-middle" />
+      <span
+        className={cn(
+          "block text-[15px] leading-snug text-pretty",
+          routine ? "font-medium" : TITLE_WEIGHT[task.quadrant],
+          doneToday && "text-muted-foreground",
+          completing && "line-through decoration-2",
         )}
-        {task.type === "routine" && (
-          <RepeatIcon
-            className="text-muted-foreground mr-1 inline size-3 align-baseline"
-            aria-hidden
-          />
-        )}
+      >
         {task.title}
         {doneToday && (
-          <span className="ml-1.5 inline-flex items-center gap-0.5 rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-medium whitespace-nowrap text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
-            <CheckIcon className="size-2.5" aria-hidden />
+          <span className="bg-foreground/10 text-foreground ml-2 inline-flex items-center gap-0.5 rounded-[2px] px-1.5 py-px align-[1px] text-[11px] font-semibold whitespace-nowrap">
+            <CheckIcon className="size-3" aria-hidden />
             today
           </span>
         )}
-        {scheduled && (
-          <span className="bg-primary/10 text-primary ml-1.5 inline-flex items-center gap-0.5 rounded px-1.5 py-0.5 text-[10px] font-medium whitespace-nowrap">
-            <CalendarIcon className="size-2.5" aria-hidden />
-            {scheduled}
-          </span>
-        )}
       </span>
-      {(deadline || est) && (
-        <span
-          className={cn(
-            "mt-0.5 block text-xs",
-            deadline?.urgent
-              ? "text-red-600 dark:text-red-400"
-              : "text-muted-foreground",
+      {hasRemarks && (
+        <span className="text-muted-foreground mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs">
+          {inProgress && (
+            <span className="text-foreground inline-flex items-center gap-1.5 font-semibold">
+              <span
+                className="bg-foreground size-2 rounded-[1px]"
+                aria-hidden
+              />
+              In progress
+            </span>
           )}
-        >
-          {deadline && `deadline ${deadline.label}`}
-          {deadline && est && " · "}
-          {est}
+          {deadline && (
+            <span className={cn(deadline.urgent && "text-q1 font-semibold")}>
+              {deadlineRemark(deadline.label)}
+            </span>
+          )}
+          {est && <span className="tabular-nums">{est}</span>}
+          {cadence && <span>{cadence}</span>}
         </span>
       )}
     </>
   );
+}
+
+function deadlineRemark(label: string) {
+  return label === "overdue" ? "Overdue" : `Due ${label}`;
 }

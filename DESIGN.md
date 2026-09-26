@@ -1,0 +1,303 @@
+---
+name: Eisenhower Note
+description: Decide what matters. Commit time to it.
+colors:
+  background: "oklch(0.966 0.006 255)"
+  foreground: "oklch(0.22 0.035 262)"
+  card: "oklch(1 0 0)"
+  primary: "oklch(0.3 0.07 262)"
+  primary-foreground: "oklch(0.985 0.004 255)"
+  muted: "oklch(0.95 0.007 255)"
+  muted-foreground: "oklch(0.47 0.03 262)"
+  border: "oklch(0.895 0.01 255)"
+  input: "oklch(0.85 0.014 255)"
+  ring: "oklch(0.45 0.14 262)"
+  destructive: "oklch(0.55 0.2 27)"
+  band: "oklch(0.27 0.065 262)"
+  band-foreground: "oklch(0.985 0.004 255)"
+  band-muted: "oklch(0.8 0.03 262)"
+  signal: "oklch(0.86 0.165 92)"
+  signal-foreground: "oklch(0.2 0.03 262)"
+  q1: "oklch(0.56 0.2 27)"
+  q2: "oklch(0.52 0.13 152)"
+  q3: "oklch(0.52 0.16 258)"
+  q4: "oklch(0.54 0.025 262)"
+typography:
+  band-title:
+    fontFamily: "Archivo Narrow, Archivo, sans-serif"
+    fontSize: "15px"
+    fontWeight: 700
+    letterSpacing: "0.04em"
+  band-count:
+    fontFamily: "Archivo Narrow, Archivo, sans-serif"
+    fontSize: "1.125rem"
+    fontWeight: 600
+    fontFeature: '"tnum"'
+  plate-numeral:
+    fontFamily: "Archivo Narrow, Archivo, sans-serif"
+    fontSize: "17px"
+    fontWeight: 700
+    lineHeight: 1
+    fontFeature: '"tnum"'
+  time:
+    fontFamily: "Archivo Narrow, Archivo, sans-serif"
+    fontSize: "16px"
+    fontWeight: 700
+    lineHeight: 1
+    fontFeature: '"tnum"'
+  tab:
+    fontFamily: "Archivo Narrow, Archivo, sans-serif"
+    fontSize: "13px"
+    fontWeight: 600
+    letterSpacing: "0.04em"
+  column-head:
+    fontFamily: "Archivo Narrow, Archivo, sans-serif"
+    fontSize: "10.5px"
+    fontWeight: 600
+    letterSpacing: "0.04em"
+  body:
+    fontFamily: "Archivo, sans-serif"
+    fontSize: "15px"
+    fontWeight: 500
+    lineHeight: 1.375
+  remark:
+    fontFamily: "Archivo, sans-serif"
+    fontSize: "12px"
+    fontWeight: 400
+rounded:
+  plate-sm: "2px"
+  plate: "3px"
+  board: "0.25rem"
+spacing:
+  gutter-sm: "12px"
+  gutter: "16px"
+  gutter-xl: "20px"
+  row: "48px"
+  band: "44px"
+  header: "56px"
+components:
+  button-primary:
+    backgroundColor: "{colors.primary}"
+    textColor: "{colors.primary-foreground}"
+    rounded: "{rounded.board}"
+    height: "32px"
+    padding: "0 10px"
+  button-signal:
+    backgroundColor: "{colors.signal}"
+    textColor: "{colors.signal-foreground}"
+    rounded: "{rounded.board}"
+    height: "44px"
+  board-band:
+    backgroundColor: "{colors.band}"
+    textColor: "{colors.band-foreground}"
+    typography: "{typography.band-title}"
+    height: "{spacing.band}"
+    padding: "0 12px"
+  plate-q1:
+    backgroundColor: "{colors.q1}"
+    textColor: "{colors.card}"
+    typography: "{typography.plate-numeral}"
+    rounded: "{rounded.plate}"
+    size: "28px"
+  time-cell-committed:
+    backgroundColor: "{colors.signal}"
+    textColor: "{colors.signal-foreground}"
+    typography: "{typography.time}"
+    rounded: "{rounded.plate}"
+    width: "4.25rem"
+    height: "36px"
+  time-cell-empty:
+    textColor: "{colors.muted-foreground}"
+    rounded: "{rounded.plate}"
+    width: "4.25rem"
+    height: "36px"
+  task-row:
+    backgroundColor: "{colors.card}"
+    textColor: "{colors.foreground}"
+    typography: "{typography.body}"
+    height: "{spacing.row}"
+  quick-add:
+    backgroundColor: "{colors.card}"
+    typography: "{typography.body}"
+    height: "{spacing.row}"
+---
+
+# Design System: Eisenhower Note
+
+## Overview
+
+**Creative North Star: "The Departure Board"**
+
+A priority is a departure with no time until you give it one. The Matrix is four departure boards plus an Inbox and a Routines lane: each board is an enamel navy header band over white rows divided by hairline rules, and every row is led by a TIME cell. A row either shows a committed slot on a signal-yellow plate or an empty dashed `--:--`, so the page answers one question at a glance: which priorities already have a time.
+
+The world is transit signage, not productivity software. Condensed caps on enamel bands, square numbered plates in four signal colors, tabular figures for every time and count, near-square corners, no floating cards. Density is high but calm: 48px rows, rules instead of padding-heavy containers, color spent only where it carries meaning. The rejected default is the category's: equal soft cards floating on gray with an indigo accent.
+
+Dark mode is the same station at night: night-navy ground, boards one step lighter, the same plates and the same yellow.
+
+**Key Characteristics:**
+
+- Enamel navy header bands (app header and every board) with white condensed caps.
+- Square quadrant plates: white numeral on red 1, green 2, blue 3, slate 4.
+- White boards on cool platform-white ground, divided by 1px rules; no resting shadows.
+- Signal yellow reserved by law for committed time.
+- Archivo for task text, Archivo Narrow for the board's voice, tabular figures everywhere numbers appear.
+- Near-square corners (2-4px).
+- One page scroll; one authored motion (a completed row departs).
+
+## Colors
+
+A cool navy-and-white signage palette with one reserved yellow and four quadrant signals; everything else is tinted neutral at hue 255-262.
+
+### Primary
+
+- **Enamel Navy** (`band`): the header band behind the app bar, every board's title strip, and the phone bottom tab bar. The world's structural color.
+- **Deep Navy Ink** (`primary`): the generic primary button fill and checked checkbox in light mode. In dark mode `primary` inverts to near-white with navy text, so generic primary actions never turn yellow.
+
+### Secondary
+
+- **Signal Yellow** (`signal`, text on it `signal-foreground`): the committed-time plate in a row's TIME cell, the header's Triage count button, and the schedule picker's Save. Nothing else: text selection uses the focus blue (`ring`, 28% mix), not yellow.
+
+### Tertiary (quadrant signals)
+
+- **Do Red** (`q1`): the Q1 plate and drop outline; also due-today/overdue remarks and the Q1 overload notice.
+- **Schedule Green** (`q2`): the Q2 plate, drop outline, calendar fill.
+- **Delegate Blue** (`q3`): the Q3 plate, drop outline, calendar fill.
+- **Delete Slate** (`q4`): the Q4 plate, drop outline, calendar fill.
+
+### Neutral
+
+- **Platform White** (`background`): page ground, a cool off-white under the boards.
+- **Board White** (`card`): board and row surface.
+- **Navy Ink** (`foreground`): text; also the base for the drag-lift shadow tint.
+- **Band Muted** (`band-muted`): inactive tabs, hints, and search text on the band.
+- **Rule Gray** (`border`): the 1px seams between rows and around boards.
+- **Field Stroke** (`input`): dashed empty TIME cell border, scrollbar thumb.
+- **Muted Ink** (`muted-foreground`): remarks, column heads, Delete titles, empty-board notes.
+- **Focus Blue** (`ring`): focus rings on light surfaces.
+- **Error Red** (`destructive`): form and load errors only.
+
+### Named Rules
+
+**The Signal-Yellow Law.** Yellow appears only on committed-time plates (a TIME cell that has a slot), the Triage count button, and the schedule picker's Save. Never on tabs, the clock, focus rings, or generic primary buttons. If yellow shows up anywhere else, something is lying about committed time.
+
+**The Red Means Due Rule.** Red is reserved for due today/overdue remarks and for Q1 as its quadrant signal (plate, drop outline, overload notice). It is never decoration or a generic alert color.
+
+**The Never Color Alone Rule.** Color is never the only quadrant signal: a plate always carries its numeral and sits beside the quadrant name.
+
+## Typography
+
+**Display Font:** Archivo Narrow (with Archivo, sans-serif)
+**Body Font:** Archivo (with sans-serif)
+**Label/Mono Font:** Geist Mono is loaded as `font-mono` but carries no role on the Matrix.
+
+**Character:** Archivo Narrow is the board's voice: condensed caps that read like station signage and keep times and counts tight. Archivo carries the human text of each task at a comfortable reading weight.
+
+### Hierarchy
+
+- **Band title** (700, 15px, 0.04em, uppercase, Narrow): board names and the wordmark (0.03em).
+- **Band count / clock** (600, 1.125rem, tabular, Narrow): the per-board task count and the live HH:MM clock.
+- **Plate numeral** (700, 17px, line-height 1, tabular, Narrow): the quadrant number on its plate.
+- **Time** (700, 16px, tabular, Narrow): the zero-padded 24h time on a committed plate, over a 10px 700 uppercase day label; the empty `--:--` is 15px 600.
+- **Tab** (600, 13px, 0.04em, uppercase, Narrow): header page tabs; 11px/0.03em on the phone tab bar.
+- **Column head** (600, 10.5px, 0.04em, uppercase, Narrow): the TIME / TASK strip under a band.
+- **Body** (15px, line-height 1.375, Archivo): task titles and the capture field; weight varies by quadrant (see below).
+- **Remark** (400, 12px, Archivo): status, due, estimate, cadence under a title; estimates tabular.
+
+### Named Rules
+
+**The Condensed Voice Rule.** Bands, tabs, column heads, plates, and times speak in Archivo Narrow with tracking no wider than 0.04em; task text speaks in Archivo. Every time and count uses tabular figures.
+
+**The Ink Weight Rule.** Title weight encodes importance: Do titles 600, Schedule/Delegate/Inbox/Routines 500, Delete 400 in muted ink.
+
+**The Geometric Precision Rule.** The root sets `text-rendering: geometricPrecision` and buttons, inputs, selects, and textareas inherit it; without this, Archivo mis-spaces bold glyphs in form controls.
+
+## Layout
+
+One page scroll: the Matrix pane is the only scroll container; boards never scroll internally and never clip rows. Content sits in a centered column up to 92rem with 12px padding and gaps on phones, 16px from `sm`, 20px padding at `xl`.
+
+At `xl` (1280px) the page is two columns: a left column up to 23rem holding the Inbox board (capture row first) above the Routines board, and a right 2x2 grid of Do, Schedule / Delegate, Delete. From `lg` (1024px) the quadrants form the 2x2; below `lg` all boards stack (Inbox, quadrants, Routines last), a sticky board index with mini plates and counts sits under the header, and the header tabs move to a fixed bottom tab bar.
+
+Row anatomy is fixed-width cells: 44px check cell, 4.25rem TIME cell, flexible title/remarks cell (min height 48px, 12px horizontal padding), 40px drag handle. Board bands are at least 44px tall; the app header is 56px. Touch targets are 44px minimum.
+
+## Elevation & Depth
+
+Flat by construction. Boards and rows separate on 1px seams and tonal steps (platform-white ground, white boards; in dark, night-navy ground and boards one step lighter). The only shadow in the system belongs to the lifted row while it is dragged.
+
+### Shadow Vocabulary
+
+- **Drag lift** (`box-shadow: 0 14px 32px -10px oklch(0.2 0.04 262 / 0.45), 0 2px 6px oklch(0.2 0.04 262 / 0.12)` plus a 1px `foreground/15` ring): the row in the drag overlay. The source row stays in place at 35% opacity.
+
+### Named Rules
+
+**The Seams Not Shadows Rule.** Boards and rows divide on 1px rules. Only the lifted drag row gets elevation.
+
+## Shapes
+
+Near-square everything. Plates and TIME cells are 3px; the sticky index's mini plates 2px; boards, generic buttons, and inline alerts 4px (`--radius`, 0.25rem); header controls about 2.4px. Plates are true squares (28px on bands, 20px in the index). The empty TIME cell is a dashed 1px outline of the same footprint as the filled plate, so scheduling fills a slot rather than changing a shape. The brand mark is the matrix itself: four 1px-radius squares in the four quadrant colors.
+
+## Components
+
+### Buttons
+
+Plain and flat; color carries meaning, not the button.
+
+- **Shape:** 4px corners.
+- **Primary:** Deep Navy Ink fill with near-white text, 32px tall, 10px horizontal padding, 14px 500. In dark mode, near-white fill with navy text.
+- **Signal:** Signal Yellow fill with navy text, 44px tall, for the schedule picker's Save only; the header's Triage count uses the same fill at 36px, 700, with a tabular count.
+- **Band outline:** on the header band, "New task" is a 1px white/25 outline with white text that strengthens to white/50 on hover.
+- **Hover / Focus:** hover darkens to 90% or brightens 5%; focus shows a ring, with a 1px press nudge on active.
+- **Outline / Ghost:** bordered or bare with a muted fill on hover, for Cancel and secondary actions.
+
+### Cards / Containers (Boards)
+
+- **Corner Style:** 4px.
+- **Background:** Board White, with an Enamel Navy band on top: plate, name, hint (band-muted, hidden on phones), and a right-aligned tabular count.
+- **Shadow Strategy:** none (see Elevation).
+- **Border:** 1px Rule Gray; rows divided by 1px rules. While a row is dragged over it, the target board gets a 2px outline in its quadrant color (offset 2px; Inbox uses foreground/60).
+- **Column heads:** a 28px muted strip reading TIME / TASK, shown when the board has rows.
+- **Empty state:** one row-height muted sentence, no illustration.
+
+### Inputs / Fields
+
+- **Capture row (Quick add):** a borderless 48px field at the top of the Inbox with a leading plus icon and "Add a task… (Enter)"; an Enter hint appears once text is typed. Focus shows an inset 2px ring.
+- **Checkbox:** 18px square with 3px corners and a foreground/40 stroke, centered in a 44px hit cell; checked fills with primary.
+
+### Navigation
+
+- **Header band:** 56px Enamel Navy: brand mark and condensed wordmark, uppercase condensed tabs (band-muted, white when hovered or active; the active tab carries a 3px white underline), search field (white/8 fill), New task, Triage count, live clock, account initial.
+- **Phone:** a fixed four-tab bottom bar on the band color with icon over 11px caps; the active tab gets a 3px white top bar. A sticky, horizontally scrolling board index sits under the header below `lg`.
+
+### TIME Cell (signature)
+
+The one control every row leads with. Without a slot: a 4.25rem by 36px dashed Field Stroke outline reading `--:--` in muted condensed figures; on hover, the stroke and text darken to foreground. With a slot: a Signal Yellow plate with the day in 10px caps over the zero-padded 24h time (`SUN / 09:00`). Either state opens the schedule picker.
+
+### Quadrant Plate
+
+28px square, 3px corners, quadrant color fill, white numeral in condensed bold. Inbox and Routines get an outlined plate (inset white/40 ring) holding a line icon instead of a numeral.
+
+### Task Row motion
+
+- **Depart (the one authored motion):** on completion the title strikes through, the row slides 1.5rem right and fades (160ms, `cubic-bezier(0.7, 0, 0.84, 0)`), then its grid track collapses to zero (160ms after a 140ms hold, `cubic-bezier(0.16, 1, 0.3, 1)`) so the rows below close up.
+- **Enter:** only rows created in the last 10 seconds fade in (200ms, opacity only).
+- Reduced motion removes both.
+
+## Do's and Don'ts
+
+### Do:
+
+- **Do** lead every task row with a TIME cell: yellow plate when scheduled, dashed `--:--` when not.
+- **Do** put every board under an Enamel Navy band with plate, condensed caps name, and a tabular count.
+- **Do** divide boards and rows with 1px rules and keep them flat.
+- **Do** pair every quadrant color with its numeral and name.
+- **Do** set times and counts in Archivo Narrow with tabular figures, tracking no wider than 0.04em.
+- **Do** keep one page scroll and 44px minimum targets.
+- **Do** keep corners between 2px and 4px.
+
+### Don't:
+
+- **Don't** use Signal Yellow on tabs, clocks, focus rings, generic primary buttons, or focus and "today" highlight tints; it means committed time.
+- **Don't** use red for anything but due/overdue and the Q1 signal.
+- **Don't** float rows or boards on shadows; only the dragged row lifts.
+- **Don't** nest scroll containers inside boards.
+- **Don't** add hover lifts, scale effects, or entrance animations beyond the row depart and fresh-row fade.
+- **Don't** return to equal soft cards on gray with an indigo accent.
