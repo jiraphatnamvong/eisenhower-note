@@ -181,7 +181,7 @@ function HeaderTab({
 }
 
 /** Four plates in matrix order — the product's shape as its mark. */
-function BrandMark() {
+export function BrandMark() {
   return (
     <svg
       viewBox="0 0 20 20"

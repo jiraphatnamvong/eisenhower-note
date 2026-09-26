@@ -76,6 +76,16 @@ typography:
     fontWeight: 700
     lineHeight: "18px"
     fontFeature: '"tnum"'
+  task-headline:
+    fontFamily: "Archivo, sans-serif"
+    fontSize: "1.5rem"
+    fontWeight: 600
+    lineHeight: 1.25
+  choice-name:
+    fontFamily: "Archivo Narrow, Archivo, sans-serif"
+    fontSize: "1.125rem"
+    fontWeight: 700
+    letterSpacing: "0.04em"
 rounded:
   plate-sm: "2px"
   plate: "3px"
@@ -222,6 +232,27 @@ components:
     textColor: "{colors.foreground}"
     height: "32px"
     padding: "0 12px"
+  choice-cell:
+    backgroundColor: "{colors.card}"
+    textColor: "{colors.foreground}"
+    typography: "{typography.choice-name}"
+    height: "96px"
+    padding: "12px"
+  choice-plate:
+    textColor: "{colors.card}"
+    rounded: "{rounded.plate}"
+    size: "32px"
+  key-cap:
+    textColor: "{colors.muted-foreground}"
+    rounded: "{rounded.plate}"
+    height: "24px"
+    padding: "0 4px"
+  task-on-board:
+    backgroundColor: "{colors.card}"
+    textColor: "{colors.foreground}"
+    typography: "{typography.task-headline}"
+    rounded: "{rounded.board}"
+    padding: "20px 16px"
 ---
 
 # Design System: Eisenhower Note
@@ -269,6 +300,8 @@ A cool navy-and-white signage palette with one reserved yellow and four quadrant
 
 Each quadrant also derives a **Tint** for calendar blocks: the quadrant mixed at 12% into Board White (`color-mix(in oklab, var(--qN) 12%, var(--card))`) with a 45% quadrant border. The mix is opaque so hour rules never show through, and text on it stays Navy Ink.
 
+On the Triage choice board each quadrant cell takes a lighter **Wash** on hover: the quadrant at 10% into Board White (`color-mix(in oklab, var(--qN) 10%, var(--card))`), fill only, no border, the name and hint staying ink and muted ink.
+
 ### Neutral
 
 - **Platform White** (`background`): page ground, a cool off-white under the boards.
@@ -292,6 +325,8 @@ Each quadrant also derives a **Tint** for calendar blocks: the quadrant mixed at
 **The Never Color Alone Rule.** Color is never the only quadrant signal: a plate always carries its numeral and sits beside the quadrant name.
 
 **The Ink Now Rule.** NOW is ink: a 2px Navy Ink rule with an ink time plate on the timetable, plain band-white figures on the NOW band. NOW is never yellow (yellow is committed time) and never red (red is due).
+
+**The Opaque Fill Rule.** Any quadrant fill on a cell inside a seamed board (a `gap-px` grid over Rule Gray, or a column crossed by hour rules) is an opaque `color-mix` into Board White, never a translucent quadrant alpha: the seams behind would show through and read as a grid inside the cell.
 
 **The Neutral Routine Rule.** Routines carry no quadrant color. They render neutral with a Repeat line icon (month chips) or a neutral fill (timetable), and count as foreground/30 in hours bars; they are never painted Q4 slate.
 
@@ -318,6 +353,8 @@ Each quadrant also derives a **Tint** for calendar blocks: the quadrant mixed at
 - **Calendar title** (700, 18px, 0.02em, Narrow): the toolbar's period title (`Week 39 · Sep 21–Sep 27, 2026`).
 - **Rail stop label** (700, 15px, 0.04em, uppercase, Narrow; the band-title style on a white board): Deadline Rail stop headings (OVERDUE, TODAY, TOMORROW, weekday), followed by a 600 14px tabular muted count. Sub-strip headings (Routines, Export & backup) use the same voice at 13px.
 - **Late remark** (600, 13px, tabular, Narrow, Due Ink): "Due Sep 22 · 4d late" under an overdue title.
+- **Task headline** (600, 1.5rem, 1.75rem from `sm`, line-height 1.25, Archivo, `text-wrap: pretty`): the single task under decision on the Triage board, over a 14px muted remarks line (due in q1 600 when due today or overdue, tabular estimate).
+- **Choice name** (700, 1.125rem, 0.04em, uppercase, Narrow): DO / SCHEDULE / DELEGATE / DELETE on the Triage choice cells, beside a 32px plate with a 19px numeral and over a 13px muted hint. The Inbox Zero headline is the same voice at 1.875rem.
 
 ### Named Rules
 
@@ -337,6 +374,8 @@ The Calendar's Week view stacks a toolbar, the week strip, the NOW band, an opti
 
 The Dashboard is a centered column up to 80rem (12px padding and gaps on phones, 20px padding and 16px gaps from `sm`): the page title row, then from `lg` two columns at 2fr / 1fr, the Due & overdue board left and Today at a glance right (top-aligned), then a full-width Export & backup row. Below `lg` the three stack in that order.
 
+Triage is full-screen, outside the app shell: a full-width 56px Enamel Navy band (content capped at 64rem, 12px padding, 20px from `sm`), then one centered column up to 42rem: the task board, 16px gap, the choice board. On phones the column starts 12px under the band; from `sm` it centers vertically. The choice board is a 2x2 in matrix order at every width (1 Do / 2 Schedule; 3 Delegate / 4 Delete), cells at least 96px tall with 12px padding (112px and 16px from `sm`). The Inbox Zero board narrows to 28rem.
+
 Row anatomy is fixed-width cells: 44px check cell, 4.25rem TIME cell, flexible title/remarks cell (min height 48px, 12px horizontal padding), 40px drag handle. Board bands are at least 44px tall; the app header is 56px. Touch targets are 44px minimum.
 
 ## Elevation & Depth
@@ -353,7 +392,7 @@ Flat by construction. Boards and rows separate on 1px seams and tonal steps (pla
 
 ## Shapes
 
-Near-square everything. Plates and TIME cells are 3px; the sticky index's mini plates 2px; boards, generic buttons, and inline alerts 4px (`--radius`, 0.25rem); header controls about 2.4px. Plates are true squares (28px on bands, 20px in the index). The empty TIME cell is a dashed 1px outline of the same footprint as the filled plate, so scheduling fills a slot rather than changing a shape. The brand mark is the matrix itself: four 1px-radius squares in the four quadrant colors. Calendar plates keep the same geometry at smaller sizes: 24px date plates (3px), 18px block numeral plates and 14px month numeral plates (2px), and 2px start-time and NOW plates.
+Near-square everything. Plates and TIME cells are 3px; the sticky index's mini plates 2px; boards, generic buttons, and inline alerts 4px (`--radius`, 0.25rem); header controls about 2.4px. Plates are true squares (28px on bands, 20px in the index). The empty TIME cell is a dashed 1px outline of the same footprint as the filled plate, so scheduling fills a slot rather than changing a shape. The brand mark is the matrix itself: four 1px-radius squares in the four quadrant colors. Calendar plates keep the same geometry at smaller sizes: 24px date plates (3px), 18px block numeral plates and 14px month numeral plates (2px), and 2px start-time and NOW plates. Triage choice plates grow to 32px (3px corners); key caps are 24px outlined squares with 3px corners.
 
 ## Components
 
@@ -450,6 +489,16 @@ A 44px minimum button row that opens the task: a 20px quadrant numeral plate (or
 
 A quiet footer, not a board: a 1px top rule, a muted 13px condensed caps heading, outline buttons (JSON, Markdown, Calendar (.ics)) and a ghost Import JSON, 36px tall (44px on phones), each with a leading line icon, and a muted 12px note.
 
+### Triage Sorting Desk
+
+One task on the board, four platforms laid out as the matrix. Full-screen, outside the app shell.
+
+- **Band:** 56px Enamel Navy across the full width: the brand mark (the four-plate matrix), TRIAGE in band-title caps, "N remaining" in 15px 600 tabular band-muted, and a right-aligned 44px exit (X line icon, band-muted, band-white on hover).
+- **Task board:** a board with a 44px Enamel Navy band (outlined Inbox plate with an inbox line icon, INBOX caps, "oldest first" hint in band-muted hidden on phones, right-aligned tabular count), then the title as the Task headline with its remarks line, 20px/16px padding (28px/24px from `sm`). The board sits inside a persistent `aria-live="polite"` region so each incoming task, and Inbox Zero, is announced. Each new task takes the fresh-row fade (200ms, opacity only); no other motion.
+- **Choice board:** one board, not four cards: a 4px-cornered 1px Rule Gray frame whose cells sit on a `gap-px` grid over Rule Gray, so the seams are the board's own rules. Each cell is a Board White button: 32px numeral plate, Choice name, and from `sm` a right-aligned key cap (24px, 1px border, 3px corners, 13px 600 tabular muted Narrow) holding the single digit; the hint below. Hover takes the quadrant Wash (see Colors); focus is an inset 2px ring. A 13px muted condensed caps line below the board reads "Press 1–4 to sort · Esc to exit" (from `sm` only).
+- **Inbox Zero board:** a 28rem board, centered text: 44px band with an outlined plate reading 0 and INBOX, then "Inbox zero" in condensed bold, "Every task has a quadrant." in muted 14px, and a primary "Back to workspace" button at 44px.
+- **Keyboard:** bare keys only. 1–4 assign Q1–Q4 and Esc exits to the workspace; auto-repeat, any Cmd/Ctrl/Alt combination, and keystrokes in inputs, textareas, selects, or contenteditable targets are ignored, so holding a key never empties the inbox and browser shortcuts stay intact.
+
 ### Task Row motion
 
 - **Depart (the one authored motion):** on completion the title strikes through, the row slides 1.5rem right and fades (160ms, `cubic-bezier(0.7, 0, 0.84, 0)`), then its grid track collapses to zero (160ms after a 140ms hold, `cubic-bezier(0.16, 1, 0.3, 1)`) so the rows below close up.
@@ -471,6 +520,8 @@ A quiet footer, not a board: a 1px top rule, a muted 13px condensed caps heading
 - **Do** label every deadline marker with the "deadline:" text; overdue adds the q1 wash and a triangle icon.
 - **Do** set red text on a q1 wash in Due Ink.
 - **Do** drop a timebox's time plate to muted once the block is past; yellow is for time still ahead or running.
+- **Do** lay quadrant choices out in matrix order (1 Do / 2 Schedule; 3 Delegate / 4 Delete), each with numeral plate, condensed caps name, and hint.
+- **Do** bind keyboard shortcuts to bare keys only: ignore auto-repeat, Cmd/Ctrl/Alt combinations, and keystrokes in editable fields.
 
 ### Don't:
 
@@ -483,3 +534,4 @@ A quiet footer, not a board: a 1px top rule, a muted 13px condensed caps heading
 - **Don't** mark NOW in yellow or red; NOW is ink.
 - **Don't** paint routines Q4 slate or any quadrant color.
 - **Don't** set q1 as the text color on a q1 wash; it fails AA on the tint.
+- **Don't** use translucent fills on cells inside a seamed `gap-px` board; the Rule Gray backing shows through. Mix opaque into Board White.

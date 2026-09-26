@@ -1,60 +1,32 @@
 "use client";
 
-import { SparklesIcon, XIcon } from "lucide-react";
+import { InboxIcon, XIcon } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect } from "react";
 
+import type { WorkspaceNotice } from "@/components/nav/app-shell";
 import { Button } from "@/components/ui/button";
+import { Plate } from "@/components/workspace/board";
+import { BrandMark } from "@/components/workspace/app-header";
 import type { QuadrantId } from "@/lib/data";
 import { useTasks, useUpdateTask } from "@/lib/hooks/use-tasks";
 import { useTasksRealtime } from "@/lib/hooks/use-tasks-realtime";
+import { QUADRANTS, formatDeadline, formatEst } from "@/lib/quadrants";
 import { triageQueue } from "@/lib/triage";
 import { cn } from "@/lib/utils";
 
-import type { WorkspaceNotice } from "@/components/nav/app-shell";
+// Hover wash per quadrant — fill only, the seams are shared (literal
+// classes for the Tailwind scan).
+const WASH: Record<number, string> = {
+  1: "hover:bg-[color-mix(in_oklab,var(--q1)_10%,var(--card))]",
+  2: "hover:bg-[color-mix(in_oklab,var(--q2)_10%,var(--card))]",
+  3: "hover:bg-[color-mix(in_oklab,var(--q3)_10%,var(--card))]",
+  4: "hover:bg-[color-mix(in_oklab,var(--q4)_10%,var(--card))]",
+};
 
-const CHOICES: {
-  quadrant: Exclude<QuadrantId, 0>;
-  key: string;
-  label: string;
-  hint: string;
-  classes: string;
-}[] = [
-  {
-    quadrant: 1,
-    key: "1",
-    label: "DO",
-    hint: "urgent + important",
-    classes:
-      "border-q1/70 bg-q1/30 text-white hover:bg-q1/50 [&_.key]:text-white [&_.hint]:text-white/75",
-  },
-  {
-    quadrant: 2,
-    key: "2",
-    label: "SCHEDULE",
-    hint: "important, not urgent",
-    classes:
-      "border-q2/70 bg-q2/30 text-white hover:bg-q2/50 [&_.key]:text-white [&_.hint]:text-white/75",
-  },
-  {
-    quadrant: 3,
-    key: "3",
-    label: "DELEGATE",
-    hint: "urgent, not important",
-    classes:
-      "border-q3/70 bg-q3/30 text-white hover:bg-q3/50 [&_.key]:text-white [&_.hint]:text-white/75",
-  },
-  {
-    quadrant: 4,
-    key: "4",
-    label: "DELETE",
-    hint: "neither",
-    classes:
-      "border-q4/70 bg-q4/30 text-white hover:bg-q4/50 [&_.key]:text-white [&_.hint]:text-white/75",
-  },
-];
-
+/** Triage (/triage, FR-M4): a sorting desk — one task on the board, four
+ *  platforms laid out as the matrix, one key or tap each. */
 export function TriageClient({ notice }: { notice: WorkspaceNotice }) {
   const router = useRouter();
   const tasksQuery = useTasks();
@@ -77,34 +49,59 @@ export function TriageClient({ notice }: { notice: WorkspaceNotice }) {
 
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
+      // Bare keys only: no auto-repeat (holding "4" must not empty the
+      // inbox), no browser shortcuts (Cmd/Ctrl+1), nothing typed in a field.
+      const target = e.target as HTMLElement | null;
+      if (
+        e.repeat ||
+        e.metaKey ||
+        e.ctrlKey ||
+        e.altKey ||
+        target?.isContentEditable ||
+        target?.matches("input, textarea, select")
+      ) {
+        return;
+      }
       if (e.key === "Escape") {
         router.push("/");
         return;
       }
-      const choice = CHOICES.find((c) => c.key === e.key);
-      if (choice) assign(choice.quadrant);
+      const quadrant = Number(e.key);
+      if (quadrant >= 1 && quadrant <= 4) {
+        assign(quadrant as Exclude<QuadrantId, 0>);
+      }
     }
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [assign, router]);
 
   return (
-    <main className="bg-band text-band-foreground flex min-h-dvh flex-col items-center justify-center p-6">
-      <Button
-        variant="ghost"
-        size="icon"
-        asChild
-        className="text-band-muted hover:text-band-foreground absolute top-5 right-6 min-h-11 min-w-11"
-      >
-        <Link href="/" aria-label="Exit triage">
-          <XIcon className="size-6" />
-        </Link>
-      </Button>
+    <div className="bg-background text-foreground flex min-h-dvh flex-col">
+      <header className="bg-band text-band-foreground shrink-0">
+        <div className="mx-auto flex h-14 max-w-5xl items-center gap-3 px-3 sm:px-5">
+          <BrandMark />
+          <h1 className="font-condensed text-[15px] font-bold tracking-[0.04em] uppercase">
+            Triage
+          </h1>
+          {current && (
+            <p className="font-condensed text-band-muted text-[15px] font-semibold tabular-nums">
+              {remaining} remaining
+            </p>
+          )}
+          <Link
+            href="/"
+            aria-label="Exit triage"
+            className="text-band-muted hover:text-band-foreground focus-visible:ring-band-foreground ml-auto grid min-h-11 min-w-11 place-items-center rounded-sm outline-none focus-visible:ring-2"
+          >
+            <XIcon className="size-5" />
+          </Link>
+        </div>
+      </header>
 
       {notice && (
         <p
           role="alert"
-          className="border-signal/40 bg-signal/10 text-signal absolute top-6 left-6 max-w-xs rounded-md border px-3 py-2 text-xs"
+          className="border-border bg-muted text-foreground border-b px-4 py-2 text-center text-xs"
         >
           {notice === "not-configured"
             ? "Supabase is not configured — triage needs real credentials in .env.local."
@@ -112,72 +109,159 @@ export function TriageClient({ notice }: { notice: WorkspaceNotice }) {
         </p>
       )}
 
-      {tasksQuery.isLoading ? (
-        <p className="text-band-muted text-sm">Loading inbox…</p>
-      ) : tasksQuery.isError ? (
-        <div className="text-center">
-          <p className="text-band-muted text-sm">
-            Couldn’t load tasks: {tasksQuery.error.message}
-          </p>
-          <Button
-            variant="outline"
-            className="text-band-foreground mt-4 min-h-11 border-white/30 bg-transparent hover:bg-white/10"
-            onClick={() => tasksQuery.refetch()}
-          >
-            Retry
-          </Button>
-        </div>
-      ) : !current ? (
-        <div className="flex flex-col items-center gap-4 text-center">
-          <span className="bg-q2/20 grid size-14 place-items-center rounded-[4px]">
-            <SparklesIcon className="text-q2 size-7" />
-          </span>
-          <div>
-            <h1 className="text-xl font-semibold tracking-tight">Inbox zero</h1>
-            <p className="text-band-muted mt-1 text-sm">
-              Everything has a home. That’s the whole game.
+      <main className="flex flex-1 flex-col items-center justify-start px-3 pt-3 pb-8 sm:justify-center sm:px-5 sm:pt-8">
+        {tasksQuery.isLoading ? (
+          <p className="text-muted-foreground text-sm">Loading inbox…</p>
+        ) : tasksQuery.isError ? (
+          <div className="text-center">
+            <p className="text-muted-foreground text-sm">
+              Couldn’t load tasks: {tasksQuery.error.message}
             </p>
+            <Button
+              variant="outline"
+              className="mt-4 min-h-11"
+              onClick={() => tasksQuery.refetch()}
+            >
+              Retry
+            </Button>
           </div>
-          <Button asChild className="min-h-11">
-            <Link href="/">Back to workspace</Link>
-          </Button>
-        </div>
-      ) : (
-        <>
-          <p className="text-band-muted mb-6 text-sm">
-            Inbox:{" "}
-            <span className="text-signal font-semibold">
-              {remaining} remaining
-            </span>
+        ) : (
+          <div className="w-full max-w-2xl">
+            {/* Persistent live region: the next task (or inbox zero) is
+                announced as it arrives. */}
+            <div aria-live="polite" aria-atomic="true">
+              {current ? (
+                <TaskOnBoard
+                  key={current.id}
+                  task={current}
+                  remaining={remaining}
+                />
+              ) : (
+                <InboxZero />
+              )}
+            </div>
+
+            {current && (
+              <>
+                {/* The four platforms as one seamed board, in matrix order. */}
+                <div className="bg-border mt-4 grid grid-cols-2 gap-px overflow-hidden rounded-[4px] border">
+                  {QUADRANTS.map((q) => (
+                    <button
+                      key={q.id}
+                      type="button"
+                      onClick={() => assign(q.id)}
+                      className={cn(
+                        "bg-card focus-visible:ring-ring flex min-h-24 flex-col items-start gap-2 p-3 text-left transition-colors outline-none focus-visible:ring-2 focus-visible:ring-inset sm:min-h-28 sm:p-4",
+                        WASH[q.id],
+                      )}
+                    >
+                      <span className="flex w-full items-center gap-2.5">
+                        <Plate className={cn("size-8 text-[19px]", q.dot)}>
+                          {q.id}
+                        </Plate>
+                        <span className="font-condensed text-lg font-bold tracking-[0.04em]">
+                          {q.label.toUpperCase()}
+                        </span>
+                        <kbd className="font-condensed text-muted-foreground ml-auto hidden h-6 min-w-6 rounded-[3px] border px-1 text-center text-[13px] leading-[22px] font-semibold tabular-nums sm:block">
+                          {q.id}
+                        </kbd>
+                      </span>
+                      <span className="text-muted-foreground text-[13px] leading-snug">
+                        {q.hint}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+
+                <p className="font-condensed text-muted-foreground mt-6 hidden text-center text-[13px] font-semibold tracking-[0.04em] uppercase sm:block">
+                  Press 1–4 to sort · Esc to exit
+                </p>
+              </>
+            )}
+          </div>
+        )}
+      </main>
+    </div>
+  );
+}
+
+/** The task under decision, set as one large departure-board row. */
+function TaskOnBoard({
+  task,
+  remaining,
+}: {
+  task: NonNullable<ReturnType<typeof triageQueue>[number]>;
+  remaining: number;
+}) {
+  const deadline = task.deadline ? formatDeadline(task.deadline) : null;
+  const est = formatEst(task.est_minutes);
+
+  return (
+    <section
+      aria-label="Task to sort"
+      className="bg-card task-row-enter overflow-hidden rounded-[4px] border"
+    >
+      <div className="bg-band text-band-foreground flex min-h-11 items-center gap-3 px-3">
+        <Plate className="text-band-foreground ring-1 ring-white/40 ring-inset">
+          <InboxIcon className="size-4" />
+        </Plate>
+        <span className="font-condensed text-[15px] font-bold tracking-[0.04em] uppercase">
+          Inbox
+        </span>
+        <span className="text-band-muted hidden text-xs sm:inline">
+          oldest first
+        </span>
+        <span
+          aria-hidden
+          className="font-condensed ml-auto text-lg font-semibold tabular-nums"
+        >
+          {remaining}
+        </span>
+      </div>
+      <div className="px-4 py-5 sm:px-6 sm:py-7">
+        <h2 className="text-[1.5rem] leading-tight font-semibold text-pretty sm:text-[1.75rem]">
+          {task.title}
+        </h2>
+        {(deadline || est) && (
+          <p className="text-muted-foreground mt-2 flex flex-wrap gap-x-3 text-sm">
+            {deadline && (
+              <span className={cn(deadline.urgent && "text-q1 font-semibold")}>
+                {deadline.label === "overdue"
+                  ? "Overdue"
+                  : `Due ${deadline.label}`}
+              </span>
+            )}
+            {est && <span className="tabular-nums">{est}</span>}
           </p>
+        )}
+      </div>
+    </section>
+  );
+}
 
-          <div className="bg-card text-card-foreground mb-10 w-full max-w-md rounded-[4px] px-8 py-6 text-center text-xl font-semibold shadow-[0_24px_48px_-16px_oklch(0_0_0/0.5)]">
-            {current.title}
-          </div>
-
-          <div className="grid w-full max-w-md grid-cols-2 gap-3">
-            {CHOICES.map((c) => (
-              <button
-                key={c.key}
-                type="button"
-                onClick={() => assign(c.quadrant)}
-                className={cn(
-                  "min-h-20 rounded-xl border p-4 text-left transition-colors",
-                  c.classes,
-                )}
-              >
-                <span className="key block text-xs font-bold">[{c.key}]</span>
-                <span className="block font-bold">{c.label}</span>
-                <span className="hint block text-xs">{c.hint}</span>
-              </button>
-            ))}
-          </div>
-
-          <p className="text-band-muted mt-8 text-xs">
-            desktop: press 1–4 · mobile: tap · Esc to exit
-          </p>
-        </>
-      )}
-    </main>
+function InboxZero() {
+  return (
+    <section
+      aria-label="Inbox zero"
+      className="bg-card mx-auto w-full max-w-md overflow-hidden rounded-[4px] border text-center"
+    >
+      <div className="bg-band text-band-foreground flex h-11 items-center gap-3 px-4">
+        <Plate className="text-band-foreground ring-1 ring-white/40 ring-inset">
+          0
+        </Plate>
+        <span className="font-condensed text-[15px] font-bold tracking-[0.04em] uppercase">
+          Inbox
+        </span>
+      </div>
+      <div className="px-6 py-8">
+        <h2 className="font-condensed text-3xl font-bold">Inbox zero</h2>
+        <p className="text-muted-foreground mt-2 text-sm">
+          Every task has a quadrant.
+        </p>
+        <Button asChild className="mt-6 min-h-11 px-5">
+          <Link href="/">Back to workspace</Link>
+        </Button>
+      </div>
+    </section>
   );
 }
