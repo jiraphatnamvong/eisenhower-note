@@ -42,8 +42,10 @@ flat seams, not shadows. UI work goes through the Impeccable skill
   data. Don't keep anything you care about in those accounts.
 - `e2e/dashboard.spec.ts` "due & overdue" computes "today" in UTC, so it
   fails before 07:00 in UTC+7. Known test bug, not an app bug.
-- Occasional login timeouts at `e2e/fixtures.ts:211` are a fixture flake
-  (a restarted worker tries an account that doesn't exist); they pass on retry.
+- Each parallel slot owns one account and one `e2e/.auth/worker-<n>.json`,
+  keyed by `parallelIndex` (never `workerIndex` / `TEST_WORKER_INDEX`, which
+  grows on worker restarts). The fixtures refuse to reuse, save, or wipe a
+  session that belongs to another slot's account.
 - Parallel mobile runs against `next dev` are slower and flakier than a
   production build; confirm a suspicious failure with `--retries=0 --workers=1`.
 
