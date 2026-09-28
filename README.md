@@ -4,7 +4,7 @@ An Eisenhower Decision Matrix + Calendar web app: decide **what** matters in
 the matrix, then commit **when** by giving the task a time slot on the
 calendar.
 
-**Live:** https://eisenhower-note.vercel.app · **Version:** v1.2 (2026-09-28)
+**Live:** https://eisenhower-note.vercel.app · **Version:** v1.3 (2026-09-28)
 
 ## Features
 

@@ -10,11 +10,13 @@ is in [`SPEC.md`](SPEC.md).
 | **v1.0** | 2026-09-06 | One workspace: matrix, triage, calendar with drag-to-timebox, routines, markdown task notes, weekly review, export.                                        |
 | **v1.1** | 2026-09-26 | Four pages (Matrix, Notes, Calendar, Dashboard), scheduling by picker, routines lane, manual reorder, forgot password, redesign.                           |
 | **v1.2** | 2026-09-28 | Trust and a simpler model: series end dates, End routine instead of Archive, restore-only import, live sync that works, accurate calendar file, new icons. |
+| **v1.3** | 2026-09-28 | Other quadrants make room while you drag a card in; link previews, favicon, robots.txt and sitemap; docs revamped.                                         |
 
-Live at https://eisenhower-note.vercel.app (Vercel + Supabase). Tags `v1.0`,
-`v1.1` and `v1.2` are on GitHub (`jiraphatnamvong/eisenhower-note`, private).
+Live at https://eisenhower-note.vercel.app (Vercel + Supabase). Tags `v1.0` to `v1.3` are on GitHub (`jiraphatnamvong/eisenhower-note`, private).
 
-## After v1.2 (2026-09-28)
+## v1.3 (2026-09-28)
+
+Released the same day as v1.2; no database changes.
 
 - **Fix:** dragging a card into another quadrant now makes room there while
   you drag (before, the target quadrant's cards stayed put and the card
