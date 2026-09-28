@@ -68,8 +68,10 @@ export function TodayBoard({
       {blocks.length === 0 && routines.length === 0 ? (
         <BoardEmpty>
           Nothing scheduled today — give a task a time from its{" "}
-          <span className="font-condensed font-semibold">--:--</span> cell on
-          the Matrix.
+          <span className="font-condensed font-semibold whitespace-nowrap">
+            --:--
+          </span>{" "}
+          cell on the Matrix.
         </BoardEmpty>
       ) : (
         <>

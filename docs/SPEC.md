@@ -40,8 +40,7 @@ what a user can do, this file changes in the same commit.
 - Sync with Google/Apple/Outlook calendars (export only).
 - Share anything with other people. Every account is private.
 
-**It gets some things wrong:** see [Known problems](#12-known-problems).
-The rest are small: see the list.
+**Known problems:** none at the moment (see [§12](#12-known-problems)).
 
 ---
 
@@ -351,10 +350,22 @@ On the Dashboard's **Export & backup** row. Files are named
 
 ## 12. Known problems
 
-Things that work incorrectly today, most serious first. The fixes are in
-[`OVERHAUL_PLAN.md`](OVERHAUL_PLAN.md). Numbers stay fixed so the plan can
-refer to them. Fixed so far: 1 (archived tasks vanishing), 2 (series ends guessed from the last edit), 3 (Remove future blocks hiding history), 4 (import overwriting), 8 (inconsistent tasks allowed), 5 (next week's slot showing --:--), 6 (Calendar, Notes not updating live), 7 (inaccurate calendar file) and 9 (picker opening with an error after 23:00).
+None known. The ten problems listed when this file was written
+(2026-09-28) have been fixed; [`OVERHAUL_PLAN.md`](OVERHAUL_PLAN.md) refers
+to them by number:
 
-| #   | Problem                                                                           |
-| --- | --------------------------------------------------------------------------------- |
-| 10  | **The installed app's theme colour** is still the old indigo (`app/manifest.ts`). |
+| #   | Was                                                               |
+| --- | ----------------------------------------------------------------- |
+| 1   | Archived tasks vanished for good                                  |
+| 2   | A done task's series ended at its "last changed" time             |
+| 3   | Remove future blocks hid past occurrences                         |
+| 4   | Import overwrote edits and wasn't all-or-nothing                  |
+| 5   | A task booked only for next week showed `--:--`                   |
+| 6   | Calendar and Notes didn't update live (live sync never delivered) |
+| 7   | The calendar file ignored series ends and shifted across DST      |
+| 8   | The database allowed inconsistent tasks                           |
+| 9   | After 23:00 the schedule picker opened with an error              |
+| 10  | The installed app still used the old indigo colour and "E" icon   |
+
+When something is found to work incorrectly, add it here with the next
+number.
