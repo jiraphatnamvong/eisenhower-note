@@ -80,8 +80,8 @@ accessibility audit clean, Lighthouse 95/100/100/100.
 | `0005_series_end_and_integrity.sql` | 2026-09-28 | `scheduled_blocks.repeat_until` / `updated_at`, end-series trigger, archived → done, ownership foreign keys, one policy per table |
 | `0006_simplify.sql`                 | 2026-09-28 | drop `tasks.type`, 'archived' status, tags, unused indexes; one-off blocks can't end; `import_backup()`                           |
 
-0001–0004 are applied to the production project. 0005 and 0006 are applied
-to the dev project only; they ship with v1.2 (see `OVERHAUL_PLAN.md`).
+All six are applied to production (0005 and 0006 with the v1.2 release,
+2026-09-28) and recorded in `supabase_migrations.schema_migrations`.
 
 ## Retired documents
 

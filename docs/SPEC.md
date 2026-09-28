@@ -1,7 +1,6 @@
 # Eisenhower Note — What It Does
 
-A description of the app **as it is on `main`** (v1.1 plus the v1.2 work
-merged so far; checked against the code on 2026-09-28). It is the only description of behaviour: if the code changes
+A description of the app **as it is today** (v1.2, released 2026-09-28). It is the only description of behaviour: if the code changes
 what a user can do, this file changes in the same commit.
 
 - What we're going to change next → [`OVERHAUL_PLAN.md`](OVERHAUL_PLAN.md)
