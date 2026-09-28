@@ -8,7 +8,7 @@ results shown are the real output.
 | File                        | What it is                                                                      |
 | --------------------------- | ------------------------------------------------------------------------------- |
 | [`../SPEC.md`](../SPEC.md)  | What the app _does_ with these tables, what it can't do, and its known problems |
-| [`schema.sql`](schema.sql)  | The whole database in one commented script (migrations 0001–0004 combined)      |
+| [`schema.sql`](schema.sql)  | The whole database in one commented script (migrations 0001–0006 combined)      |
 | `supabase/migrations/*.sql` | The **source of truth**: what actually ran on the real project, in order        |
 | `src/lib/data/*.ts`         | The only app code that reads or writes the database                             |
 | `src/lib/data/types.ts`     | TypeScript shapes that mirror each table                                        |
@@ -28,11 +28,11 @@ results shown are the real output.
 5. [`scheduled_blocks`](#5-scheduled_blocks)
 6. [`task_completions`](#6-task_completions)
 7. [`notes`](#7-notes)
-8. [`tags` and `task_tags`](#8-tags-and-task_tags)
-9. [Indexes](#9-indexes)
-10. [The `updated_at` trigger](#10-the-updated_at-trigger)
-11. [Row Level Security](#11-row-level-security-rls)
-12. [Realtime](#12-realtime)
+8. [Indexes](#8-indexes)
+9. [Triggers](#9-triggers)
+10. [Row Level Security](#10-row-level-security-rls)
+11. [Realtime](#11-realtime)
+12. [Restoring a backup: `import_backup`](#12-restoring-a-backup-import_backup)
 13. [Try to break it](#13-try-to-break-it)
 14. [Known weaknesses and how to fix them](#14-known-weaknesses-and-how-to-fix-them)
 15. [Practising without Supabase](#15-practising-without-supabase)
@@ -49,24 +49,21 @@ through the tables:
    `quadrant = 0`, which means _inbox_.
 2. You sort it into "Do" (urgent and important). Its `quadrant` changes to `1`.
 3. You book Monday 9:00–10:30 for it. A row goes into **`scheduled_blocks`**.
-4. You finish it. Its `status` changes to `'done'`.
+4. You finish it. Its `status` changes to `'done'`. If it had a repeating
+   slot, the database ends that series at this moment.
 
-A **routine** such as "Meditate" is also a row in `tasks`, but with
-`type = 'routine'`. It never becomes `done`. Instead, each day you tick it, one
-row goes into **`task_completions`**.
+A **routine** such as "Meditate" is also a row in `tasks`: one whose
+`repeats` is `'daily'` or `'weekly'` instead of `'none'`. You don't finish it;
+you tick it each day, and each tick is one row in **`task_completions`**.
 
-**`notes`** stands on its own. **`tags`** and **`task_tags`** exist but no
-screen uses them yet.
+**`notes`** stands on its own.
 
 ```mermaid
 erDiagram
     AUTH_USERS ||--o{ TASKS : owns
     AUTH_USERS ||--o{ NOTES : owns
-    AUTH_USERS ||--o{ TAGS : owns
     TASKS ||--o{ SCHEDULED_BLOCKS : "booked into"
     TASKS ||--o{ TASK_COMPLETIONS : "ticked on (routines)"
-    TASKS ||--o{ TASK_TAGS : has
-    TAGS  ||--o{ TASK_TAGS : "applied via"
 
     TASKS {
         uuid id PK
@@ -77,8 +74,7 @@ erDiagram
         task_status status
         date deadline
         smallint est_minutes
-        text type "task | routine"
-        recurrence_rule repeats
+        recurrence_rule repeats "none = task, else routine"
         float8 position
         timestamptz created_at
         timestamptz updated_at
@@ -90,7 +86,9 @@ erDiagram
         timestamptz start_at
         timestamptz end_at
         recurrence_rule recurrence
+        timestamptz repeat_until "series end, null = forever"
         timestamptz created_at
+        timestamptz updated_at
     }
     TASK_COMPLETIONS {
         uuid id PK
@@ -107,16 +105,6 @@ erDiagram
         timestamptz created_at
         timestamptz updated_at
     }
-    TAGS {
-        uuid id PK
-        uuid user_id FK
-        text name
-        text color
-    }
-    TASK_TAGS {
-        uuid task_id PK,FK
-        uuid tag_id PK,FK
-    }
 ```
 
 `||--o{` reads as "one … to zero or more …". For example, one task can have
@@ -126,21 +114,21 @@ zero or more scheduled blocks.
 
 ## 2. Concepts you need first
 
-| Concept                     | One-line meaning                                                                                            | Where it shows up here                                   |
-| --------------------------- | ----------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
-| **Primary key (PK)**        | The column that uniquely identifies a row                                                                   | `id` on every table; `(task_id, tag_id)` on `task_tags`  |
-| **UUID**                    | A random 128-bit ID such as `a0000000-…-0001`. It can be created anywhere without asking the database first | `default gen_random_uuid()`                              |
-| **Foreign key (FK)**        | "This value must exist in that other table"                                                                 | `scheduled_blocks.task_id → tasks.id`                    |
-| **`on delete cascade`**     | When the parent row is deleted, delete the child rows too                                                   | Deleting a task deletes its blocks and ticks             |
-| **`check` constraint**      | A yes/no rule every row must pass                                                                           | `quadrant between 0 and 4`                               |
-| **`unique` constraint**     | No two rows may share this value (or combination of values)                                                 | One tick per routine per day                             |
-| **Enum**                    | A type that only allows a fixed list of words                                                               | `task_status`: `open`, `in_progress`, `done`, `archived` |
-| **`default`**               | The value Postgres fills in when you leave the column out                                                   | `status` defaults to `'open'`                            |
-| **`null`**                  | "No value". `not null` forbids it                                                                           | `deadline` may be null; `title` may not                  |
-| **Index**                   | A sorted lookup structure that makes searches fast                                                          | [Section 9](#9-indexes)                                  |
-| **Trigger**                 | A function Postgres runs by itself when a row changes                                                       | [Section 10](#10-the-updated_at-trigger)                 |
-| **RLS**                     | Row Level Security: per-row rules about who can see or change what                                          | [Section 11](#11-row-level-security-rls)                 |
-| **`date` vs `timestamptz`** | `date` is a calendar day. `timestamptz` is an exact moment, stored in UTC                                   | `deadline` is a date; `start_at` is a timestamptz        |
+| Concept                     | One-line meaning                                                                                            | Where it shows up here                                      |
+| --------------------------- | ----------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| **Primary key (PK)**        | The column that uniquely identifies a row                                                                   | `id` on every table                                         |
+| **UUID**                    | A random 128-bit ID such as `a0000000-…-0001`. It can be created anywhere without asking the database first | `default gen_random_uuid()`                                 |
+| **Foreign key (FK)**        | "This value must exist in that other table"                                                                 | `scheduled_blocks (task_id, user_id) → tasks (id, user_id)` |
+| **`on delete cascade`**     | When the parent row is deleted, delete the child rows too                                                   | Deleting a task deletes its blocks and ticks                |
+| **`check` constraint**      | A yes/no rule every row must pass                                                                           | `quadrant between 0 and 4`                                  |
+| **`unique` constraint**     | No two rows may share this value (or combination of values)                                                 | One tick per routine per day                                |
+| **Enum**                    | A type that only allows a fixed list of words                                                               | `task_status`: `open`, `in_progress`, `done`                |
+| **`default`**               | The value Postgres fills in when you leave the column out                                                   | `status` defaults to `'open'`                               |
+| **`null`**                  | "No value". `not null` forbids it                                                                           | `deadline` may be null; `title` may not                     |
+| **Index**                   | A sorted lookup structure that makes searches fast                                                          | [Section 8](#8-indexes)                                     |
+| **Trigger**                 | A function Postgres runs by itself when a row changes                                                       | [Section 9](#9-triggers)                                    |
+| **RLS**                     | Row Level Security: per-row rules about who can see or change what                                          | [Section 10](#10-row-level-security-rls)                    |
+| **`date` vs `timestamptz`** | `date` is a calendar day. `timestamptz` is an exact moment, stored in UTC                                   | `deadline` is a date; `start_at` is a timestamptz           |
 
 **Normalization** in one sentence: store each fact in exactly one place. The
 task's title lives only in `tasks`. A block stores `task_id` and gets the title
@@ -150,14 +138,14 @@ by _joining_, so renaming the task never leaves a stale copy behind.
 
 ## 3. Sample data used in this guide
 
-There are two users. **Alice** (`aaaaaaaa-…-0001`) has tasks, routines, a
-note, and a tag. **Bob** (`bbbbbbbb-…-0002`) has one task; he's there to show
-that users can't see each other's data.
+There are two users. **Alice** (`aaaaaaaa-…-0001`) has tasks, routines and a
+note. **Bob** (`bbbbbbbb-…-0002`) has one task; he's there to show that users
+can't see each other's data.
 
 In the Supabase SQL editor you run as the `postgres` admin role. That role
 skips RLS, and `auth.uid()` is null there, so the examples set `user_id`
 explicitly. The app never sends `user_id`; Postgres fills it in (see
-[section 11](#11-row-level-security-rls)).
+[section 10](#10-row-level-security-rls)).
 
 > **On a real Supabase project,** first create two users under
 > **Authentication → Users → Add user**. Then replace the two user IDs below
@@ -170,10 +158,10 @@ insert into public.tasks (id, user_id, title, quadrant, deadline, est_minutes, p
   ('a0000000-0000-0000-0000-000000000002', 'aaaaaaaa-0000-0000-0000-000000000001', 'Plan Q4 goals',     2, null,         60, 2048),
   ('a0000000-0000-0000-0000-000000000003', 'aaaaaaaa-0000-0000-0000-000000000001', 'Reply to landlord', 0, null,       null, 3072);
 
--- Alice: two routines
-insert into public.tasks (id, user_id, title, quadrant, type, repeats, position) values
-  ('a0000000-0000-0000-0000-000000000004', 'aaaaaaaa-0000-0000-0000-000000000001', 'Meditate',      2, 'routine', 'daily',  4096),
-  ('a0000000-0000-0000-0000-000000000005', 'aaaaaaaa-0000-0000-0000-000000000001', 'Weekly review', 2, 'routine', 'weekly', 5120);
+-- Alice: two routines (a routine is a task that repeats)
+insert into public.tasks (id, user_id, title, quadrant, repeats, position) values
+  ('a0000000-0000-0000-0000-000000000004', 'aaaaaaaa-0000-0000-0000-000000000001', 'Meditate',      2, 'daily',  4096),
+  ('a0000000-0000-0000-0000-000000000005', 'aaaaaaaa-0000-0000-0000-000000000001', 'Weekly review', 2, 'weekly', 5120);
 
 -- Alice: a one-off slot and a daily series
 insert into public.scheduled_blocks (task_id, user_id, start_at, end_at, recurrence) values
@@ -185,13 +173,9 @@ insert into public.task_completions (task_id, user_id, occurrence_date) values
   ('a0000000-0000-0000-0000-000000000004', 'aaaaaaaa-0000-0000-0000-000000000001', '2026-09-25'),
   ('a0000000-0000-0000-0000-000000000004', 'aaaaaaaa-0000-0000-0000-000000000001', '2026-09-26');
 
--- Alice: a note, a tag, and the tag applied to the tax task
+-- Alice: a note
 insert into public.notes (user_id, title, content_md) values
   ('aaaaaaaa-0000-0000-0000-000000000001', 'Tax documents', E'- [ ] payslips\n- [x] bank statement');
-insert into public.tags (id, user_id, name, color) values
-  ('c0000000-0000-0000-0000-000000000001', 'aaaaaaaa-0000-0000-0000-000000000001', 'money', '#d33');
-insert into public.task_tags (task_id, tag_id) values
-  ('a0000000-0000-0000-0000-000000000001', 'c0000000-0000-0000-0000-000000000001');
 
 -- Bob: one task
 insert into public.tasks (id, user_id, title, quadrant) values
@@ -208,29 +192,34 @@ Two small SQL tricks appear above:
 ## 4. `tasks`
 
 **What it is for:** every card on the Matrix page, both one-off tasks and
-routines. It is the center of the schema; almost every other table points at
-it.
+routines. It is the center of the schema; every other table except `notes`
+points at it.
 
 ### Columns
 
-| Column                      | Type               | Rule / default                                    | Meaning                                                                       |
-| --------------------------- | ------------------ | ------------------------------------------------- | ----------------------------------------------------------------------------- |
-| `id`                        | uuid               | PK, random                                        | The task's identity                                                           |
-| `user_id`                   | uuid               | not null, default `auth.uid()`, FK → `auth.users` | Owner                                                                         |
-| `title`                     | text               | not null, not blank                               | What the card says                                                            |
-| `notes_md`                  | text               | nullable                                          | Markdown body shown in the task sheet (it can hold checklists)                |
-| `quadrant`                  | smallint           | 0–4, default 0                                    | **0 = Inbox**, 1 = Do, 2 = Schedule, 3 = Delegate, 4 = Delete                 |
-| `status`                    | `task_status` enum | default `'open'`                                  | `open` → `in_progress` → `done`; `archived` hides it everywhere except export |
-| `deadline`                  | date               | nullable                                          | Due day (no time of day)                                                      |
-| `est_minutes`               | smallint           | null or > 0                                       | Time estimate; the schedule picker uses it as the default length              |
-| `type`                      | text               | `'task'` or `'routine'`                           | See below                                                                     |
-| `repeats`                   | `recurrence_rule`  | default `'none'`                                  | How often a routine repeats                                                   |
-| `position`                  | float8             | default 0                                         | Manual order inside a quadrant (drag to reorder)                              |
-| `created_at` / `updated_at` | timestamptz        | `now()`; trigger keeps `updated_at` fresh         | Bookkeeping                                                                   |
+| Column                      | Type               | Rule / default                                    | Meaning                                                           |
+| --------------------------- | ------------------ | ------------------------------------------------- | ----------------------------------------------------------------- |
+| `id`                        | uuid               | PK, random                                        | The task's identity                                               |
+| `user_id`                   | uuid               | not null, default `auth.uid()`, FK → `auth.users` | Owner                                                             |
+| `title`                     | text               | not null, not blank                               | What the card says                                                |
+| `notes_md`                  | text               | nullable                                          | Markdown body shown in the task sheet (it can hold checklists)    |
+| `quadrant`                  | smallint           | 0–4, default 0                                    | **0 = Inbox**, 1 = Do, 2 = Schedule, 3 = Delegate, 4 = Delete     |
+| `status`                    | `task_status` enum | default `'open'`                                  | `open` → `in_progress` → `done`                                   |
+| `deadline`                  | date               | nullable                                          | Due day (no time of day)                                          |
+| `est_minutes`               | smallint           | null or > 0                                       | Time estimate; the schedule picker uses it as the default length  |
+| `repeats`                   | `recurrence_rule`  | default `'none'`                                  | `'none'` = a one-off task; `'daily'` / `'weekly'` = a **routine** |
+| `position`                  | float8             | default 0                                         | Manual order inside a quadrant (drag to reorder)                  |
+| `created_at` / `updated_at` | timestamptz        | `now()`; trigger keeps `updated_at` fresh         | Bookkeeping                                                       |
 
-**Rule that spans two columns:** `routines_must_repeat` says
-`type = 'task' or repeats <> 'none'`. A routine that never repeats would make no
-sense, so the database refuses it.
+**What makes a routine:** nothing but `repeats`. There's no separate "type"
+column that could disagree with it, so a "routine that never repeats" can't
+exist. Ending a routine sets its `status` to `'done'`, like finishing a task;
+the app then shows it as "Ended".
+
+**One more rule:** `unique (id, user_id)`, named `tasks_id_user_id_key`. It
+looks pointless, since `id` alone is already unique, but it lets
+`scheduled_blocks` and `task_completions` point at the _pair_. See
+[section 5](#a-block-belongs-to-its-tasks-owner).
 
 ### Why is `position` a decimal?
 
@@ -263,7 +252,7 @@ select quadrant, title, status, position
 from public.tasks
 where user_id = 'aaaaaaaa-0000-0000-0000-000000000001'
   and status in ('open', 'in_progress')
-  and type = 'task'
+  and repeats = 'none'
 order by quadrant, position;
 ```
 
@@ -273,8 +262,8 @@ order by quadrant, position;
 | 1        | Finish tax return | open   | 1024     |
 | 2        | Plan Q4 goals     | open   | 2048     |
 
-(The app actually loads every non-archived task in one query and does this
-split in the browser; the SQL shows the same rule.)
+(The app actually loads every task in one query and does this split in the
+browser; the SQL shows the same rule.)
 
 **Dashboard, "Due & overdue":** anything overdue, plus anything due today
 or in the next 6 days, that isn't finished. Subtracting two `date`s gives a
@@ -285,7 +274,7 @@ select title, deadline, deadline - date '2026-09-26' as days_left
 from public.tasks
 where user_id = 'aaaaaaaa-0000-0000-0000-000000000001'
   and deadline < date '2026-09-26' + 7
-  and status not in ('done', 'archived')
+  and status <> 'done'
 order by deadline;
 ```
 
@@ -293,12 +282,12 @@ order by deadline;
 | ----------------- | ---------- | --------- |
 | Finish tax return | 2026-09-30 | 4         |
 
-**How many tasks are in each quadrant** (`group by` + `count`):
+**How many unfinished tasks are in each quadrant** (`group by` + `count`):
 
 ```sql
 select quadrant, count(*)
 from public.tasks
-where user_id = 'aaaaaaaa-0000-0000-0000-000000000001' and status <> 'archived'
+where user_id = 'aaaaaaaa-0000-0000-0000-000000000001' and status <> 'done'
 group by quadrant
 order by quadrant;
 ```
@@ -319,22 +308,20 @@ The app doesn't write SQL. It uses supabase-js, which sends HTTP requests to
 client
   .from("tasks")
   .select("*")
-  .neq("status", "archived")
-  .order("position")
-  .order("created_at");
+  .order("position", { ascending: true })
+  .order("created_at", { ascending: true });
 ```
 
 becomes roughly:
 
 ```sql
 select * from tasks
-where status <> 'archived'           -- .neq
 order by position, created_at;       -- .order
--- …plus "and user_id = auth.uid()", added silently by RLS
+-- …plus "where user_id = auth.uid()", added silently by RLS
 ```
 
 Notice that the app **never filters by `user_id`**. RLS adds that filter for
-it. See [section 11](#11-row-level-security-rls).
+it. See [section 10](#10-row-level-security-rls).
 
 ### Worth knowing
 
@@ -342,18 +329,14 @@ it. See [section 11](#11-row-level-security-rls).
   of day and no time zone. The app builds dates from the user's _local_
   calendar. Using `toISOString()` in JavaScript would be a bug: it converts to
   UTC, which can be a different day.
-- **`archived` is the app's "soft delete".** The row stays, but the app
-  never loads it again: only export sees it (see
-  [SPEC problem 1](../SPEC.md#12-known-problems)). Real deletion (`delete from tasks`) also removes the
-  task's blocks and ticks, because of the cascades.
-- **`updated_at` also marks when a task was finished.** When a task with a
-  _recurring_ block is marked done or archived, the calendar stops repeating
-  that block at the task's `updated_at` (`src/lib/calendar.ts`, `expandBlocks`).
-  A side effect: editing a finished task later (say, fixing a typo) moves
-  `updated_at` forward. Any occurrences between the old and new times then
-  reappear on the calendar. A dedicated `completed_at` column would avoid this.
-  For **archived** tasks it doesn't even get that far: the calendar never
-  loads them, so their series never stop (SPEC problems 1 and 2).
+- **`done` is as far as a task goes.** A done task leaves the Matrix but stays
+  in the database: search finds it and it can be reopened. Real deletion
+  (`delete from tasks`) is permanent and also removes the task's blocks and
+  ticks, because of the cascades.
+- **`updated_at` is just "last changed".** It says nothing about when a task
+  was finished. When a series ends is stored on the block itself
+  (`scheduled_blocks.repeat_until`), so editing a done task later doesn't
+  bring old occurrences back.
 
 ---
 
@@ -364,20 +347,22 @@ slots on the Calendar page. One task can have many blocks.
 
 ### Columns
 
-| Column                | Type              | Rule                     | Meaning                                                        |
-| --------------------- | ----------------- | ------------------------ | -------------------------------------------------------------- |
-| `id`                  | uuid              | PK                       | The block's identity                                           |
-| `task_id`             | uuid              | FK → `tasks.id`, cascade | The task this slot is for                                      |
-| `user_id`             | uuid              | default `auth.uid()`     | Owner (copied here so RLS and indexes don't need a join)       |
-| `start_at` / `end_at` | timestamptz       | `end_at > start_at`      | The exact moments the slot starts and ends                     |
-| `recurrence`          | `recurrence_rule` | default `'none'`         | `daily` / `weekly` makes this one row stand for a whole series |
-| `created_at`          | timestamptz       | `now()`                  | Bookkeeping                                                    |
+| Column                      | Type              | Rule                                               | Meaning                                                        |
+| --------------------------- | ----------------- | -------------------------------------------------- | -------------------------------------------------------------- |
+| `id`                        | uuid              | PK                                                 | The block's identity                                           |
+| `task_id`                   | uuid              | FK with `user_id` → `tasks (id, user_id)`, cascade | The task this slot is for                                      |
+| `user_id`                   | uuid              | default `auth.uid()`                               | Owner (copied here so RLS and indexes don't need a join)       |
+| `start_at` / `end_at`       | timestamptz       | `end_at > start_at`                                | The exact moments the slot starts and ends                     |
+| `recurrence`                | `recurrence_rule` | default `'none'`                                   | `daily` / `weekly` makes this one row stand for a whole series |
+| `repeat_until`              | timestamptz       | nullable; only allowed when `recurrence <> 'none'` | The moment a series stops. Null = it goes on forever           |
+| `created_at` / `updated_at` | timestamptz       | `now()`; trigger keeps `updated_at` fresh          | Bookkeeping                                                    |
 
 ### One row, many occurrences
 
 A daily block starting 2026-09-21 07:00 is **one row**. The database doesn't
 store Tuesday's, Wednesday's, and later occurrences. The browser works them
-out from `start_at` and `recurrence` (`src/lib/calendar.ts`, `expandBlocks`).
+out from `start_at` and `recurrence`, and stops at `repeat_until`
+(`src/lib/calendar.ts`, `expandBlocks`).
 
 - **Pro:** a series that never ends costs one row.
 - **Con:** SQL alone can't answer "what's on Thursday?", because recurring
@@ -409,6 +394,28 @@ together with no gaps and no overlaps, so a block starting exactly at midnight
 on 2026-10-05 belongs to next week, not this one. Use this pattern for every
 time range.
 
+### When a series ends
+
+You never set `repeat_until` by hand. When a task is marked done (or a
+routine ended), a trigger sets it to that moment on each of the task's
+series that is still running (see [section 9](#9-triggers)). Occurrences
+before it stay on the calendar; none appear after it. Reopening the task
+leaves `repeat_until` alone: the app offers **Resume**, which adds a _new_
+block starting today (`src/lib/series.ts`).
+
+The rule `repeat_until_only_on_series` says
+`recurrence <> 'none' or repeat_until is null`: a one-off block has nothing
+to end, so it can't have an end date.
+
+### A block belongs to its task's owner
+
+The foreign key here covers **two columns**: `(task_id, user_id)` must match
+a task's `(id, user_id)`. So a block can only point at a task that exists
+_and_ belongs to the same account. A plain `task_id → tasks.id` key would
+only check the first half, and foreign-key checks ignore RLS, so Bob could
+have booked a slot on Alice's task if he knew its ID. With the pair, he gets
+an error ([section 10](#ownership-across-tables) shows it).
+
 ### Cascade in action
 
 ```sql
@@ -421,8 +428,8 @@ where task_id = 'a0000000-0000-0000-0000-000000000002';
 | ----- |
 | 0     |
 
-The block went with the task. The reverse isn't true: "unlink" in the app
-(`unlinkBlock`) deletes only the block and keeps the task.
+The block went with the task. The reverse isn't true: removing a slot in the
+app (`unlinkBlock`) deletes only the block and keeps the task.
 
 ### Worth knowing
 
@@ -433,7 +440,8 @@ The block went with the task. The reverse isn't true: "unlink" in the app
 - **Recurrence is stored in two places.** There's `tasks.repeats` (the
   routine's cadence) and `scheduled_blocks.recurrence` (the slot's cadence).
   The schedule picker pre-fills one from the other, but nothing forces them to
-  match. A weekly routine could end up with a daily slot.
+  match. A weekly routine can have a daily slot; that's allowed on purpose
+  (see [SPEC §4](../SPEC.md#4-routines)).
 
 ---
 
@@ -444,13 +452,16 @@ The block went with the task. The reverse isn't true: "unlink" in the app
 
 ### Columns
 
-| Column            | Type        | Rule                               | Meaning                     |
-| ----------------- | ----------- | ---------------------------------- | --------------------------- |
-| `id`              | uuid        | PK                                 | Row identity                |
-| `task_id`         | uuid        | FK → `tasks.id`, cascade           | Which routine               |
-| `user_id`         | uuid        | default `auth.uid()`               | Owner                       |
-| `occurrence_date` | date        | **unique together with `task_id`** | Which local day it was done |
-| `created_at`      | timestamptz | `now()`                            | When the tick was made      |
+| Column            | Type        | Rule                                               | Meaning                     |
+| ----------------- | ----------- | -------------------------------------------------- | --------------------------- |
+| `id`              | uuid        | PK                                                 | Row identity                |
+| `task_id`         | uuid        | FK with `user_id` → `tasks (id, user_id)`, cascade | Which routine               |
+| `user_id`         | uuid        | default `auth.uid()`                               | Owner                       |
+| `occurrence_date` | date        | **unique together with `task_id`**                 | Which local day it was done |
+| `created_at`      | timestamptz | `now()`                                            | When the tick was made      |
+
+The foreign key works just like the one on `scheduled_blocks`: a tick belongs
+to the same account as its routine.
 
 ### Why not a `done` flag on the task?
 
@@ -488,7 +499,7 @@ from public.tasks t
 left join public.task_completions c
   on c.task_id = t.id and c.occurrence_date = '2026-09-26'
 where t.user_id = 'aaaaaaaa-0000-0000-0000-000000000001'
-  and t.type = 'routine';
+  and t.repeats <> 'none';
 ```
 
 | title         | done_today |
@@ -539,95 +550,59 @@ stays the same.
 
 ---
 
-## 8. `tags` and `task_tags`
+## 8. Indexes
 
-**What they are for:** labels such as "money" or "work". One task can have many
-tags, and one tag can be on many tasks. That's a **many-to-many** relationship,
-and it always needs a third table, a _join table_: `task_tags`.
+Without an index, finding "Alice's blocks this week" means reading every
+row in `scheduled_blocks`. An index is a sorted copy of some columns that
+points back at the rows. It works like the index at the back of a book.
 
-No screen uses tags yet (see `src/lib/data/tags.ts`). `tags` rows are
-included in the JSON export, but `task_tags` rows are **not**, so which task
-has which tag is lost in an export/import round trip (the overhaul drops tags entirely).
+| Index                               | Columns                      | Serves                                                 |
+| ----------------------------------- | ---------------------------- | ------------------------------------------------------ |
+| `scheduled_blocks_user_start_idx`   | `(user_id, start_at)`        | Calendar week or month                                 |
+| `scheduled_blocks_task_idx`         | `(task_id)`                  | A task's slots (task sheet); finding blocks to cascade |
+| `task_completions_user_date_idx`    | `(user_id, occurrence_date)` | Routine ticks for a date range                         |
+| `notes_user_updated_idx`            | `(user_id, updated_at desc)` | Notes list, newest first                               |
+| _(automatic)_ every PK and `unique` |                              | Lookups by `id`; the "one tick per day" check          |
 
-### `tags`
+`tasks` has no index beyond its primary key and `unique (id, user_id)`. The
+app loads all of a user's tasks at once and sorts them into quadrants in the
+browser, so an index on `quadrant` or `deadline` would never be used.
 
-| Column    | Type | Rule                                                     |
-| --------- | ---- | -------------------------------------------------------- |
-| `id`      | uuid | PK                                                       |
-| `user_id` | uuid | default `auth.uid()`                                     |
-| `name`    | text | not blank; **unique per user**: `unique (user_id, name)` |
-| `color`   | text | nullable                                                 |
+**Foreign keys don't index themselves.** Postgres creates indexes for primary
+keys and `unique` constraints, but **not** for foreign-key columns. That's
+why `scheduled_blocks (task_id)` has its own index: without it, every task
+delete would read the whole blocks table to find what to cascade to.
+`task_completions.task_id` doesn't need one, because its
+`unique (task_id, occurrence_date)` index already starts with `task_id`.
 
-Because uniqueness is on `(user_id, name)` rather than `name` alone, Alice and
-Bob can each have a "money" tag. Alice can't have two.
-
-### `task_tags`
-
-| Column    | Type | Rule                         |
-| --------- | ---- | ---------------------------- |
-| `task_id` | uuid | FK → `tasks.id`, cascade     |
-| `tag_id`  | uuid | FK → `tags.id`, cascade      |
-|           |      | **PK = `(task_id, tag_id)`** |
-
-There's no `id` column: the pair _is_ the identity, and it can't repeat. There's
-also no `user_id`. The RLS policies look up ownership through the task (see
-[section 11](#11-row-level-security-rls)).
-
-**Tasks with their tags** (two joins across the bridge):
-
-```sql
-select t.title, g.name as tag
-from public.tasks t
-join public.task_tags tt on tt.task_id = t.id
-join public.tags g      on g.id = tt.tag_id;
-```
-
-| title             | tag   |
-| ----------------- | ----- |
-| Finish tax return | money |
-
----
-
-## 9. Indexes
-
-Without an index, finding "Alice's tasks in quadrant 2" means reading every
-row in `tasks`. An index is a sorted copy of some columns that points back at
-the rows. It works like the index at the back of a book.
-
-| Index                               | Columns                       | Serves                                        |
-| ----------------------------------- | ----------------------------- | --------------------------------------------- |
-| `tasks_user_quadrant_status_idx`    | `(user_id, quadrant, status)` | Nothing today (see below)                     |
-| `tasks_user_deadline_idx`           | `(user_id, deadline)`         | Nothing today (see below)                     |
-| `scheduled_blocks_user_start_idx`   | `(user_id, start_at)`         | Calendar week or month                        |
-| `task_completions_user_date_idx`    | `(user_id, occurrence_date)`  | Routine ticks for a date range                |
-| `notes_user_updated_idx`            | `(user_id, updated_at desc)`  | Notes list, newest first                      |
-| _(automatic)_ every PK and `unique` |                               | Lookups by `id`; the "one tick per day" check |
-
-The two `tasks` indexes were designed for per-quadrant and per-deadline
-queries, but the app loads all of a user's tasks at once and filters in the
-browser, so no query uses them. They are cheap to keep and would matter if
-those queries moved to the database.
-
-**Column order matters.** An index on `(user_id, quadrant, status)` is like a
-phone book sorted by last name, then first name. It helps
-`where user_id = …` and `where user_id = … and quadrant = …`. It does _not_
-help `where quadrant = 2` on its own, just as a phone book can't quickly find
-everyone called "Sam". Every index here starts with `user_id` because RLS adds
+**Column order matters.** An index on `(user_id, start_at)` is like a phone
+book sorted by last name, then first name. It helps `where user_id = …` and
+`where user_id = … and start_at >= …`. It does _not_ help
+`where start_at >= …` on its own, just as a phone book can't quickly find
+everyone called "Sam". Most indexes here start with `user_id` because RLS adds
 `user_id = …` to every query.
 
 **Checking whether an index is used:** put `explain` in front of a query.
 
 ```sql
-explain select * from public.scheduled_blocks where user_id = '…' and start_at >= '2026-09-28';
+explain select * from public.scheduled_blocks
+where user_id = 'aaaaaaaa-0000-0000-0000-000000000001' and start_at >= '2026-09-28';
 ```
 
-On a tiny table Postgres often chooses `Seq Scan` (read everything) even when
-an index exists. Reading 10 rows directly is faster than looking them up in an
+On the sample data the plan starts with
+`Index Scan using scheduled_blocks_user_start_idx on scheduled_blocks`. On a
+tiny table that has been analysed, though, Postgres often chooses `Seq Scan`
+(read everything) even when an index exists. Reading 10 rows directly is faster than looking them up in an
 index first. Indexes pay off as tables grow.
 
 ---
 
-## 10. The `updated_at` trigger
+## 9. Triggers
+
+A trigger is a function Postgres runs by itself when something happens to a
+row. There are two jobs here that the app never has to remember.
+
+### `updated_at`
 
 ```sql
 create or replace function public.set_updated_at() returns trigger language plpgsql as $$
@@ -642,8 +617,9 @@ create trigger tasks_set_updated_at
   for each row execute function public.set_updated_at();
 ```
 
-Every `update` on `tasks` or `notes` stamps the current time, whether or not
-the app remembered to. Test it:
+The same trigger is on `scheduled_blocks` and `notes`, so every `update` on
+those three tables stamps the current time, whether or not the app remembered
+to. Test it:
 
 ```sql
 update public.tasks set quadrant = 2 where id = 'a0000000-0000-0000-0000-000000000003'
@@ -655,11 +631,69 @@ returning updated_at > created_at as updated_at_moved;
 | true             |
 
 `before update` lets the function change the row before it's written.
-`after update` triggers can only react to the change.
+`after update` triggers can only react to the change, which is exactly what
+the next one does.
+
+### Ending a series when its task is done
+
+```sql
+create function public.end_series_when_done() returns trigger language plpgsql as $$
+begin
+  update public.scheduled_blocks
+     set repeat_until = now()
+   where task_id = new.id
+     and recurrence <> 'none'
+     and repeat_until is null;       -- a series that already ended keeps its end
+  return null;
+end;
+$$;
+
+create trigger tasks_end_series_when_done
+  after update of status on public.tasks
+  for each row
+  when (new.status = 'done' and old.status is distinct from 'done')
+  execute function public.end_series_when_done();
+```
+
+Two details make it fire only when it should:
+
+- **`after update of status`** only fires when the statement sets `status`.
+  Renaming a task doesn't touch its series.
+- **`when (…)`** narrows that to "just became done". Saving a task that was
+  already done does nothing.
+
+Because this lives in the database, every client and every import follows the
+same rule. Watch it: Alice ends "Meditate", then renames it.
+
+```sql
+update public.tasks set status = 'done' where id = 'a0000000-0000-0000-0000-000000000004';
+update public.tasks set title = 'Meditate (old)' where id = 'a0000000-0000-0000-0000-000000000004';
+
+select b.recurrence,
+       b.repeat_until is not null     as ended,
+       b.repeat_until = b.updated_at  as block_stamped_too,
+       t.updated_at > b.repeat_until  as task_changed_since
+from public.scheduled_blocks b
+join public.tasks t on t.id = b.task_id
+where b.task_id = 'a0000000-0000-0000-0000-000000000004';
+```
+
+| recurrence | ended | block_stamped_too | task_changed_since |
+| ---------- | ----- | ----------------- | ------------------ |
+| daily      | true  | true              | true               |
+
+- `ended`: the first update ended the series.
+- `block_stamped_too`: the trigger's own `update` on the block fired the
+  block's `updated_at` trigger in the same transaction, so both hold the same
+  moment.
+- `task_changed_since`: the task changed after its series ended, and the end
+  didn't move. (Before `repeat_until` existed, the app ended a series at the
+  task's `updated_at`, so an edit like this brought occurrences back. That was
+  SPEC known problem 2.)
 
 ---
 
-## 11. Row Level Security (RLS)
+## 10. Row Level Security (RLS)
 
 This is the most important section for a Supabase app.
 
@@ -670,29 +704,32 @@ running `select * from tasks` and seeing Alice's tasks?
 **The answer:** RLS. When it's enabled on a table, **every query is filtered by
 that table's policies**. With no policies, nothing gets through.
 
+Every table has one policy, called `"own rows"`:
+
 ```sql
 alter table public.tasks enable row level security;
 
-create policy "tasks select own" on public.tasks
-  for select using (user_id = auth.uid());
-create policy "tasks insert own" on public.tasks
-  for insert with check (user_id = auth.uid());
-create policy "tasks update own" on public.tasks
-  for update using (user_id = auth.uid()) with check (user_id = auth.uid());
-create policy "tasks delete own" on public.tasks
-  for delete using (user_id = auth.uid());
+create policy "own rows" on public.tasks for all to authenticated
+  using (user_id = (select auth.uid()))
+  with check (user_id = (select auth.uid()));
 ```
 
 - **`auth.uid()`** is the signed-in user's ID. Supabase reads it from the
   login token on each request.
+- **`for all`** covers `select`, `insert`, `update` and `delete` in one
+  policy.
+- **`to authenticated`** means it only applies to signed-in requests. A
+  signed-out visitor (the `anon` role) matches no policy, so sees nothing.
 - **`using (…)`** decides which _existing_ rows you can see, update, or delete.
   Rows that fail it simply don't exist for you.
 - **`with check (…)`** decides whether a _new or changed_ row may be saved.
-  Failing it is an error.
-
-Note that `update` has both clauses. `using` stops you editing someone else's
-row. `with check` stops you giving your own row away by setting its `user_id`
-to someone else.
+  Failing it is an error. On an `update` both apply: `using` stops you
+  editing someone else's row, and `with check` stops you giving your own row
+  away by setting its `user_id` to someone else.
+- **`(select auth.uid())`** instead of plain `auth.uid()`: wrapped in a
+  subquery, Postgres works the ID out once per query instead of once for
+  every row it checks. At this app's size you won't notice, but it's
+  Supabase's own advice and a good habit.
 
 ### Watch it work: be Bob for a moment
 
@@ -722,30 +759,34 @@ rollback;
 This is why the app's data functions never filter by `user_id`. The database
 already does it for them.
 
-### The `task_tags` special case
+### Ownership across tables
 
-`task_tags` has no `user_id` column, so its policies ask _"is the task
-mine?"_ with a subquery:
+A policy only looks at the row's own `user_id`. So could Bob book a slot, in
+his own name, on Alice's task? The composite foreign key from
+[section 5](#a-block-belongs-to-its-tasks-owner) says no:
 
 ```sql
-create policy "task_tags insert own" on public.task_tags
-  for insert with check (
-    exists (select 1 from public.tasks t where t.id = task_id and t.user_id = auth.uid())
-  );
+begin;
+set local role authenticated;
+select set_config('request.jwt.claim.sub', 'bbbbbbbb-0000-0000-0000-000000000002', true);  -- "I am Bob"
+
+insert into public.scheduled_blocks (task_id, start_at, end_at)
+values ('a0000000-0000-0000-0000-000000000001', '2026-09-29 09:00+00', '2026-09-29 10:00+00');
+
+rollback;
 ```
 
-When Bob tries to tag Alice's task, he gets _new row violates row-level
-security policy for table "task_tags"_. The `scheduled_blocks` and
-`task_completions` policies don't have this check. See
-[weakness 1](#1-blocks-and-ticks-can-point-at-another-users-task) for what
-that allows.
+**Error:** _insert or update on table "scheduled_blocks" violates foreign key
+constraint "scheduled_blocks_task_owner_fkey"_. The block's `user_id` is Bob,
+the task's is Alice, so the pair doesn't exist in `tasks`. `task_completions`
+has the same protection.
 
 > ⚠️ The **`service_role` key** skips RLS entirely, just like the SQL editor
 > does. It must never go in the app or the repo.
 
 ---
 
-## 12. Realtime
+## 11. Realtime
 
 ```sql
 alter publication supabase_realtime add table public.tasks;
@@ -757,12 +798,81 @@ connected browsers. When you move a task on your laptop, your phone hears about
 it and refreshes within a second or two. RLS still applies: each browser only
 receives rows its user is allowed to see.
 
-Published tables: `tasks`, `scheduled_blocks`, `task_completions`, `notes`.
-Tags aren't published, since nothing displays them yet.
+Published tables: all four, `tasks`, `scheduled_blocks`, `task_completions`
+and `notes`.
 
 Publishing is only half of it; a page must also subscribe. The app listens to
 all four tables on every signed-in page (`src/lib/hooks/use-realtime-sync.ts`,
 mounted in the app shell).
+
+---
+
+## 12. Restoring a backup: `import_backup`
+
+**Import JSON** on the Dashboard hands the whole backup file to one database
+function:
+
+```ts
+client.rpc("import_backup", { payload }); // src/lib/data/export.ts
+```
+
+A function call runs as **one transaction**, so the restore is all or
+nothing: if any row is invalid, nothing is written. The rules
+([SPEC §10](../SPEC.md#10-export-and-import)):
+
+- **Add, never overwrite.** Each insert ends in `on conflict do nothing`, so a
+  row whose `id` already exists is skipped. Importing the same file twice
+  adds nothing the second time.
+- **Everything goes to you.** `user_id` isn't read from the file; the column
+  default (`auth.uid()`) fills it in.
+- **Slots and ticks need their task.** They're joined to `tasks`, and RLS
+  only lets the function see _your_ tasks, so a slot for someone else's task
+  is skipped.
+- **Old files still work.** A version 1 file's `'archived'` becomes `'done'`,
+  and its `type` and tags are ignored.
+
+It is `security invoker`: it runs with the caller's rights, so RLS applies
+exactly as if the app had sent each row itself. Only signed-in users may call
+it (`grant execute … to authenticated`).
+
+Alice restores a small file. One task is already hers, one is new; one slot is
+for the new task, the other for Bob's task:
+
+```sql
+begin;
+set local role authenticated;
+select set_config('request.jwt.claim.sub', 'aaaaaaaa-0000-0000-0000-000000000001', true);  -- "I am Alice"
+
+select public.import_backup('{
+  "version": 2,
+  "tasks": [
+    {"id": "a0000000-0000-0000-0000-000000000001", "title": "Finish tax return (old copy)"},
+    {"id": "a0000000-0000-0000-0000-000000000009", "title": "Book dentist", "quadrant": 2}
+  ],
+  "scheduled_blocks": [
+    {"id": "d0000000-0000-0000-0000-000000000001", "task_id": "a0000000-0000-0000-0000-000000000009",
+     "start_at": "2026-10-01 08:00+00", "end_at": "2026-10-01 08:30+00"},
+    {"id": "d0000000-0000-0000-0000-000000000002", "task_id": "b0000000-0000-0000-0000-000000000001",
+     "start_at": "2026-10-01 09:00+00", "end_at": "2026-10-01 10:00+00"}
+  ]
+}') as result;
+
+select title from public.tasks where id = 'a0000000-0000-0000-0000-000000000001';
+
+rollback;
+```
+
+| result                                                                                                                                                                       |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `{"notes": {"added": 0, "skipped": 0}, "tasks": {"added": 1, "skipped": 1}, "scheduled_blocks": {"added": 1, "skipped": 1}, "task_completions": {"added": 0, "skipped": 0}}` |
+
+| title             |
+| ----------------- |
+| Finish tax return |
+
+The existing task kept its title; the old copy in the file was skipped. The
+app turns the counts into "Added 1 task and 1 slot. 2 items were already here
+or had no matching task."
 
 ---
 
@@ -771,18 +881,18 @@ mounted in the app shell).
 Each of these is refused by the database itself, whatever the app does. The
 error messages are the real ones:
 
-| Attempt                                             | Error                                                           | Rule that stopped it                 |
-| --------------------------------------------------- | --------------------------------------------------------------- | ------------------------------------ |
-| Task titled `'   '`                                 | violates check constraint `tasks_title_check`                   | `length(trim(title)) > 0`            |
-| `quadrant = 7`                                      | violates check constraint `tasks_quadrant_check`                | `between 0 and 4`                    |
-| `type = 'routine'` with no `repeats`                | violates check constraint `routines_must_repeat`                | Routines must repeat                 |
-| `status = 'finished'`                               | invalid input value for enum `task_status`                      | Enum only allows 4 words             |
-| Block ending before it starts                       | violates check constraint `scheduled_blocks_check`              | `end_at > start_at`                  |
-| Ticking a routine twice on one day (plain insert)   | duplicate key … `task_completions_task_id_occurrence_date_key`  | `unique (task_id, occurrence_date)`  |
-| Alice's second "money" tag                          | duplicate key … `tags_user_id_name_key`                         | `unique (user_id, name)`             |
-| Bob's "money" tag                                   | ✅ **allowed**                                                  | Uniqueness is per user               |
-| Block for a task ID that doesn't exist              | violates foreign key constraint `scheduled_blocks_task_id_fkey` | FK                                   |
-| Task inserted from the SQL editor without `user_id` | null value in column `user_id` violates not-null                | `auth.uid()` is null outside the app |
+| Attempt                                             | Error                                                                | Rule that stopped it                 |
+| --------------------------------------------------- | -------------------------------------------------------------------- | ------------------------------------ |
+| Task titled `'   '`                                 | violates check constraint `tasks_title_check`                        | `length(trim(title)) > 0`            |
+| `quadrant = 7`                                      | violates check constraint `tasks_quadrant_check`                     | `between 0 and 4`                    |
+| `status = 'archived'`                               | invalid input value for enum `task_status`                           | Enum only allows 3 words             |
+| `repeats = 'monthly'`                               | invalid input value for enum `recurrence_rule`                       | Enum only allows 3 words             |
+| Block ending before it starts                       | violates check constraint `scheduled_blocks_check`                   | `end_at > start_at`                  |
+| One-off block with a `repeat_until`                 | violates check constraint `repeat_until_only_on_series`              | Only a series can end                |
+| Ticking a routine twice on one day (plain insert)   | duplicate key … `task_completions_task_id_occurrence_date_key`       | `unique (task_id, occurrence_date)`  |
+| Block for a task ID that doesn't exist              | violates foreign key constraint `scheduled_blocks_task_owner_fkey`   | FK                                   |
+| Alice's tick on Bob's task (admin role, no RLS)     | violates foreign key constraint `task_completions_task_owner_fkey`   | Composite FK: owner must match       |
+| Task inserted from the SQL editor without `user_id` | null value in column `user_id` of relation `tasks` violates not-null | `auth.uid()` is null outside the app |
 
 **Why enforce rules in the database when the app already validates?** Because
 the database is the last line of defense. The app might have a bug, a second
@@ -790,64 +900,33 @@ client might be written later, or someone might edit data by hand. Rules in
 the schema hold in every case.
 
 **How Postgres names constraints:** an unnamed rule gets an automatic name
-(`tasks_title_check`, `tags_user_id_name_key`). Naming it yourself
-(`constraint routines_must_repeat check …`) makes the error easier to read.
+(`tasks_title_check`, `task_completions_task_id_occurrence_date_key`). Naming
+it yourself (`constraint repeat_until_only_on_series check …`) makes the error
+easier to read.
 
 ---
 
 ## 14. Known weaknesses and how to fix them
 
-The schema is solid for a single-user app. These are the real gaps in the
-database itself. Gaps in the app's _logic_ around it (archived tasks, where a
-series ends, tags) are listed in
-[SPEC known problems](../SPEC.md#12-known-problems), and the planned fixes in [`OVERHAUL_PLAN.md`](../OVERHAUL_PLAN.md). They make
-good exercises, and every snippet below was tested. **None of this has been
-applied to the real project.** To apply a fix for real, add it as a new
-migration (`supabase/migrations/0005_….sql`).
+The schema is solid for a single-user app. Gaps in the app's _behaviour_ are
+listed in [SPEC known problems](../SPEC.md#12-known-problems) (none at the
+moment), and planned changes in [`OVERHAUL_PLAN.md`](../OVERHAUL_PLAN.md).
 
-### 1. Blocks and ticks can point at another user's task
+### Fixed in migration 0005
 
-The insert policy on `scheduled_blocks` only checks `user_id = auth.uid()`.
-It doesn't check that `task_id` belongs to you, and foreign-key checks ignore
-RLS. So with Bob signed in:
+Earlier versions of this guide listed four database gaps. Migration
+`0005_series_end_and_integrity.sql` fixed all of them:
 
-```sql
-insert into public.scheduled_blocks (task_id, start_at, end_at)
-values ('a0000000-0000-0000-0000-000000000001', '2026-09-29 09:00+00', '2026-09-29 10:00+00');
--- ✅ succeeds: Bob now owns a block that points at ALICE's task
-```
+| Was                                                | Now                                                                                         |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| A block or tick could point at another user's task | Composite foreign keys ([section 5](#a-block-belongs-to-its-tasks-owner))                   |
+| No index on `scheduled_blocks.task_id`             | `scheduled_blocks_task_idx` ([section 8](#8-indexes))                                       |
+| Policies called `auth.uid()` once per row          | One policy per table using `(select auth.uid())` ([section 10](#10-row-level-security-rls)) |
+| `scheduled_blocks` had no `updated_at`             | Column plus trigger ([section 9](#9-triggers))                                              |
 
-Bob still can't _read_ Alice's task, and he'd need to know its random UUID. So
-this is low-risk, but the data is now inconsistent: the block's owner and its
-task's owner differ. `task_completions` has the same gap.
-
-**Fix:** a _composite_ foreign key. It says the pair `(task_id, user_id)` must
-exist together in `tasks`, so a block's owner must be the task's owner:
-
-```sql
-begin;
--- A composite FK needs a unique target. (id alone is already unique, so this always succeeds.)
-alter table public.tasks
-  add constraint tasks_id_user_id_key unique (id, user_id);
-
-alter table public.scheduled_blocks
-  drop constraint scheduled_blocks_task_id_fkey,
-  add constraint scheduled_blocks_task_owner_fkey
-    foreign key (task_id, user_id) references public.tasks (id, user_id) on delete cascade;
-
-alter table public.task_completions
-  drop constraint task_completions_task_id_fkey,
-  add constraint task_completions_task_owner_fkey
-    foreign key (task_id, user_id) references public.tasks (id, user_id) on delete cascade;
-commit;
-```
-
-After the fix, Bob's insert fails with _violates foreign key constraint
-`scheduled_blocks_task_owner_fkey`_. Blocks on his own tasks still work, and
-cascades still work.
-
-If mismatched rows already exist, adding the constraint fails. Find them
-first:
+The composite foreign keys can only be added if every existing block and tick
+already belongs to its task's owner, so 0005 checks first and stops with a
+message pointing here if any don't. This finds the rows to fix or delete:
 
 ```sql
 select 'block' as kind, b.id from public.scheduled_blocks b join public.tasks t on t.id = b.task_id where b.user_id <> t.user_id
@@ -855,53 +934,51 @@ union all
 select 'tick', c.id from public.task_completions c join public.tasks t on t.id = c.task_id where c.user_id <> t.user_id;
 ```
 
-### 2. Missing indexes on foreign-key columns
+On a database built from `schema.sql` it returns no rows, and it can't
+return any: the foreign keys forbid such rows.
 
-Postgres creates indexes for primary keys, but **not** for foreign-key
-columns. `scheduled_blocks.task_id` is used by `listTaskBlocks` (the task
-sheet), and by every task delete to find the blocks to cascade. `task_tags.tag_id`
-is used when a tag is deleted.
+### Still open
 
-```sql
-create index scheduled_blocks_task_idx on public.scheduled_blocks (task_id);
-create index task_tags_tag_idx        on public.task_tags (tag_id);
-```
+These remain. They make good exercises, and every snippet below was tested.
+**None of this has been applied to the real project.** To apply a fix for
+real, add it as a new migration (`supabase/migrations/0007_….sql`).
 
-(`task_completions.task_id` is already covered: its `unique (task_id, occurrence_date)`
-index starts with `task_id`.)
+#### 1. Ticks aren't limited to routines
 
-### 3. RLS calls `auth.uid()` once per row
-
-`using (user_id = auth.uid())` can run the function once for every row it
-checks. Wrapping it in a subquery lets Postgres run it once per query instead.
-This is Supabase's own advice:
+Nothing stops a `task_completions` row for a one-off task
+(`repeats = 'none'`). The app never writes one, but the database would accept
+it. A `check` constraint can't look at another table, so a real fix would be
+a trigger. To find any such rows:
 
 ```sql
-drop policy "tasks select own" on public.tasks;
-create policy "tasks select own" on public.tasks
-  for select using (user_id = (select auth.uid()));
--- …same pattern for every policy on every table
+select c.id, t.title
+from public.task_completions c
+join public.tasks t on t.id = c.task_id
+where t.repeats = 'none';
 ```
 
-At this app's size you won't notice the difference, but it's a good habit.
+On the sample data this returns no rows.
 
-### 4. `scheduled_blocks` has no `updated_at`
+#### 2. Text has no length limit
 
-Blocks do get edited (`setBlockRecurrence`), but nothing records when:
+`title`, `notes_md` and `content_md` accept any amount of text, and the app's
+inputs don't limit it either, so one row could hold megabytes. A generous cap
+is one line per column:
 
 ```sql
-alter table public.scheduled_blocks add column updated_at timestamptz not null default now();
-create trigger scheduled_blocks_set_updated_at
-  before update on public.scheduled_blocks
-  for each row execute function public.set_updated_at();
+alter table public.tasks add constraint tasks_title_length check (length(title) <= 500);
 ```
+
+After that, a 501-character title fails with _violates check constraint
+"tasks_title_length"_.
 
 ### About that generic "database-design" checklist
 
 Some generic advice doesn't fit here, and it's worth knowing why:
 
-- **"Add a `deleted_at` column for soft deletes."** `status = 'archived'`
-  already does this job.
+- **"Add a `deleted_at` column for soft deletes."** Finished work isn't
+  deleted: `status = 'done'` keeps it, findable and reopenable. **Delete** in
+  the app is meant to be permanent (it asks first).
 - **"Use `CREATE INDEX CONCURRENTLY`."** Supabase runs each migration inside a
   transaction, and `CONCURRENTLY` isn't allowed in one. It only matters for
   huge, busy tables anyway.
@@ -914,7 +991,7 @@ Some generic advice doesn't fit here, and it's worth knowing why:
 
 ## 15. Practising without Supabase
 
-`schema.sql` needs three things Supabase provides. You can fake them on any
+`schema.sql` needs a few things Supabase provides. You can fake them on any
 plain Postgres (a local install, Docker `postgres:16`, or
 [PGlite](https://pglite.dev) in Node). Run this **before** `schema.sql`:
 
@@ -929,6 +1006,7 @@ create role authenticated nologin;
 grant usage on schema auth, public to authenticated;
 grant execute on function auth.uid() to authenticated;
 alter default privileges in schema public grant all on tables to authenticated;
+alter default privileges in schema public grant execute on functions to authenticated;
 
 insert into auth.users values
   ('aaaaaaaa-0000-0000-0000-000000000001', 'alice@example.com'),
@@ -937,7 +1015,9 @@ insert into auth.users values
 
 The order is: stub → `schema.sql` → the sample data in
 [section 3](#3-sample-data-used-in-this-guide) → any example in this guide.
-This is exactly how the examples here were tested.
+This is exactly how the examples here were tested. The database tests in
+`supabase/tests/` use the same stand-in, but run the migrations instead of
+`schema.sql`.
 
 ---
 
@@ -953,8 +1033,8 @@ where table_schema = 'public'
 order by table_name, ordinal_position;
 
 -- Every RLS policy
-select tablename, policyname, cmd, qual as using_expr, with_check
-from pg_policies where schemaname = 'public' order by tablename, cmd;
+select tablename, policyname, cmd, roles, qual as using_expr, with_check
+from pg_policies where schemaname = 'public' order by tablename;
 
 -- Every index
 select tablename, indexname, indexdef
@@ -963,6 +1043,11 @@ from pg_indexes where schemaname = 'public' order by tablename;
 -- Every constraint (PK, FK, unique, check)
 select conrelid::regclass as table_name, conname, pg_get_constraintdef(oid)
 from pg_constraint where connamespace = 'public'::regnamespace
+order by 1, 2;
+
+-- Every trigger
+select tgrelid::regclass as table_name, tgname, pg_get_triggerdef(oid)
+from pg_trigger where not tgisinternal
 order by 1, 2;
 
 -- Row counts
