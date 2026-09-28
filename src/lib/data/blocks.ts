@@ -28,6 +28,23 @@ export async function listBlocks(
   return (data ?? []) as Block[];
 }
 
+/**
+ * Every block starting at or after `from`, plus every series: enough to
+ * find each task's next slot however far ahead it is (Matrix time cells).
+ */
+export async function listUpcomingBlocks(
+  from: Date,
+  client: SupabaseClient = createClient(),
+): Promise<Block[]> {
+  const { data, error } = await client
+    .from("scheduled_blocks")
+    .select("*")
+    .or(`start_at.gte.${from.toISOString()},recurrence.neq.none`)
+    .order("start_at", { ascending: true });
+  if (error) throw new Error(error.message);
+  return (data ?? []) as Block[];
+}
+
 export async function scheduleTask(
   taskId: string,
   start: Date,

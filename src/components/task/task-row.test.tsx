@@ -25,7 +25,7 @@ vi.mock("@/lib/data", async (importOriginal) => {
 
 // The week's blocks are irrelevant to these tests.
 vi.mock("@/lib/hooks/use-blocks", () => ({
-  useBlocks: () => ({ data: [] }),
+  useUpcomingBlocks: () => ({ data: [] }),
 }));
 
 // Completion hooks mocked: routine check-offs are asserted via the spy.

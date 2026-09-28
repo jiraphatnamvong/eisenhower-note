@@ -6,6 +6,7 @@ import { format } from "date-fns";
 import {
   listBlocks,
   listTaskBlocks,
+  listUpcomingBlocks,
   scheduleTask,
   unlinkBlock,
 } from "@/lib/data";
@@ -16,12 +17,23 @@ export const blockKeys = {
   week: (weekStart: Date, days = 7) =>
     ["blocks", format(weekStart, "yyyy-MM-dd"), days] as const,
   task: (taskId: string) => ["blocks", "task", taskId] as const,
+  upcoming: (from: Date) =>
+    ["blocks", "upcoming", format(from, "yyyy-MM-dd")] as const,
 };
 
 export function useBlocks(weekStart: Date, days = 7) {
   return useQuery({
     queryKey: blockKeys.week(weekStart, days),
     queryFn: () => listBlocks(weekStart, days),
+    retry: 1,
+  });
+}
+
+/** Blocks from `from` onward plus every series (Matrix time cells). */
+export function useUpcomingBlocks(from: Date) {
+  return useQuery({
+    queryKey: blockKeys.upcoming(from),
+    queryFn: () => listUpcomingBlocks(from),
     retry: 1,
   });
 }

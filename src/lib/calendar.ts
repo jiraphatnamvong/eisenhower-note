@@ -219,44 +219,90 @@ export function blockTimeRange(start: Date, end: Date): string {
 }
 
 /**
- * Short badge text for a task's next scheduled slot (e.g. "Tue 9:00"), or
- * null when unscheduled. "Next" means the first occurrence at/after today —
- * a recurring block whose slot already passed this week rolls to the next
- * one (hence the 14-day expansion). A one-off block from earlier this week
+ * When a block next occurs at or after `from`, or null if it never does
+ * again (a past one-off, or a series that has ended).
+ */
+export function nextOccurrence(block: Block, from: Date): Date | null {
+  const start = new Date(block.start_at);
+  if (block.recurrence === "none") return start >= from ? start : null;
+  // A daily or weekly series occurs within any 8-day window it spans;
+  // expandBlocks also stops at repeat_until.
+  const [first] = expandBlocks(
+    [block],
+    start > from ? start : from,
+    addDays(start > from ? start : from, 8),
+  );
+  return first?.occurrenceStart ?? null;
+}
+
+const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const MONTHS = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
+];
+
+/**
+ * Short badge text for a task's next scheduled slot, or null when it has
+ * none: "Tue 9:00" within the next 6 days, "Oct 6 9:00" further out (so a
+ * weekday never means next week). A one-off block from earlier this week
  * still shows its (past) slot rather than vanishing.
+ *
+ * `blocks` must include every block from `weekStart` onward plus all series
+ * (useUpcomingBlocks), or later slots are missed.
  */
 export function scheduledLabel(
   taskId: string,
   blocks: Block[],
-  rangeStart: Date,
+  weekStart: Date,
   now: Date = new Date(),
 ): string | null {
-  return scheduledLabels(blocks, rangeStart, now).get(taskId) ?? null;
+  return scheduledLabels(blocks, weekStart, now).get(taskId) ?? null;
 }
 
-/** `scheduledLabel` for every task at once: one expansion of the blocks
- *  instead of one per task (the matrix renders a row per task). */
+/** `scheduledLabel` for every task at once (the matrix renders a row per
+ *  task). */
 export function scheduledLabels(
   blocks: Block[],
-  rangeStart: Date,
+  weekStart: Date,
   now: Date = new Date(),
 ): Map<string, string> {
-  const todayStart = new Date(now);
-  todayStart.setHours(0, 0, 0, 0);
-  const first = new Map<string, ExpandedBlock>();
-  const next = new Map<string, ExpandedBlock>();
-  for (const b of expandBlocks(blocks, rangeStart, addDays(rangeStart, 14))) {
-    if (!first.has(b.task_id)) first.set(b.task_id, b);
-    if (!next.has(b.task_id) && b.occurrenceStart >= todayStart) {
-      next.set(b.task_id, b);
+  const todayStart = startOfDay(now);
+  const upcoming = new Map<string, Date>();
+  const pastThisWeek = new Map<string, Date>();
+  for (const block of blocks) {
+    const next = nextOccurrence(block, todayStart);
+    if (next) {
+      const current = upcoming.get(block.task_id);
+      if (!current || next < current) upcoming.set(block.task_id, next);
+      continue;
+    }
+    const start = new Date(block.start_at);
+    if (block.recurrence === "none" && start >= weekStart) {
+      const current = pastThisWeek.get(block.task_id);
+      if (!current || start < current) pastThisWeek.set(block.task_id, start);
     }
   }
-  const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+  const soon = addDays(todayStart, 7);
   const labels = new Map<string, string>();
-  for (const [taskId, b] of first) {
-    const d = (next.get(taskId) ?? b).occurrenceStart;
+  for (const taskId of new Set([...upcoming.keys(), ...pastThisWeek.keys()])) {
+    const d = upcoming.get(taskId) ?? pastThisWeek.get(taskId)!;
+    const day =
+      d < soon
+        ? WEEKDAYS[d.getDay()]
+        : `${MONTHS[d.getMonth()]} ${d.getDate()}`;
     const minutes = String(d.getMinutes()).padStart(2, "0");
-    labels.set(taskId, `${days[d.getDay()]} ${d.getHours()}:${minutes}`);
+    labels.set(taskId, `${day} ${d.getHours()}:${minutes}`);
   }
   return labels;
 }

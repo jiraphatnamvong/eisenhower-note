@@ -208,6 +208,84 @@ describe("scheduledLabel", () => {
     );
     expect(label).toBe("Tue 9:00");
   });
+
+  const MON = new Date("2026-09-07T00:00:00");
+
+  it("shows a slot booked only for later weeks, with its date", () => {
+    // Regression: only this week's one-off blocks used to count, so a task
+    // booked for next week looked unscheduled.
+    const label = scheduledLabel(
+      "t1",
+      [
+        block({
+          start_at: "2026-09-15T09:00:00",
+          end_at: "2026-09-15T10:00:00",
+        }),
+      ],
+      MON,
+      new Date("2026-09-07T08:00:00"),
+    );
+    expect(label).toBe("Sep 15 9:00");
+  });
+
+  it("uses the weekday for anything in the next 6 days, even next week", () => {
+    const label = scheduledLabel(
+      "t1",
+      [
+        block({
+          start_at: "2026-09-14T09:00:00",
+          end_at: "2026-09-14T10:00:00",
+        }),
+      ],
+      MON,
+      new Date("2026-09-12T08:00:00"), // Saturday
+    );
+    expect(label).toBe("Mon 9:00");
+  });
+
+  it("picks the earliest upcoming slot among several", () => {
+    const label = scheduledLabel(
+      "t1",
+      [
+        block({ id: "later", start_at: "2026-09-30T09:00:00" }),
+        block({
+          id: "weekly",
+          recurrence: "weekly",
+          start_at: "2026-08-06T14:30:00", // a Thursday
+          end_at: "2026-08-06T15:00:00",
+        }),
+      ],
+      MON,
+      new Date("2026-09-08T08:00:00"), // Tuesday
+    );
+    expect(label).toBe("Thu 14:30");
+  });
+
+  it("shows a series that hasn't started yet at its first date", () => {
+    const label = scheduledLabel(
+      "t1",
+      [block({ recurrence: "daily", start_at: "2026-10-01T07:00:00" })],
+      MON,
+      new Date("2026-09-07T08:00:00"),
+    );
+    expect(label).toBe("Oct 1 7:00");
+  });
+
+  it("forgets a series that has ended", () => {
+    const label = scheduledLabel(
+      "t1",
+      [
+        block({
+          recurrence: "daily",
+          start_at: "2026-08-01T07:00:00",
+          repeat_until: "2026-09-01T00:00:00",
+        }),
+      ],
+      MON,
+      new Date("2026-09-07T08:00:00"),
+    );
+    expect(label).toBeNull();
+  });
 });
 
 describe("blockTimeRange", () => {

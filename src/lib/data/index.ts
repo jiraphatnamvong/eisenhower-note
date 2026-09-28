@@ -9,6 +9,7 @@ export {
 } from "./tasks";
 export {
   listBlocks,
+  listUpcomingBlocks,
   listAllBlocks,
   scheduleTask,
   unlinkBlock,

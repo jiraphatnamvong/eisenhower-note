@@ -41,8 +41,8 @@ what a user can do, this file changes in the same commit.
 - Share anything with other people. Every account is private.
 
 **It gets some things wrong:** see [Known problems](#12-known-problems).
-The worst: a task booked only for next week looks unscheduled on the Matrix,
-and the Calendar and Notes pages don't update live from other devices.
+The worst: the Calendar and Notes pages don't update live from other
+devices, and the calendar file (.ics) exports repeating slots inaccurately.
 
 ---
 
@@ -142,8 +142,8 @@ changed" time (`updated_at`).
 - **Triage** (`/triage`, via the yellow **Triage** button that shows while the
   Inbox has tasks): one Inbox task at a time, oldest first. Press **1–4** or
   tap a quadrant; **Esc** or ✕ to leave. Ends with "Inbox zero".
-- See each task's **next slot** in its time cell (e.g. "Tue 9:00"), or
-  `--:--` if it has none.
+- See each task's **next slot** in its time cell: "Tue 9:00" if it's within
+  the next 6 days, "Oct 6 9:00" if later, or `--:--` if it has none.
 
 ### Can't
 
@@ -151,8 +151,6 @@ changed" time (`updated_at`).
   lane. Routines always sit in their lane, never in a quadrant or triage.
 - Skip a task in triage.
 - Get warnings for other quadrants.
-- Rely on the time cell for slots beyond this week: a task booked only for
-  next week shows `--:--` (problem 5).
 
 ---
 
@@ -355,13 +353,10 @@ On the Dashboard's **Export & backup** row. Files are named
 
 Things that work incorrectly today, most serious first. The fixes are in
 [`OVERHAUL_PLAN.md`](OVERHAUL_PLAN.md). Numbers stay fixed so the plan can
-refer to them. Fixed so far: 1 (archived tasks vanishing), 2 (series ends
-guessed from the last edit), 3 (Remove future blocks hiding history),
-4 (import overwriting) and 8 (inconsistent tasks allowed).
+refer to them. Fixed so far: 1 (archived tasks vanishing), 2 (series ends guessed from the last edit), 3 (Remove future blocks hiding history), 4 (import overwriting), 8 (inconsistent tasks allowed) and 5 (next week's slot showing --:--).
 
 | #   | Problem                                                                                                                                                                                                                                              |
 | --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 5   | **A task booked only for next week shows `--:--`** on the Matrix, as if it had no slot.                                                                                                                                                              |
 | 6   | **Calendar and Notes don't update live** from other devices.                                                                                                                                                                                         |
 | 7   | **The calendar file is inaccurate.** Series never end (even for done tasks); UTC times make weekly events shift an hour across daylight-saving changes; the on-screen text says "this week + the next 4" but earlier days of this week are left out. |
 | 9   | **After 23:00 the schedule picker opens with an error**, because the suggested end time is past midnight.                                                                                                                                            |
