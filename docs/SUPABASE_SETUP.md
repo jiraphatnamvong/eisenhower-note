@@ -36,6 +36,8 @@ Supabase CLI (`supabase db push`):
 2. `supabase/migrations/0002_routines.sql`: routines + check-offs
 3. `supabase/migrations/0003_task_position.sql`: manual order
 4. `supabase/migrations/0004_notes.sql`: notes
+5. `supabase/migrations/0005_series_end_and_integrity.sql`: series end dates,
+   ownership checks, one access policy per table
 
 They also switch on Row Level Security and add `tasks`,
 `scheduled_blocks`, `task_completions` and `notes` to Realtime; there is

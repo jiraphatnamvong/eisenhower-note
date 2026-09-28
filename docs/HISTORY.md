@@ -44,14 +44,16 @@ accessibility audit clean, Lighthouse 95/100/100/100.
 
 ## Database migrations
 
-| File                     | Date       | Adds                                                            |
-| ------------------------ | ---------- | --------------------------------------------------------------- |
-| `0001_init.sql`          | 2026-09-05 | `tasks`, `scheduled_blocks`, `tags`, `task_tags`, RLS, realtime |
-| `0002_routines.sql`      | 2026-09-06 | `tasks.type`, `tasks.repeats`, `task_completions`               |
-| `0003_task_position.sql` | 2026-09-12 | `tasks.position`, filled in creation order                      |
-| `0004_notes.sql`         | 2026-09-18 | `notes`                                                         |
+| File                                | Date       | Adds                                                                                                                              |
+| ----------------------------------- | ---------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `0001_init.sql`                     | 2026-09-05 | `tasks`, `scheduled_blocks`, `tags`, `task_tags`, RLS, realtime                                                                   |
+| `0002_routines.sql`                 | 2026-09-06 | `tasks.type`, `tasks.repeats`, `task_completions`                                                                                 |
+| `0003_task_position.sql`            | 2026-09-12 | `tasks.position`, filled in creation order                                                                                        |
+| `0004_notes.sql`                    | 2026-09-18 | `notes`                                                                                                                           |
+| `0005_series_end_and_integrity.sql` | 2026-09-28 | `scheduled_blocks.repeat_until` / `updated_at`, end-series trigger, archived → done, ownership foreign keys, one policy per table |
 
-All four are applied to the production project.
+0001–0004 are applied to the production project. 0005 is **not yet**
+applied anywhere real; it ships with v1.2 (see `OVERHAUL_PLAN.md`).
 
 ## Retired documents
 

@@ -1,6 +1,6 @@
 # Overhaul Plan
 
-**Written:** 2026-09-28 · **Status:** agreed, decisions confirmed, not started
+**Written:** 2026-09-28 · **Status:** in progress: steps 0 (tests) and 1 done on branch `feat/phase1-trust`
 
 What we're changing, in what order, and why. The starting point is
 [`SPEC.md`](SPEC.md) (what the app does today); "problem N" refers to its
@@ -44,7 +44,7 @@ Phase 2 because it's small and independent, and Phase 2 is the largest piece.
 
 ## Phase 1 — Trust and a simpler model
 
-### Step 0 — Safety net (S)
+### Step 0 — Safety net (S) · tests ✅ · dev project ⏳ waiting on you
 
 - **A separate dev Supabase project.** `.env.local` points at production, so
   local e2e runs create and wipe test accounts there. Create a second free
@@ -60,7 +60,7 @@ Phase 2 because it's small and independent, and Phase 2 is the largest piece.
   RLS. New folder `supabase/tests/`, added to the Vitest `include`. Every
   later migration lands with its tests.
 
-### Step 1 — Migration `0005_series_end_and_integrity.sql` (M)
+### Step 1 — Migration `0005_series_end_and_integrity.sql` (M) · ✅ written and tested, not applied
 
 Additive only: the running v1.1 app keeps working after it is applied.
 
@@ -78,6 +78,10 @@ Additive only: the running v1.1 app keeps working after it is applied.
 **Tests (PGlite):** marking done ends only open series; reopening doesn't
 clear `repeat_until`; a block can't reference another account's task; the
 policies still isolate two users; the backfill values.
+
+**Moved to 0006:** the check "only a series can have `repeat_until`". The
+v1.1 app's Remove future blocks turns an ended series into a one-off, which
+that check would reject, so it waits until the step-2 code has shipped.
 
 ### Step 2 — Series end dates and Archive removal in the app (M)
 
@@ -117,6 +121,8 @@ confirmation" becomes "ending a routine asks for confirmation"; add e2e for
 **Then migration `0006_simplify.sql`:**
 
 - Drop `tasks.type` and its check constraint.
+- Clear `repeat_until` on one-off blocks, then add the check "only a series
+  can have `repeat_until`" (moved here from 0005).
 - Recreate `task_status` as `open | in_progress | done`.
 - Drop `tags` and `task_tags`; drop the two unused `tasks` indexes.
 - Create `import_backup(payload jsonb)` (security invoker, so RLS applies).
