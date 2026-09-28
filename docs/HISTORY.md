@@ -6,13 +6,40 @@ is in [`SPEC.md`](SPEC.md), what's next is in
 
 ## Releases
 
-| Version  | Date       | Summary                                                                                                                          |
-| -------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| **v1.0** | 2026-09-06 | One workspace: matrix, triage, calendar with drag-to-timebox, routines, markdown task notes, weekly review, export.              |
-| **v1.1** | 2026-09-26 | Four pages (Matrix, Notes, Calendar, Dashboard), scheduling by picker, routines lane, manual reorder, forgot password, redesign. |
+| Version  | Date       | Summary                                                                                                                                                    |
+| -------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **v1.0** | 2026-09-06 | One workspace: matrix, triage, calendar with drag-to-timebox, routines, markdown task notes, weekly review, export.                                        |
+| **v1.1** | 2026-09-26 | Four pages (Matrix, Notes, Calendar, Dashboard), scheduling by picker, routines lane, manual reorder, forgot password, redesign.                           |
+| **v1.2** | 2026-09-28 | Trust and a simpler model: series end dates, End routine instead of Archive, restore-only import, live sync that works, accurate calendar file, new icons. |
 
-Live at https://eisenhower-note.vercel.app (Vercel + Supabase). Tags `v1.0`
-and `v1.1` are on GitHub (`jiraphatnamvong/eisenhower-note`, private).
+Live at https://eisenhower-note.vercel.app (Vercel + Supabase). Tags `v1.0`,
+`v1.1` and `v1.2` are on GitHub (`jiraphatnamvong/eisenhower-note`, private).
+
+## v1.2 (2026-09-28)
+
+Phase 1 of `OVERHAUL_PLAN.md`: every known problem in `SPEC.md` fixed.
+
+- **Data you can trust:** a repeating slot stops at a stored end date when
+  its task is marked done (editing it later no longer brings occurrences
+  back); Remove future blocks keeps past occurrences; Reopen offers to
+  resume a series from today.
+- **Simpler model:** Archive is gone (routines have **End routine**;
+  archived tasks became done); a routine is simply a task that repeats;
+  unused tags removed; one access policy per table; slots and check-offs
+  must belong to their task's owner.
+- **Import restores without overwriting**, all or nothing, and reports
+  what it added. Old (v1.1) backups still import.
+- **Live sync works on every page.** It had never delivered in the
+  browser: the realtime channel joined before the session loaded.
+- **Smaller fixes:** next week's slot on the Matrix, calendar file with
+  local times and series ends, late-night schedule picker, new icons and
+  app colours.
+- **Behind the scenes:** a dev Supabase project for tests (e2e no longer
+  runs against production), database tests on PGlite, one migration
+  runner (`npm run db:migrate:dev` / `:prod`), docs rewritten around
+  `SPEC.md`.
+
+Released in order: migration 0005 → deploy → migration 0006.
 
 ## v1.0 (2026-09-05 → 09-06)
 
