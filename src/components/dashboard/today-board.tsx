@@ -35,7 +35,7 @@ export function TodayBoard({
 }) {
   const nowMinute = useNowMinute();
   const toggleRoutineToday = useToggleRoutineToday();
-  // D12: a routine's check-off comes from the completion log, never status.
+  // A routine's check-off comes from the completion log, never its status.
   const weekStart = startOfWeek(new Date(), { weekStartsOn: 1 });
   const { data: completions } = useCompletions(
     weekStart,
@@ -68,8 +68,10 @@ export function TodayBoard({
       {blocks.length === 0 && routines.length === 0 ? (
         <BoardEmpty>
           Nothing scheduled today — give a task a time from its{" "}
-          <span className="font-condensed font-semibold">--:--</span> cell on
-          the Matrix.
+          <span className="font-condensed font-semibold whitespace-nowrap">
+            --:--
+          </span>{" "}
+          cell on the Matrix.
         </BoardEmpty>
       ) : (
         <>

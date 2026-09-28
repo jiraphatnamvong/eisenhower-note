@@ -1,328 +1,159 @@
-# Eisenhower Note — Architecture
+# Architecture
 
-> Architecture, data model, data-access contract, and ADRs. The **visual** design system lives in the root [`DESIGN.md`](../DESIGN.md); where code lives is mapped in [`PROJECT_STRUCTURE.md`](PROJECT_STRUCTURE.md).
-
-**Version:** 0.1
-**Date:** 2026-09-05
-**Status:** Design phase (SDLC Stage 2)
-**Input:** [REQUIREMENTS.md](REQUIREMENTS.md) v0.3 (requirements referenced below as FR-_, NFR-_, US-*)
-
----
-
-## 1. Architecture Overview
-
-```
-┌────────────────────────────────────────────────────────────┐
-│                     Next.js 15 (Vercel)                    │
-│                                                            │
-│  App Router shell (server) ── auth guard, theme, metadata  │
-│  └── Workspace (client components, "use client")           │
-│        ├── Zustand        — UI state (drag, panels, view)  │
-│        ├── TanStack Query — server state + cache           │
-│        └── data-access module — all reads/writes           │
-│                    │                                       │
-└────────────────────┼───────────────────────────────────────┘
-                     ▼
-            ┌─────────────────┐
-            │    Supabase     │
-            │  Auth (email +  │
-            │   Google)       │
-            │  Postgres + RLS │
-            │  Realtime       │
-            └─────────────────┘
-```
-
-**Principles:**
-
-- The app is behind auth → no SEO/SSR value; App Router is used lightly. Server components handle the auth shell; everything interactive is a client component (ADR-003).
-- **All** data access goes through one module (`src/lib/data/`) (ADR-002). Components never call Supabase directly — this is what keeps a future offline layer possible.
-- Supabase Realtime pushes changes from other devices into the TanStack Query cache (FR-A2).
+How the app is put together, and why. For what it does see
+[`SPEC.md`](SPEC.md); for where each file lives see
+[`PROJECT_STRUCTURE.md`](PROJECT_STRUCTURE.md); for the tables see
+[`database/DATABASE.md`](database/DATABASE.md); for the look see the root
+[`DESIGN.md`](../DESIGN.md).
 
 ---
 
-## 2. Sitemap & Navigation
+## 1. The shape
 
-**v2 (2026-09-18): split into four pages** — the single workspace became cluttered; scheduling moved from drag-to-timebox to explicit start/end fields on the task (user decision). Drag-and-drop remains only inside the matrix (quadrant moves + manual reorder). Navigation: slim left sidebar on desktop, bottom tab bar on phones.
+```
+┌──────────────────────────── Browser ────────────────────────────┐
+│  Next.js 16 App Router, hosted on Vercel                        │
+│                                                                 │
+│  Server side (small): route guard, auth server actions,         │
+│  session refresh (src/proxy.ts), /auth/confirm                  │
+│                                                                 │
+│  Client side (everything else): one <Page>Screen per route      │
+│     ├── Zustand         UI state: open sheet, picker, view      │
+│     ├── TanStack Query  server data: cache + optimistic writes  │
+│     └── src/lib/data/   the only code that calls Supabase       │
+└────────────────────────────────┬────────────────────────────────┘
+                                 │ supabase-js (HTTPS + websocket)
+                                 ▼
+                 ┌───────────────────────────────┐
+                 │ Supabase                      │
+                 │  Auth      email + password   │
+                 │  Postgres  tables + RLS       │
+                 │  Realtime  row change events  │
+                 └───────────────────────────────┘
+```
 
-| Route        | Content                                             | Access |
-| ------------ | --------------------------------------------------- | ------ |
-| `/login`     | Email + password and Google sign-in                 | public |
-| `/`          | **Matrix**: inbox + quadrants                       | authed |
-| `/notes`     | **Notes**: free-form markdown notes (list + editor) | authed |
-| `/calendar`  | **Calendar**: day/week/month grids, read-rendered   | authed |
-| `/dashboard` | **Dashboard**: status radar (due & overdue, today)  | authed |
-| `/triage`    | Full-screen Inbox Zero mode                         | authed |
-| `/review`    | Redirects to `/dashboard`                           | authed |
-
-Task detail is a **slide-over panel** available on every page (not a route). Offline is an **overlay state**, not a page (FR-A3).
+Stack: Next.js 16 · React 19 · TypeScript (strict) · Tailwind CSS v4 +
+shadcn/ui · dnd-kit · date-fns · TanStack Query · Zustand · Supabase ·
+marked + DOMPurify (task notes) · Vitest · Playwright.
 
 ---
 
-## 3. Wireframes
+## 2. Rules the code follows
 
-> Historical: these wireframes predate the v2 page split and the 2026-09-26 Departure Board redesign. They document the original layout intent; screenshots of the current UI are regenerated by the design review flow.
-
-### 3.1 Workspace — desktop (≥1024px)
-
-```
-┌──────────────────────────────────────────────────────────────────┐
-│ ≡ Eisenhower Note    [+ New task]   🔍  ⌘K   📊 Review   ⚙  👤  │
-├───────────────────────────────┬──────────────────────────────────┤
-│  INBOX (3)                    │  CALENDAR    [Day|Week|Month]    │
-│  ┌─────────────────────────┐  │  ◀ Wk 36 · Sep 1–7, 2026 ▶      │
-│  │ Renew passport          │  │ ┌────┬────┬────┬────┬────┐       │
-│  └─────────────────────────┘  │ │Mon │Tue │Wed │Thu │Fri │       │
-│ ┌──────────────┬──────────────┤ │    │    │    │    │    │       │
-│ │ 1 · DO       │ 2 · SCHEDULE │ │ 9:00┌─────────┐          │      │
-│ │  (2)         │  (4)         │ │     │▓▓ Q2:   │  ← drag  │      │
-│ │ ┌──────────┐ │ ┌──────────┐ │ │     │▓▓ report│   target │      │
-│ │ │⚠ Fix bug │ │ │▓ Report  │─┼─┼────▶└─────────┘          │      │
-│ │ │  deadline│ │ │  Q2      │ │ │10:00                     │      │
-│ │ └──────────┘ │ └──────────┘ │ │     │  • deadline: taxes │      │
-│ │              │              │ │     │    (marker, FR-C3) │      │
-│ ├──────────────┼──────────────┤ │     │                    │      │
-│ │ 3 · DELEGATE │ 4 · DELETE   │ │     │                    │      │
-│ │  (1)         │  (2)         │ │     └────────────────────┘      │
-│ └──────────────┴──────────────┘ │                                  │
-└─────────────────────────────────┴──────────────────────────────────┘
-```
-
-- Quadrant colors: Q1 red / Q2 blue / Q3 amber / Q4 gray; scheduled blocks inherit quadrant color (FR-C2).
-- Drag sources: task cards in any quadrant/inbox. Drop targets: other quadrants (re-triage) or calendar slots (timebox).
-
-### 3.2 Workspace — mobile (360–767px)
-
-```
-┌─────────────────────────────┐
-│ ☰   Eisenhower Note    + ⌘K │
-│ [ Matrix ] [ Calendar ]     │  ← tabs (FR-B1)
-├─────────────────────────────┤
-│ INBOX (3) ▾                 │
-│ ┌─────────────────────────┐ │
-│ │ Renew passport      ⏰  │ │  ← tap ⏰ → schedule picker
-│ └─────────────────────────┘ │     (FR-B4 mobile timeboxing)
-│ ┌─ 1 · DO (2) ────────────┐ │
-│ │ ⚠ Fix bug               │ │
-│ └─────────────────────────┘ │
-│ [ 2 · Schedule (4) ]        │  ← quadrants as stacked
-│ [ 3 · Delegate (1) ]        │    collapsible sections
-│ [ 4 · Delete (2) ]          │
-└─────────────────────────────┘
-```
-
-Mobile timeboxing picker (FR-B4):
-
-```
-┌─────────────────────────────┐
-│ Schedule "Renew passport"   │
-│ Date: [ Tue, Sep 8      ▾ ] │  ← shadcn date picker
-│ Time: [ 09:00 ]  Duration:  │
-│       [ 1h ▾]               │
-│        [ Cancel ] [ Save ]  │
-└─────────────────────────────┘
-```
-
-### 3.3 Triage mode (`/triage`, FR-M4)
-
-```
-┌─────────────────────────────────────────┐
-│  Inbox: 7 remaining            ✕ exit   │
-│                                         │
-│        ┌─────────────────────┐          │
-│        │  "Renew passport"   │          │
-│        └─────────────────────┘          │
-│                                         │
-│  ┌───────────┐ ┌───────────┐            │
-│  │ [1] DO    │ │ [2] SCHED.│            │
-│  │ urgent +  │ │ important │            │
-│  │ important │ │ not urgent│            │
-│  ├───────────┤ ├───────────┤            │
-│  │ [3] DELEG.│ │ [4] DELETE│            │
-│  │ urgent    │ │ neither   │            │
-│  └───────────┘ └───────────┘            │
-│                                         │
-│   desktop: keys 1-4 · mobile: tap       │
-└─────────────────────────────────────────┘
-```
-
-### 3.4 Task detail — slide-over panel (FR-N1)
-
-```
-                    ┌───────────────────────┐
-                    │ Title .............. ✕│
-                    │ Quadrant: [2 ▾]       │
-                    │ Deadline: [date]      │
-                    │ Est. duration: [1h ▾] │
-                    │ Tags: [+ add]         │
-                    │ Scheduled: Tue 9:00   │
-                    │  (+ add another slot) │
-                    │ ───────────────────── │
-                    │ Notes (Markdown):     │
-                    │ ┌───────────────────┐ │
-                    │ │ - [ ] draft       │ │
-                    │ │ - [ ] review      │ │
-                    │ └───────────────────┘ │
-                    │ [Archive] [Done ✓]    │
-                    └───────────────────────┘
-```
-
-### 3.5 Review (`/review`, v1.1, FR-R1/R2)
-
-```
-┌─────────────────────────────────────────┐
-│  Week of Sep 1 ◀ ▶                      │
-│  Q2 Focus Score:  42%  ▁▃▅▃▆▅▂▅ (8wk)   │
-│  Hours per quadrant:                    │
-│   Q1 ████████ 8h · Q2 ██████ 6h         │
-│   Q3 ██ 2h      · Q4 —                  │
-│  Completed: 9 · Deleted (win!): 3       │
-└─────────────────────────────────────────┘
-```
+1. **Supabase is the whole backend.** There are no API routes for app data.
+   The browser talks to Postgres through supabase-js, and Row Level Security
+   in the database decides what each account may read and write.
+2. **One door to the database.** Only `src/lib/data/` calls Supabase.
+   Components read and write through the TanStack Query hooks in
+   `src/lib/hooks/`. This is also where offline support would go one day.
+3. **Online only.** The server is the source of truth; nothing is stored
+   locally. That rules out sync conflicts, at the cost of needing a
+   connection.
+4. **Logic lives in plain functions.** Rules like "which occurrences does
+   this series have", "what's in the triage queue", "where does a dropped
+   row go" are pure functions in `src/lib/` (`calendar.ts`, `triage.ts`,
+   `ordering.ts`, `routines.ts`, `export.ts`) with unit tests beside them.
+   Components call them and never re-implement them.
+5. **Dependencies point one way:** `app → components → lib`. `lib/` never
+   imports from `components/`.
 
 ---
 
-## 4. Responsive Behavior
+## 3. Routes
 
-| Breakpoint | Width      | Layout                                                                                             |
-| ---------- | ---------- | -------------------------------------------------------------------------------------------------- |
-| Phone      | 360–767px  | Workspace = tabs (Matrix / Calendar); quadrants stacked collapsible; timeboxing via picker (FR-B4) |
-| Tablet     | 768–1023px | Split view allowed; narrower matrix pane                                                           |
-| Desktop    | ≥1024px    | Full split view; drag-to-timebox primary gesture                                                   |
+| Route                                 | Screen                                    | Access    |
+| ------------------------------------- | ----------------------------------------- | --------- |
+| `/`                                   | Matrix: inbox, quadrants, routines        | signed in |
+| `/notes`                              | Notes                                     | signed in |
+| `/calendar`                           | Calendar: day / week / month              | signed in |
+| `/dashboard`                          | Dashboard                                 | signed in |
+| `/triage`                             | Full-screen triage, without the app shell | signed in |
+| `/review`                             | Redirects to `/dashboard` (old link)      | —         |
+| `/login`                              | Sign in / sign up                         | public    |
+| `/forgot-password`, `/reset-password` | Password recovery                         | public    |
+| `/auth/confirm`                       | Email-link landing (route handler)        | public    |
 
-- All interactive targets ≥ 44×44px on touch (FR-B2).
-- Touch DnD: long-press to lift (dnd-kit `TouchSensor`, ADR-004).
-- Mobile-first CSS from M1; Playwright runs e2e at 390×844 and 1440×900.
+Signed-in pages share an **app shell** (`components/app-shell/`): header tabs
+on desktop, a bottom tab bar on phones, and four overlays mounted once and
+usable from any page (task sheet, schedule picker, command palette, offline
+notice). Zustand holds which overlay is open. `/triage` has no shell, so none
+of those overlays exist there.
 
 ---
 
-## 5. Data Model (Supabase Postgres)
+## 4. Data
+
+Four tables in Supabase Postgres, all private per account:
 
 ```
-┌─────────────────────────────┐
-│ auth.users (Supabase-owned) │
-└──────────────┬──────────────┘
-               │ 1:N
-┌──────────────▼──────────────┐         ┌─────────────────────────┐
-│ tasks                       │ 1:N     │ scheduled_blocks        │
-│ ─────────────────────────── │────────▶│ ─────────────────────── │
-│ id          uuid PK         │         │ id            uuid PK   │
-│ user_id     uuid FK →auth   │         │ task_id       uuid FK   │
-│ title       text NOT NULL   │         │ user_id       uuid FK   │
-│ notes_md    text            │         │ start_at      timestamptz│
-│ quadrant    smallint 0–4    │  ← 0 = inbox                     │
-│ status      enum            │  ← open | in_progress | done | archived
-│ deadline    date NULL       │         │ end_at        timestamptz│
-│ est_minutes smallint NULL   │         │ recurrence    enum       │
-│ position    float8 NOT NULL │  ← manual order within a quadrant
-│ created_at  timestamptz     │         │   none|daily|weekly      │
-│ updated_at  timestamptz     │         │ created_at    timestamptz│
-└───────┬─────────────────────┘         └─────────────────────────┘
-        │ N:M
-┌───────▼─────────┐   ┌─────────────────┐
-│ task_tags       │──▶│ tags            │
-│ task_id, tag_id │   │ id, user_id,    │
-└─────────────────┘   │ name, color     │
-                      └─────────────────┘
-┌─────────────────────────┐
-│ notes                   │  ← v2: free-form markdown notes
-│ id, user_id, title,     │
-│ content_md, timestamps  │
-└─────────────────────────┘
+auth.users ─┬─< tasks ─┬─< scheduled_blocks    a task's time slots; one row per series
+            │          └─< task_completions    routine check-offs, one per day
+            └─< notes                          standalone notes
 ```
 
-- **RLS:** every table has `user_id = auth.uid()` policies for select/insert/update/delete (NFR-8).
-- Indexes: `(user_id, quadrant, status)`, `(user_id, deadline)`, `(user_id, start_at)`, `(user_id, occurrence_date)`, notes `(user_id, updated_at desc)`.
-- Full DB DDL + RLS policies are an M1 deliverable.
+- **Repeating slots aren't expanded in the database.** One row stands for the
+  whole series; the browser computes occurrences (`lib/calendar.ts`,
+  `expandBlocks`). That's why the calendar fetches "slots starting in this
+  range, plus every series".
+- **A routine is a task that repeats** (`repeats` is daily or weekly). When a
+  task becomes done, a trigger records the end of its series
+  (`scheduled_blocks.repeat_until`).
+- **The app never sends `user_id`.** Each table's `user_id` defaults to
+  `auth.uid()`, the signed-in account, and RLS rejects anything else.
+- **Schema changes** go in a new numbered file in `supabase/migrations/` (the
+  source of truth), then `lib/data/types.ts`, then the matching
+  `lib/data/<table>.ts`, then `docs/database/`.
+
+### The data module
+
+| File             | Does                                                                                                                    |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `tasks.ts`       | list · list all · create · update · delete · search                                                                     |
+| `blocks.ts`      | list for a date range · list a task's slots · list all · schedule · unlink · set recurrence                             |
+| `completions.ts` | list for a date range · list all · tick · untick                                                                        |
+| `notes.ts`       | list · create · update · delete · search                                                                                |
+| `export.ts`      | export JSON / Markdown / ICS · import JSON via the `import_backup` database function (format builders: `lib/export.ts`) |
+
+Every function takes an optional Supabase client, so tests can pass a fake
+one, and throws on error.
+
+### Caching, writes and sync
+
+- **Query keys:** `["tasks"]`, `["blocks", …]`, `["completions", …]`,
+  `["notes"]` (`lib/hooks/`). Data counts as fresh for 30 seconds and is
+  re-fetched when the window regains focus after that.
+- **Writes are optimistic:** the cache changes first, rolls back if the
+  request fails, and is re-fetched when it settles.
+- **Live sync:** `useRealtimeSync` listens for row changes on tasks, blocks,
+  check-offs and notes and invalidates the matching keys, so another
+  device's change shows within a second or two. It's mounted once in the app
+  shell, and on `/triage` (which has no shell).
 
 ---
 
-## 6. Data-Access Module (`src/lib/data/`)
+## 5. Auth
 
-Single module boundary (ADR-002). TanStack Query wraps every function.
-
-```ts
-// tasks
-listTasks(): Promise<Task[]>                       // queryKey: ['tasks']
-createTask(input: { title: string }): Promise<Task>
-updateTask(id, patch): Promise<Task>               // triage, edits, status
-// scheduled blocks
-listBlocks(weekStart: Date): Promise<Block[]>      // queryKey: ['blocks', week]
-scheduleTask(taskId, start, durationMin): Promise<Block>
-moveBlock(id, start, end): Promise<Block>
-unlinkBlock(id): Promise<void>                     // keeps task (FR-C4)
-// export
-exportJson(): Promise<Blob>                        // FR-P1
-exportMarkdown(): Promise<Blob>
-```
-
-**Cross-device sync (FR-A2):** a Supabase Realtime subscription on `tasks`/`scheduled_blocks` invalidates the corresponding query keys — the other device re-fetches and updates within ~1–2s (well inside the 10s requirement).
+1. `src/proxy.ts` runs on every request and refreshes the Supabase session
+   cookie. (Next 16 renamed `middleware.ts` to `proxy.ts`.)
+2. The signed-in layout calls `resolveAuth()`: signed in → render the shell;
+   no session → redirect to `/login`; Supabase not configured or unreachable
+   → render the shell with a notice instead of crashing.
+3. Sign in, sign up, sign out and password reset are server actions
+   (`src/app/actions/auth.ts`).
+4. Password-reset emails link to `/auth/confirm`, which swaps the one-time
+   code for a session and sends you to `/reset-password`.
 
 ---
 
-## 7. ADRs (Architecture Decision Records)
+## 6. Design choices worth knowing
 
-### ADR-001 — Custom calendar time grid
+| Choice                                     | Why                                                                                                                                              |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Own calendar views**, not a library      | shadcn's calendar is only a date picker, and FullCalendar fights the design system. All date maths is in `lib/calendar.ts`; the views only draw. |
+| **Next.js, used mostly client-side**       | Chosen for familiarity. The app is behind sign-in, so server rendering adds little; server code is limited to auth.                              |
+| **dnd-kit, Matrix only**                   | Mouse, touch (long-press) and keyboard sensors in one library. Dragging exists only on the Matrix; scheduling uses the picker.                   |
+| **Fractional `position` for order**        | A dropped row gets the midpoint of its neighbours, so a reorder writes one row (`lib/ordering.ts`).                                              |
+| **Deadlines are dates, slots are moments** | A deadline has no time or zone (`date`); a slot is an exact moment (`timestamptz`). Dates are built in local time, never with `toISOString()`.   |
 
-- **Context:** FR-C2 requires dragging tasks from outside the calendar into time slots; shadcn's calendar is a date picker; FullCalendar's external-drag UX is clunky and theming fights shadcn.
-- **Decision:** Build day/week/month grid from shadcn primitives + date-fns; dnd-kit provides the cross-pane drag.
-- **Consequences:** ~1 week of extra build; full control over the signature interaction and styling. Mitigation: keep the grid strictly presentational, all logic in hooks.
-
-### ADR-002 — Online-only data layer behind a single module
-
-- **Context:** Decided online-only (D5). Risk: offline demand appears post-launch.
-- **Decision:** All reads/writes through `src/lib/data/`; TanStack Query for caching; no component calls Supabase directly.
-- **Consequences:** Conflicts structurally impossible; offline can later be added inside the module (e.g., Dexie-backed) without touching UI.
-
-### ADR-003 — Next.js used client-heavy
-
-- **Context:** Team familiarity drove Next.js (D8), but the app is authenticated and fully interactive — SSR adds nothing.
-- **Decision:** Server components limited to the auth shell/layout/metadata; all feature UI is client components. No Route Handlers for app data — Supabase is the only backend.
-- **Consequences:** Simple mental model for the team; if public pages appear later (landing, shared views), the framework already supports SSR.
-
-### ADR-004 — Drag-and-drop strategy
-
-- **Context:** Must work with mouse, touch, and keyboard (NFR-4), plus a mobile picker alternative (FR-B4).
-- **Decision:** dnd-kit with Pointer, Touch (long-press), and Keyboard sensors; drop targets = quadrants + calendar slots. On phone breakpoints, the schedule picker is the primary timeboxing path.
-- **Consequences:** Accessible DnD without custom sensor code; picker flow reuses `scheduleTask()` — same code path as drag (single source of truth).
-
----
-
-## 8. Interaction Spec (summary)
-
-| Action            | Desktop                          | Mobile                                     |
-| ----------------- | -------------------------------- | ------------------------------------------ |
-| New task          | `+` button, `N` key, ⌘K          | `+` FAB                                    |
-| Triage quadrant   | Drag, or keys 1–4 in triage mode | Long-press drag, or buttons in triage mode |
-| Timebox           | Drag onto calendar slot          | Tap ⏰ → picker                            |
-| Move/resize block | Drag / drag edge                 | Drag / picker edit                         |
-| Task detail       | Click card → slide-over          | Tap card → full-sheet                      |
-| Complete          | `E` key or checkbox              | Checkbox                                   |
-
----
-
-## 9. Traceability
-
-| Design element                             | Requirements               |
-| ------------------------------------------ | -------------------------- |
-| Workspace split view + tabs                | FR-M1, FR-C1, FR-C2, FR-B1 |
-| Triage screen                              | FR-M4                      |
-| Slide-over task panel                      | FR-N1, FR-N2               |
-| Mobile picker                              | FR-B4                      |
-| `scheduled_blocks` table + recurrence enum | FR-C2, FR-C4, FR-C5        |
-| Realtime invalidation                      | FR-A2                      |
-| Offline overlay                            | FR-A3, NFR-2               |
-| RLS policies                               | NFR-8                      |
-| Quadrant colors / counts / warnings        | FR-C2, FR-M6               |
-
-## 10. Design Language
-
-**Superseded 2026-09-26 (D13).** The original Linear-style minimal look with an indigo accent was replaced by the **Departure Board** design system — enamel navy bands, numbered quadrant plates, signal yellow reserved for committed time. Tokens, components, and rules now live in the root [`DESIGN.md`](../DESIGN.md) (machine-readable sidecar: `.impeccable/design.json`). Colors are CSS custom properties in `src/app/globals.css`; per-quadrant classes in `src/lib/quadrants.ts`.
-
-## 11. Exit Criteria for Design Phase
-
-- [x] Sitemap decided (Option A)
-- [x] Wireframes for all routes at desktop + mobile
-- [x] Data model + RLS approach
-- [x] Data-access module contract
-- [x] ADRs for custom calendar, online-only layer, Next.js usage, DnD
-- [x] **Stakeholder approval** — approved; design validated via `prototype/` ballpark UI and shipped in v1.0 (2026-09-06)
+This is Next.js 16, which differs from older versions: read
+`node_modules/next/dist/docs/` before writing framework code (see `AGENTS.md`).

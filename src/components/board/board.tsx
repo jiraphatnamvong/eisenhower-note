@@ -80,7 +80,9 @@ export function BoardRows({ children }: { children: React.ReactNode }) {
 export function BoardEmpty({ children }: { children: React.ReactNode }) {
   return (
     <p className="text-muted-foreground flex min-h-14 items-center px-4 py-3 text-sm text-pretty">
-      {children}
+      {/* One flex item, so mixed text and inline elements flow as a sentence
+          instead of becoming separate columns. */}
+      <span>{children}</span>
     </p>
   );
 }

@@ -1,21 +1,12 @@
-// Row types mirroring supabase/migrations/ (docs/ARCHITECTURE.md §5 + D12).
+// Row types mirroring supabase/migrations/ (see docs/database/DATABASE.md).
 
-export type TaskStatus = "open" | "in_progress" | "done" | "archived";
+/** A done routine has ended: its series stop, its check-off history stays. */
+export type TaskStatus = "open" | "in_progress" | "done";
 
 /** 0 = inbox, 1 = Do, 2 = Schedule, 3 = Delegate, 4 = Delete. */
 export type QuadrantId = 0 | 1 | 2 | 3 | 4;
 
 export type Recurrence = "none" | "daily" | "weekly";
-
-export interface Tag {
-  id: string;
-  user_id: string;
-  name: string;
-  color: string | null;
-}
-
-/** D12: 'routine' = recurring routine with per-day check-off. */
-export type TaskType = "task" | "routine";
 
 export interface Task {
   id: string;
@@ -27,8 +18,7 @@ export interface Task {
   /** ISO date string (yyyy-mm-dd) or null. */
   deadline: string | null;
   est_minutes: number | null;
-  type: TaskType;
-  /** Repeat cadence for routines ('none' for plain tasks). */
+  /** 'none' for a one-off task; daily or weekly makes it a routine. */
   repeats: Recurrence;
   /** Manual order within a quadrant; fractional inserts average neighbours. */
   position: number;
@@ -45,7 +35,6 @@ export type TaskPatch = Partial<
     | "status"
     | "deadline"
     | "est_minutes"
-    | "type"
     | "repeats"
     | "position"
   >
@@ -58,10 +47,14 @@ export interface Block {
   start_at: string;
   end_at: string;
   recurrence: Recurrence;
+  /** When a series stops (set by the database when its task becomes done);
+   *  null = repeats forever. Ignored for one-off blocks. */
+  repeat_until: string | null;
   created_at: string;
+  updated_at: string;
 }
 
-/** FR-N1: standalone markdown note. */
+/** A standalone note (Notes page). */
 export interface Note {
   id: string;
   user_id: string;
@@ -73,7 +66,7 @@ export interface Note {
 
 export type NotePatch = Partial<Pick<Note, "title" | "content_md">>;
 
-/** D12: one row per routine check-off ("done today"). */
+/** One routine checked off on one local day ("done today"). */
 export interface TaskCompletion {
   id: string;
   task_id: string;

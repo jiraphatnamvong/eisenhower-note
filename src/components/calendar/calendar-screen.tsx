@@ -66,8 +66,7 @@ export function CalendarScreen() {
   const { data: completions } = useCompletions(rangeStart, rangeEnd);
 
   const tasksById = new Map((tasks ?? []).map((t) => [t.id, t]));
-  // D11/D12: tasksById enables series termination at the done/archive moment.
-  const expanded = expandBlocks(blocks ?? [], rangeStart, rangeEnd, tasksById);
+  const expanded = expandBlocks(blocks ?? [], rangeStart, rangeEnd);
   const deadlineTasks = (tasks ?? []).filter(
     (t) =>
       t.deadline !== null &&

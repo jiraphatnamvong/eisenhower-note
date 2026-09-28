@@ -1,0 +1,107 @@
+# History
+
+How the app got to where it is. A record, not a plan: what the app does now
+is in [`SPEC.md`](SPEC.md), what's next is in
+[`OVERHAUL_PLAN.md`](OVERHAUL_PLAN.md).
+
+## Releases
+
+| Version  | Date       | Summary                                                                                                                                                    |
+| -------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **v1.0** | 2026-09-06 | One workspace: matrix, triage, calendar with drag-to-timebox, routines, markdown task notes, weekly review, export.                                        |
+| **v1.1** | 2026-09-26 | Four pages (Matrix, Notes, Calendar, Dashboard), scheduling by picker, routines lane, manual reorder, forgot password, redesign.                           |
+| **v1.2** | 2026-09-28 | Trust and a simpler model: series end dates, End routine instead of Archive, restore-only import, live sync that works, accurate calendar file, new icons. |
+
+Live at https://eisenhower-note.vercel.app (Vercel + Supabase). Tags `v1.0`,
+`v1.1` and `v1.2` are on GitHub (`jiraphatnamvong/eisenhower-note`, private).
+
+## v1.2 (2026-09-28)
+
+Phase 1 of `OVERHAUL_PLAN.md`: every known problem in `SPEC.md` fixed.
+
+- **Data you can trust:** a repeating slot stops at a stored end date when
+  its task is marked done (editing it later no longer brings occurrences
+  back); Remove future blocks keeps past occurrences; Reopen offers to
+  resume a series from today.
+- **Simpler model:** Archive is gone (routines have **End routine**;
+  archived tasks became done); a routine is simply a task that repeats;
+  unused tags removed; one access policy per table; slots and check-offs
+  must belong to their task's owner.
+- **Import restores without overwriting**, all or nothing, and reports
+  what it added. Old (v1.1) backups still import.
+- **Live sync works on every page.** It had never delivered in the
+  browser: the realtime channel joined before the session loaded.
+- **Smaller fixes:** next week's slot on the Matrix, calendar file with
+  local times and series ends, late-night schedule picker, new icons and
+  app colours.
+- **Behind the scenes:** a dev Supabase project for tests (e2e no longer
+  runs against production), database tests on PGlite, one migration
+  runner (`npm run db:migrate:dev` / `:prod`), docs rewritten around
+  `SPEC.md`.
+
+Released in order: migration 0005 → deploy → migration 0006.
+
+## v1.0 (2026-09-05 → 09-06)
+
+Built in five milestones from a requirements document:
+
+| Milestone        | Delivered                                                                                                                  |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Walking skeleton | App shell, Supabase email auth, schema + row-level security (`0001_init.sql`), data module, task CRUD                      |
+| Matrix           | Drag-and-drop (mouse, touch, keyboard), statuses, triage, Q1 overload warning, live sync                                   |
+| Calendar         | Day/week/month grid, drag from the matrix onto the calendar, mobile picker, deadlines, move/resize/unlink, repeating slots |
+| Routines         | Daily/weekly routines ticked off per day (`0002_routines.sql`); overlapping slots side by side; done/archived slot styles  |
+| Notes & polish   | Markdown task notes with checklists, command palette, search, theme toggle, installable app, offline notice                |
+| Review & export  | Weekly review (hours per quadrant, Q2 Focus Score, 8-week trend), JSON export + import, Markdown, ICS                      |
+
+Release check: 62 e2e tests passing on desktop and phone viewports, axe
+accessibility audit clean, Lighthouse 95/100/100/100.
+
+## v1.0 → v1.1 (2026-09-09 → 09-26)
+
+| Date       | Change                                                                                                                                                                                             | Why (where recorded)                                                                      |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| 2026-09-09 | Forgot-password flow                                                                                                                                                                               | —                                                                                         |
+| 2026-09-12 | Manual reorder inside a quadrant (`0003_task_position.sql`); scheduling a routine suggests its cadence                                                                                             | —                                                                                         |
+| 2026-09-13 | Calendar shows all 24 hours; the Matrix shows a task's next slot                                                                                                                                   | The axis ran 06:00–22:00, so earlier and later slots didn't fit                           |
+| 2026-09-18 | **Four pages.** Scheduling moved to a picker (no dragging onto the calendar; slots no longer move or resize). The Dashboard replaced the weekly review. Standalone notes added (`0004_notes.sql`). | The single workspace was cluttered; explicit times were clearer than dragging             |
+| 2026-09-19 | Routines got their own lane and left triage                                                                                                                                                        | Routines are commitments, not priorities to sort                                          |
+| 2026-09-26 | **Departure Board redesign** of every page; code reorganised by page                                                                                                                               | Replace the stock shadcn/indigo look (`DESIGN.md`); fixed clipped quadrants and drag bugs |
+| 2026-09-26 | v1.1 released: 102 unit + 75 e2e tests passing on a production build                                                                                                                               | —                                                                                         |
+
+## Database migrations
+
+| File                                | Date       | Adds                                                                                                                              |
+| ----------------------------------- | ---------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `0001_init.sql`                     | 2026-09-05 | `tasks`, `scheduled_blocks`, `tags`, `task_tags`, RLS, realtime                                                                   |
+| `0002_routines.sql`                 | 2026-09-06 | `tasks.type`, `tasks.repeats`, `task_completions`                                                                                 |
+| `0003_task_position.sql`            | 2026-09-12 | `tasks.position`, filled in creation order                                                                                        |
+| `0004_notes.sql`                    | 2026-09-18 | `notes`                                                                                                                           |
+| `0005_series_end_and_integrity.sql` | 2026-09-28 | `scheduled_blocks.repeat_until` / `updated_at`, end-series trigger, archived → done, ownership foreign keys, one policy per table |
+| `0006_simplify.sql`                 | 2026-09-28 | drop `tasks.type`, 'archived' status, tags, unused indexes; one-off blocks can't end; `import_backup()`                           |
+
+0001–0004 are applied to the production project. 0005 and 0006 are applied
+to the dev project only; they ship with v1.2 (see `OVERHAUL_PLAN.md`).
+
+## Retired documents
+
+The original requirements document, milestone plan and wireframes are no
+longer maintained. Their tags (`FR-M6`, `D12`, `ADR-002`, …) were removed
+from the code on 2026-09-28; only the applied migrations 0001–0004 still
+carry them. To look one up:
+
+```bash
+git show v1.1:docs/REQUIREMENTS.md        # FR-*, NFR-*, US-*, decisions D1–D13
+git show v1.1:docs/ARCHITECTURE.md        # ADR-001…004, wireframes
+git show v1.1:docs/IMPLEMENTATION_PLAN.md # milestone plan
+```
+
+## Environment notes
+
+- Node 24 via nvm, zsh. `sudo` resets PATH to the system Node 18, so root
+  commands need `sudo -E env "PATH=$PATH" …` (needed once, for Playwright's
+  system dependencies).
+- Supabase project `aslteupqdgszguqwdslx`. Email confirmation was turned
+  **off** during development (2026-09-05), which the e2e suite relies on;
+  Site URL and redirect URLs point at the Vercel domain (see
+  `SUPABASE_SETUP.md`).

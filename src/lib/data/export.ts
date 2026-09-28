@@ -5,32 +5,30 @@ import {
   buildExportPayload,
   buildIcs,
   buildMarkdown,
-  type ExportPayload,
+  type ImportResult,
 } from "@/lib/export";
 
 import { listAllBlocks } from "./blocks";
 import { listAllCompletions } from "./completions";
 import { listNotes } from "./notes";
-import { listTags } from "./tags";
 import { listAllTasks } from "./tasks";
 
-// docs/ARCHITECTURE.md §6 export contract. Pure builders are in src/lib/export.ts.
+// Export and import (docs/SPEC.md §10). Pure builders are in src/lib/export.ts.
 
 async function gather(client: SupabaseClient) {
-  const [tasks, blocks, completions, tags, notes] = await Promise.all([
+  const [tasks, blocks, completions, notes] = await Promise.all([
     listAllTasks(client),
     listAllBlocks(client),
     listAllCompletions(client),
-    listTags(client),
     listNotes(client),
   ]);
-  return { tasks, blocks, completions, tags, notes };
+  return { tasks, blocks, completions, notes };
 }
 
 export async function exportJson(): Promise<Blob> {
   const client = createClient();
-  const { tasks, blocks, completions, tags, notes } = await gather(client);
-  const payload = buildExportPayload(tasks, blocks, completions, tags, notes);
+  const { tasks, blocks, completions, notes } = await gather(client);
+  const payload = buildExportPayload(tasks, blocks, completions, notes);
   return new Blob([JSON.stringify(payload, null, 2)], {
     type: "application/json",
   });
@@ -52,35 +50,26 @@ export async function exportIcs(): Promise<Blob> {
 }
 
 /**
- * Restore from a JSON export (FR-P1): idempotent upserts for the current
- * user. `user_id` columns are stripped so rows re-attach to the importer's
- * account via the `auth.uid()` column defaults.
+ * Restore a JSON backup (version 1 or 2): adds every row that isn't in the
+ * account yet and never changes rows that are. Runs in the database
+ * (`import_backup`) as one transaction, so it's all or nothing.
  */
-export async function importJson(text: string): Promise<void> {
-  const payload = JSON.parse(text) as ExportPayload;
-  if (payload.version !== 1 || !Array.isArray(payload.tasks)) {
+export async function importJson(
+  text: string,
+  client: SupabaseClient = createClient(),
+): Promise<ImportResult> {
+  let payload: unknown;
+  try {
+    payload = JSON.parse(text);
+  } catch {
+    throw new Error("That file isn't a JSON backup.");
+  }
+  const { version, tasks } = (payload ?? {}) as Record<string, unknown>;
+  if ((version !== 1 && version !== 2) || !Array.isArray(tasks)) {
     throw new Error("Not an Eisenhower Note export file.");
   }
 
-  const client = createClient();
-  const strip = <T extends { user_id: string }>(row: T) => {
-    const rest = { ...row } as Record<string, unknown>;
-    delete rest.user_id;
-    return rest;
-  };
-
-  // Parents first (FK order): tags and tasks, then dependent rows. Notes
-  // have no FK to other tables and can upsert anywhere.
-  const jobs: [string, Record<string, unknown>[]][] = [
-    ["tags", (payload.tags ?? []).map(strip)],
-    ["tasks", payload.tasks.map(strip)],
-    ["notes", (payload.notes ?? []).map(strip)],
-    ["scheduled_blocks", (payload.scheduled_blocks ?? []).map(strip)],
-    ["task_completions", (payload.task_completions ?? []).map(strip)],
-  ];
-  for (const [table, rows] of jobs) {
-    if (rows.length === 0) continue;
-    const { error } = await client.from(table).upsert(rows);
-    if (error) throw new Error(`Import failed at ${table}: ${error.message}`);
-  }
+  const { data, error } = await client.rpc("import_backup", { payload });
+  if (error) throw new Error(`Import failed: ${error.message}`);
+  return data as ImportResult;
 }

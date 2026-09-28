@@ -92,7 +92,7 @@ test.describe("dashboard (status radar)", () => {
   });
 });
 
-test.describe("export (FR-P1, FR-C6)", () => {
+test.describe("export", () => {
   test("JSON, Markdown and ICS downloads work", async ({ page }) => {
     await signInAndWipe(page);
     await addTask(page, "Exportable task");

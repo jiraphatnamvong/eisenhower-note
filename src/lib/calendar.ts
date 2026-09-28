@@ -9,7 +9,7 @@ import {
 
 import type { Block, Task } from "@/lib/data";
 
-// Time-axis constants for the custom week/day grid (ADR-001).
+// Time-axis constants for the custom week/day grid.
 export const HOUR_START = 0; // 0:00 — full 24-hour axis
 export const HOUR_END = 24; // 24:00
 export const PX_PER_HOUR = 56; // matches h-14 rows
@@ -27,8 +27,14 @@ export function snapToInterval(
   date: Date,
   intervalMin: number = SNAP_MINUTES,
 ): Date {
-  const ms = intervalMin * 60_000;
-  return new Date(Math.round(date.getTime() / ms) * ms);
+  // Round in local minutes of the day, not epoch time: in zones whose offset
+  // isn't a whole number of intervals (Nepal is +5:45) epoch rounding lands
+  // on :15 and :45.
+  const minutes =
+    date.getHours() * 60 + date.getMinutes() + date.getSeconds() / 60;
+  const snapped = startOfDay(date);
+  snapped.setHours(0, Math.round(minutes / intervalMin) * intervalMin);
+  return snapped;
 }
 
 /** Vertical position of a block inside the time axis, clamped into view. */
@@ -64,20 +70,17 @@ export interface ExpandedBlock extends Block {
 }
 
 /**
- * Expand blocks (incl. daily/weekly recurrence, FR-C5) into the occurrences
+ * Expand blocks (incl. daily/weekly recurrence) into the occurrences
  * visible in [rangeStart, rangeEnd). date-fns day/week arithmetic keeps
  * local wall-clock time across DST changes.
  *
- * D11/D12: when the linked task is done/archived, a recurring series stops
- * projecting at the task's `updated_at` (the done/archive moment) — past
- * occurrences still render, future ones don't. One-off blocks are never
- * affected. Pass `tasksById` to enable termination.
+ * A series stops at its `repeat_until` (set when its task is marked done):
+ * earlier occurrences still render, later ones don't.
  */
 export function expandBlocks(
   blocks: Block[],
   rangeStart: Date,
   rangeEnd: Date,
-  tasksById?: Map<string, Task>,
 ): ExpandedBlock[] {
   const out: ExpandedBlock[] = [];
 
@@ -98,9 +101,8 @@ export function expandBlocks(
     }
 
     let effectiveEnd = rangeEnd;
-    const task = tasksById?.get(block.task_id);
-    if (task && (task.status === "done" || task.status === "archived")) {
-      const stop = new Date(task.updated_at);
+    if (block.repeat_until) {
+      const stop = new Date(block.repeat_until);
       if (stop < effectiveEnd) effectiveEnd = stop;
     }
 
@@ -142,19 +144,20 @@ export function expandBlocks(
   );
 }
 
-/** D11: how a block looks, derived from its task's status + completion. */
-export type BlockDisplayState = "active" | "done" | "archived";
+/** How a block looks: muted with ✓ when its task is done or this routine
+ *  occurrence is checked off, otherwise active. */
+export type BlockDisplayState = "active" | "done";
 
 export function blockDisplayState(
   task: Task | undefined,
   occurrenceCompleted: boolean,
 ): BlockDisplayState {
-  if (task?.status === "archived") return "archived";
   if (task?.status === "done" || occurrenceCompleted) return "done";
   return "active";
 }
 
-/** D10: lane assignment for overlapping blocks (Google Calendar style). */
+/** Lane assignment for overlapping blocks: side by side, like Google
+ *  Calendar. */
 export interface LaneLayout {
   block: ExpandedBlock;
   /** 0-based lane within the cluster. */
@@ -223,46 +226,120 @@ export function blockTimeRange(start: Date, end: Date): string {
 }
 
 /**
- * Short badge text for a task's next scheduled slot (e.g. "Tue 9:00"), or
- * null when unscheduled. "Next" means the first occurrence at/after today —
- * a recurring block whose slot already passed this week rolls to the next
- * one (hence the 14-day expansion). A one-off block from earlier this week
+ * When a block next occurs at or after `from`, or null if it never does
+ * again (a past one-off, or a series that has ended).
+ */
+export function nextOccurrence(block: Block, from: Date): Date | null {
+  const start = new Date(block.start_at);
+  if (block.recurrence === "none") return start >= from ? start : null;
+  // A daily or weekly series occurs within any 8-day window it spans;
+  // expandBlocks also stops at repeat_until.
+  const [first] = expandBlocks(
+    [block],
+    start > from ? start : from,
+    addDays(start > from ? start : from, 8),
+  );
+  return first?.occurrenceStart ?? null;
+}
+
+const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const MONTHS = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
+];
+
+/**
+ * Short badge text for a task's next scheduled slot, or null when it has
+ * none: "Tue 9:00" within the next 6 days, "Oct 6 9:00" further out (so a
+ * weekday never means next week). A one-off block from earlier this week
  * still shows its (past) slot rather than vanishing.
+ *
+ * `blocks` must include every block from `weekStart` onward plus all series
+ * (useUpcomingBlocks), or later slots are missed.
  */
 export function scheduledLabel(
   taskId: string,
   blocks: Block[],
-  rangeStart: Date,
+  weekStart: Date,
   now: Date = new Date(),
 ): string | null {
-  return scheduledLabels(blocks, rangeStart, now).get(taskId) ?? null;
+  return scheduledLabels(blocks, weekStart, now).get(taskId) ?? null;
 }
 
-/** `scheduledLabel` for every task at once: one expansion of the blocks
- *  instead of one per task (the matrix renders a row per task). */
+/** `scheduledLabel` for every task at once (the matrix renders a row per
+ *  task). */
 export function scheduledLabels(
   blocks: Block[],
-  rangeStart: Date,
+  weekStart: Date,
   now: Date = new Date(),
 ): Map<string, string> {
-  const todayStart = new Date(now);
-  todayStart.setHours(0, 0, 0, 0);
-  const first = new Map<string, ExpandedBlock>();
-  const next = new Map<string, ExpandedBlock>();
-  for (const b of expandBlocks(blocks, rangeStart, addDays(rangeStart, 14))) {
-    if (!first.has(b.task_id)) first.set(b.task_id, b);
-    if (!next.has(b.task_id) && b.occurrenceStart >= todayStart) {
-      next.set(b.task_id, b);
+  const todayStart = startOfDay(now);
+  const upcoming = new Map<string, Date>();
+  const pastThisWeek = new Map<string, Date>();
+  for (const block of blocks) {
+    const next = nextOccurrence(block, todayStart);
+    if (next) {
+      const current = upcoming.get(block.task_id);
+      if (!current || next < current) upcoming.set(block.task_id, next);
+      continue;
+    }
+    const start = new Date(block.start_at);
+    if (block.recurrence === "none" && start >= weekStart) {
+      const current = pastThisWeek.get(block.task_id);
+      if (!current || start < current) pastThisWeek.set(block.task_id, start);
     }
   }
-  const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+  const soon = addDays(todayStart, 7);
   const labels = new Map<string, string>();
-  for (const [taskId, b] of first) {
-    const d = (next.get(taskId) ?? b).occurrenceStart;
+  for (const taskId of new Set([...upcoming.keys(), ...pastThisWeek.keys()])) {
+    const d = upcoming.get(taskId) ?? pastThisWeek.get(taskId)!;
+    const day =
+      d < soon
+        ? WEEKDAYS[d.getDay()]
+        : `${MONTHS[d.getMonth()]} ${d.getDate()}`;
     const minutes = String(d.getMinutes()).padStart(2, "0");
-    labels.set(taskId, `${days[d.getDay()]} ${d.getHours()}:${minutes}`);
+    labels.set(taskId, `${day} ${d.getHours()}:${minutes}`);
   }
   return labels;
+}
+
+/**
+ * The schedule picker's suggested slot: the next half hour (local time),
+ * lasting the task's estimate or an hour. When that slot would run past (or
+ * start at) midnight, it suggests tomorrow at 09:00 instead.
+ */
+export function defaultScheduleSlot(
+  now: Date,
+  estMinutes: number | null,
+): { start: Date; end: Date } {
+  const length = (estMinutes ?? 60) * 60_000;
+  // Round up to the next :00 or :30 in local time (a time already on one
+  // stays put).
+  const start = new Date(now);
+  start.setSeconds(0, 0);
+  if (start < now || start.getMinutes() % 30 !== 0) {
+    start.setMinutes(Math.floor(start.getMinutes() / 30) * 30 + 30);
+  }
+  const end = new Date(start.getTime() + length);
+  // The picker has one date field, so the slot must end on the same day
+  // (which also rules out ending at exactly midnight), and a slot that
+  // would start at midnight (after 23:30) isn't a useful suggestion either.
+  if (isSameDay(now, start) && isSameDay(start, end)) return { start, end };
+
+  const tomorrow = addDays(startOfDay(now), 1);
+  tomorrow.setHours(9, 0, 0, 0);
+  return { start: tomorrow, end: new Date(tomorrow.getTime() + length) };
 }
 
 /** A task's deadline (`yyyy-MM-dd`) as local midnight. */
@@ -275,7 +352,7 @@ export function isDueOn(task: Pick<Task, "deadline">, day: Date): boolean {
   return task.deadline !== null && isSameDay(deadlineDate(task.deadline), day);
 }
 
-/** An open task whose deadline was before today (FR-C3). */
+/** An open task whose deadline was before today. */
 export function isOverdue(
   task: Pick<Task, "deadline" | "status">,
   now: Date = new Date(),

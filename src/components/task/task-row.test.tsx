@@ -25,7 +25,8 @@ vi.mock("@/lib/data", async (importOriginal) => {
 
 // The week's blocks are irrelevant to these tests.
 vi.mock("@/lib/hooks/use-blocks", () => ({
-  useBlocks: () => ({ data: [] }),
+  blockKeys: { all: ["blocks"] },
+  useUpcomingBlocks: () => ({ data: [] }),
 }));
 
 // Completion hooks mocked: routine check-offs are asserted via the spy.
@@ -41,6 +42,7 @@ vi.mock("@/lib/hooks/use-completions", () => ({
 
 vi.mock("@/lib/hooks/use-future-blocks-toast", () => ({
   useFutureBlocksToast: () => vi.fn(),
+  useResumeSeriesToast: () => vi.fn(),
 }));
 
 afterEach(() => {
@@ -68,7 +70,6 @@ const baseTask: Task = {
   status: "open",
   deadline: null,
   est_minutes: 120,
-  type: "task",
   repeats: "none",
   position: 0,
   created_at: "2026-09-05T10:00:00Z",
@@ -90,7 +91,7 @@ describe("TaskRow", () => {
     expect(useUIStore.getState().selectedTaskId).toBe("t1");
   });
 
-  it("checking the checkbox marks the task done (FR-M5)", async () => {
+  it("checking the checkbox marks the task done", async () => {
     render(<TaskRow task={baseTask} />, { wrapper });
     fireEvent.click(
       screen.getByRole("checkbox", { name: 'Mark "Fix production bug" done' }),
@@ -108,10 +109,9 @@ describe("TaskRow", () => {
     expect(meta.className).toMatch(/text-q1/);
   });
 
-  it("routine checkbox completes today instead of closing the task (D12)", () => {
+  it("routine checkbox completes today instead of closing the task", () => {
     const routine: Task = {
       ...baseTask,
-      type: "routine",
       repeats: "daily",
       title: "Take medicine",
     };

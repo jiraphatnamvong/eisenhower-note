@@ -18,7 +18,7 @@ async function signInWithInbox(page: Page, titles: string[]) {
   }
 }
 
-test.describe("triage mode (FR-M4)", () => {
+test.describe("triage mode", () => {
   test("keys 1–4 assign quadrants, inbox empties to a completion state", async ({
     page,
     isMobile,

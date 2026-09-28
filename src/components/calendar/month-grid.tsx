@@ -19,6 +19,7 @@ import {
   isOverdue,
 } from "@/lib/calendar";
 import { quadrantById } from "@/lib/quadrants";
+import { isRoutine } from "@/lib/routines";
 import { useUIStore } from "@/lib/store/ui";
 import { cn } from "@/lib/utils";
 import { QuadrantPlate } from "@/components/board/plate";
@@ -26,23 +27,21 @@ import { QuadrantPlate } from "@/components/board/plate";
 const WEEKDAY_LABELS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const VISIBLE_MARKERS = 3;
 
-/** Month-view block chip; mirrors the D11 status styles of the timetable. */
+/** Month-view block chip; mirrors the done/active styles of the timetable. */
 function MonthBlockChip({ task }: { task: Task | undefined }) {
   const display = blockDisplayState(task, false);
   const style = task ? quadrantById(task.quadrant) : undefined;
 
   // Never color alone: quadrant chips lead with their numeral plate;
   // routines are neutral with a line icon (never Q4 slate), inbox plain.
-  const routine = task?.type === "routine";
+  const routine = task ? isRoutine(task) : false;
   return (
     <span
       className={cn(
         "flex w-full min-w-0 items-center gap-1 rounded-[2px] border px-1 text-[11px] leading-[18px] font-medium",
-        display === "archived"
-          ? cn("border-dashed bg-transparent", style?.hollow)
-          : display === "done"
-            ? "bg-muted text-muted-foreground"
-            : (style?.tint ?? "bg-card text-foreground"),
+        display === "done"
+          ? "bg-muted text-muted-foreground"
+          : (style?.tint ?? "bg-card text-foreground"),
       )}
     >
       {display === "done" ? (
@@ -60,7 +59,7 @@ function MonthBlockChip({ task }: { task: Task | undefined }) {
   );
 }
 
-/** Compact month grid: deadline markers + block dots (FR-C1, FR-C3). */
+/** Compact month grid: deadline markers + block dots. */
 export function MonthGrid({
   anchor,
   blocks,

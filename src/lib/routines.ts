@@ -2,11 +2,12 @@ import { format } from "date-fns";
 
 import type { Task, TaskCompletion } from "@/lib/data";
 
-// D12: routines never reach status "done" — "done" is per-day, derived from
-// the task_completions log. These helpers are the single source of truth.
+// A routine is a task that repeats. It's ticked off per day (the
+// task_completions log); "done" on a routine means it has ended. These
+// helpers are the single source of truth.
 
-export function isRoutine(task: Task): boolean {
-  return task.type === "routine";
+export function isRoutine(task: Pick<Task, "repeats">): boolean {
+  return task.repeats !== "none";
 }
 
 export function completionKey(taskId: string, date: Date): string {

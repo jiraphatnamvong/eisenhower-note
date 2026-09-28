@@ -1,7 +1,6 @@
 "use client";
 
 import { useTasks } from "@/lib/hooks/use-tasks";
-import { useTasksRealtime } from "@/lib/hooks/use-tasks-realtime";
 import { isRoutine } from "@/lib/routines";
 
 import { QuadrantBoard } from "./quadrant-board";
@@ -13,7 +12,6 @@ import { BoardIndex } from "./board-index";
 // reorder within them.
 export function MatrixLayout() {
   const tasksQuery = useTasks();
-  useTasksRealtime();
 
   const tasks = tasksQuery.data ?? [];
   // Sort by position so optimistic reorder patches show immediately (the

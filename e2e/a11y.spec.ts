@@ -24,7 +24,7 @@ async function expectNoSeriousViolations(page: Page, screenName: string) {
   ).toEqual([]);
 }
 
-test.describe("accessibility (NFR-4)", () => {
+test.describe("accessibility", () => {
   test.describe("login page (signed out)", () => {
     test.use({ storageState: { cookies: [], origins: [] } });
 

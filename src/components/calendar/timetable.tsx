@@ -35,15 +35,15 @@ interface TimetableProps {
   /** The day shown (the calendar's anchor). */
   day: Date;
   blocks: ExpandedBlock[];
-  /** Tasks with deadlines, for the Due row (FR-C3). */
+  /** Tasks with deadlines, for the Due row. */
   deadlineTasks: Task[];
   tasksById: Map<string, Task>;
-  /** `${taskId}:${yyyy-MM-dd}` keys for routine check-offs (D12). */
+  /** `${taskId}:${yyyy-MM-dd}` keys for routine check-offs. */
   completions: Set<string>;
 }
 
 /** One day on a 24h axis: the Due row, then the hour grid with the day's
- *  blocks in side-by-side lanes (D10) and the NOW line when it's today. */
+ *  blocks in side-by-side lanes and the NOW line when it's today. */
 export function Timetable({
   day,
   blocks,
@@ -83,7 +83,7 @@ export function Timetable({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      {/* Due row: the day's deadlines as readable plates (FR-C3). */}
+      {/* Due row: the day's deadlines as readable plates. */}
       {deadlines.length > 0 && (
         <div className="bg-card grid shrink-0 grid-cols-[3.5rem_minmax(0,1fr)] border-b">
           <div className="caps text-muted-foreground pt-2.5 pr-2 text-right text-[11px] font-semibold">
@@ -151,7 +151,7 @@ function DayColumn({
   tasksById: Map<string, Task>;
   completions: Set<string>;
 }) {
-  // D10: side-by-side lanes for overlapping blocks.
+  // Side-by-side lanes for overlapping blocks.
   const laidOut = layoutLanes(blocks);
 
   return (
@@ -251,19 +251,17 @@ function TimetableBlock({
   const end = block.occurrenceEnd;
   const { top, height } = blockGeometry(start, end);
 
-  // D11: display state derives from the linked task / completion log.
+  // Muted with ✓ when the task is done or this occurrence is checked off.
   const display = blockDisplayState(task, completed);
   const quadrantStyle = task ? quadrantById(task.quadrant) : undefined;
   const fill =
-    display === "archived"
-      ? cn("border border-dashed bg-transparent", quadrantStyle?.hollow)
-      : display === "done"
-        ? "bg-muted text-muted-foreground border"
-        : (quadrantStyle?.tint ??
-          "border-foreground/25 bg-secondary text-foreground");
+    display === "done"
+      ? "bg-muted text-muted-foreground border"
+      : (quadrantStyle?.tint ??
+        "border-foreground/25 bg-secondary text-foreground");
 
   // Blocks are read-rendered: times change via the schedule fields on the
-  // task; unlink (✕) is the only removal path (D11/D12).
+  // task; unlink (✕) is the only removal path.
   return (
     <div
       style={{
@@ -320,7 +318,7 @@ function TimetableBlock({
         )}
       </button>
 
-      {/* Unlink ✕ — the only way blocks are ever removed (D11). */}
+      {/* Unlink ✕ — the only way blocks are ever removed. */}
       <button
         type="button"
         aria-label={`Unlink "${task?.title ?? "task"}"`}

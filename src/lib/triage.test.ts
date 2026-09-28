@@ -13,7 +13,6 @@ function task(partial: Partial<Task>): Task {
     status: "open",
     deadline: null,
     est_minutes: null,
-    type: "task",
     repeats: "none",
     position: 0,
     created_at: "2026-09-05T10:00:00Z",
@@ -22,23 +21,20 @@ function task(partial: Partial<Task>): Task {
   };
 }
 
-describe("triageQueue (FR-M4)", () => {
+describe("triageQueue", () => {
   it("keeps only active inbox tasks", () => {
     const tasks = [
       task({ id: "a" }),
       task({ id: "b", quadrant: 2 }),
       task({ id: "c", status: "done" }),
       task({ id: "d", status: "in_progress" }),
-      task({ id: "e", status: "archived" }),
+      task({ id: "e", status: "done" }),
     ];
     expect(triageQueue(tasks).map((t) => t.id)).toEqual(["a", "d"]);
   });
 
   it("excludes routines — triage only contains tasks", () => {
-    const tasks = [
-      task({ id: "a" }),
-      task({ id: "r", type: "routine", repeats: "daily" }),
-    ];
+    const tasks = [task({ id: "a" }), task({ id: "r", repeats: "daily" })];
     expect(triageQueue(tasks).map((t) => t.id)).toEqual(["a"]);
   });
 

@@ -7,8 +7,10 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "Decide what matters. Commit time to it.",
     start_url: "/",
     display: "standalone",
-    background_color: "#fafafa",
-    theme_color: "#6366f1",
+    // Departure Board tokens as hex: --background (light) and --band, the
+    // navy header, so the installed app's title bar matches the header.
+    background_color: "#f1f4f8",
+    theme_color: "#142546",
     icons: [
       { src: "/icon-192.png", sizes: "192x192", type: "image/png" },
       { src: "/icon-512.png", sizes: "512x512", type: "image/png" },

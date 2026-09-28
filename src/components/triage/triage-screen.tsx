@@ -12,19 +12,19 @@ import { OutlinedPlate, QuadrantPlate } from "@/components/board/plate";
 import { BrandMark } from "@/components/app-shell/brand-mark";
 import type { QuadrantId, Task } from "@/lib/data";
 import { useTasks, useUpdateTask } from "@/lib/hooks/use-tasks";
-import { useTasksRealtime } from "@/lib/hooks/use-tasks-realtime";
+import { useRealtimeSync } from "@/lib/hooks/use-realtime-sync";
 import { deadlineRemark, formatDeadline, formatEst } from "@/lib/format";
 import { QUADRANTS } from "@/lib/quadrants";
 import { triageQueue } from "@/lib/triage";
 import { cn } from "@/lib/utils";
 import { SupabaseNotice } from "@/components/app-shell/supabase-notice";
 
-/** Triage (/triage, FR-M4): a sorting desk — one task on the board, four
+/** Triage (/triage): a sorting desk — one task on the board, four
  *  platforms laid out as the matrix, one key or tap each. */
 export function TriageScreen({ notice }: { notice: AuthNotice }) {
   const router = useRouter();
   const tasksQuery = useTasks();
-  useTasksRealtime();
+  useRealtimeSync(); // /triage has no app shell, so it syncs itself
   const updateTask = useUpdateTask();
 
   const queue = triageQueue(tasksQuery.data ?? []);

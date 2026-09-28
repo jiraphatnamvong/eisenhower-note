@@ -5,7 +5,8 @@ import { createClient } from "@/lib/supabase/client";
 
 import type { Block, Recurrence } from "./types";
 
-// The only module that talks to the `scheduled_blocks` table (ADR-002).
+// The only module that talks to the `scheduled_blocks` table
+// (docs/ARCHITECTURE.md §2).
 
 /**
  * Blocks starting within `days` days of `weekStart` (a week by default; the
@@ -23,6 +24,23 @@ export async function listBlocks(
     .from("scheduled_blocks")
     .select("*")
     .or(`and(start_at.gte.${start},start_at.lt.${end}),recurrence.neq.none`)
+    .order("start_at", { ascending: true });
+  if (error) throw new Error(error.message);
+  return (data ?? []) as Block[];
+}
+
+/**
+ * Every block starting at or after `from`, plus every series: enough to
+ * find each task's next slot however far ahead it is (Matrix time cells).
+ */
+export async function listUpcomingBlocks(
+  from: Date,
+  client: SupabaseClient = createClient(),
+): Promise<Block[]> {
+  const { data, error } = await client
+    .from("scheduled_blocks")
+    .select("*")
+    .or(`start_at.gte.${from.toISOString()},recurrence.neq.none`)
     .order("start_at", { ascending: true });
   if (error) throw new Error(error.message);
   return (data ?? []) as Block[];
@@ -49,7 +67,7 @@ export async function scheduleTask(
   return data as Block;
 }
 
-/** Removes the block but keeps the task (FR-C4). */
+/** Removes the block but keeps the task. */
 export async function unlinkBlock(
   id: string,
   client: SupabaseClient = createClient(),
@@ -88,7 +106,7 @@ export async function setBlockRecurrence(
   return data as Block;
 }
 
-/** Every block the user has — full export (FR-P1) and review trend. */
+/** Every block the user has — for the full export. */
 export async function listAllBlocks(
   client: SupabaseClient = createClient(),
 ): Promise<Block[]> {

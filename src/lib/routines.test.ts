@@ -19,7 +19,6 @@ function task(partial: Partial<Task>): Task {
     status: "open",
     deadline: null,
     est_minutes: null,
-    type: "routine",
     repeats: "daily",
     position: 0,
     created_at: "2026-09-01T08:00:00Z",
@@ -38,10 +37,10 @@ function completion(taskId: string, date: string): TaskCompletion {
   };
 }
 
-describe("routines (D12)", () => {
+describe("routines", () => {
   it("isRoutine is driven by the explicit type column", () => {
     expect(isRoutine(task({}))).toBe(true);
-    expect(isRoutine(task({ type: "task", repeats: "none" }))).toBe(false);
+    expect(isRoutine(task({ repeats: "none" }))).toBe(false);
   });
 
   it("a completion row checks off that day only", () => {
@@ -66,7 +65,7 @@ describe("routines (D12)", () => {
   });
 
   it("plain tasks are never 'done today'", () => {
-    const t = task({ type: "task", repeats: "none" });
+    const t = task({ repeats: "none" });
     const set = completionSet([completion("t1", "2026-09-05")]);
     expect(routineDoneToday(t, set, new Date("2026-09-05T09:00:00"))).toBe(
       false,

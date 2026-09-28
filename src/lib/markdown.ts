@@ -1,7 +1,7 @@
 import DOMPurify from "dompurify";
 import { marked } from "marked";
 
-// FR-N1/N2: notes are Markdown, rendered sanitized. Checklist items
+// Task notes are Markdown, rendered sanitized. Checklist items
 // (`- [ ]` / `- [x]`) are toggled by rewriting the source line.
 
 marked.setOptions({ gfm: true, breaks: true });

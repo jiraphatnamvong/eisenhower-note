@@ -45,8 +45,10 @@ export function TimeCellFace({
       </span>
     );
   }
-  // "Tue 9:00" → day plate over a zero-padded 24h time.
-  const [day, time] = scheduled.split(" ");
+  // "Tue 9:00" / "Oct 6 9:00" → day plate over a zero-padded 24h time.
+  const split = scheduled.lastIndexOf(" ");
+  const day = scheduled.slice(0, split);
+  const time = scheduled.slice(split + 1);
   return (
     <span className="bg-signal text-signal-foreground flex h-9 w-[4.25rem] flex-col items-center justify-center rounded-[3px] leading-none group-hover/time:brightness-105">
       <span className="caps text-[10px] font-bold">{day}</span>

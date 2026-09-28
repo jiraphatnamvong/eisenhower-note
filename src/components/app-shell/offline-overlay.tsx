@@ -15,9 +15,9 @@ function subscribe(callback: () => void) {
 }
 
 /**
- * FR-A3: when the browser goes offline, cover the app with a clear,
+ * When the browser goes offline, cover the app with a clear,
  * designed state instead of letting interactions fail silently.
- * (v1 is online-only — decision D5.)
+ * (The app is online-only; see docs/ARCHITECTURE.md §2.)
  */
 export function OfflineOverlay() {
   const offline = useSyncExternalStore(
@@ -27,7 +27,7 @@ export function OfflineOverlay() {
   );
 
   useEffect(() => {
-    // Register the no-cache service worker (installability, FR-B5).
+    // Register the no-cache service worker (installability).
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("/sw.js").catch(() => undefined);
     }

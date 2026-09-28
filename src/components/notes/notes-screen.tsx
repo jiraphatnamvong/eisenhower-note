@@ -11,7 +11,7 @@ import { useCreateNote, useNotes } from "@/lib/hooks/use-notes";
 import { NoteEditor } from "./note-editor";
 
 /**
- * Notes (FR-N1): one wide writing board. The band is the only chrome — a
+ * Notes: one wide writing board. The band is the only chrome — a
  * switcher listing every note, New note, the save state, and delete. The
  * open note lives in the URL (`?note=<id>`, also the palette's deep link),
  * falling back to the most recently edited note.

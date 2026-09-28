@@ -26,9 +26,10 @@ import {
   CommandShortcut,
 } from "@/components/ui/command";
 import { searchNotes, searchTasks } from "@/lib/data";
+import { isRoutine } from "@/lib/routines";
 import { useUIStore } from "@/lib/store/ui";
 
-/** ⌘K / Ctrl-K palette: actions + full-text task & note search (FR-P3, FR-N3). */
+/** ⌘K / Ctrl-K palette: actions + full-text task & note search. */
 export function CommandPalette() {
   const paletteOpen = useUIStore((s) => s.paletteOpen);
   const setPaletteOpen = useUIStore((s) => s.setPaletteOpen);
@@ -51,7 +52,7 @@ export function CommandPalette() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [setPaletteOpen]);
 
-  // 200ms debounce — the ilike query is far under the 300ms budget (FR-N3).
+  // 200ms debounce — the ilike query is far under the 300ms budget.
   useEffect(() => {
     const t = setTimeout(() => setDebounced(query), 200);
     return () => clearTimeout(t);
@@ -163,7 +164,9 @@ export function CommandPalette() {
                   <span className="truncate">{task.title}</span>
                   <CommandShortcut>
                     {task.status === "done"
-                      ? "done"
+                      ? isRoutine(task)
+                        ? "ended"
+                        : "done"
                       : task.quadrant === 0
                         ? "inbox"
                         : `Q${task.quadrant}`}

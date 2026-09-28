@@ -4,9 +4,10 @@ import { createClient } from "@/lib/supabase/client";
 
 import type { Note, NotePatch } from "./types";
 
-// The only module that talks to the `notes` table (ADR-002). Every function
-// accepts an optional client so tests can inject a mock; components go
-// through the TanStack Query hooks in src/lib/hooks/use-notes.ts.
+// The only module that talks to the `notes` table (docs/ARCHITECTURE.md
+// §2). Every function accepts an optional client so tests can inject a mock;
+// components go through the TanStack Query hooks in
+// src/lib/hooks/use-notes.ts.
 
 export async function listNotes(
   client: SupabaseClient = createClient(),
@@ -55,8 +56,7 @@ export async function deleteNote(
 }
 
 /**
- * FR-N3: full-text search over title + content (ilike; plenty fast at v1
- * scale).
+ * Search over title + content (ilike; plenty fast at this scale).
  */
 export async function searchNotes(
   query: string,

@@ -4,12 +4,12 @@ import { addDays, startOfWeek } from "date-fns";
 import { createContext, useContext, useMemo } from "react";
 
 import { scheduledLabels } from "@/lib/calendar";
-import { useBlocks } from "@/lib/hooks/use-blocks";
+import { useUpcomingBlocks } from "@/lib/hooks/use-blocks";
 import { useCompletions } from "@/lib/hooks/use-completions";
 import { completionSet } from "@/lib/routines";
 
 interface TaskRowData {
-  /** Next slot label per task id ("Tue 9:00"), from this real week. */
+  /** Next slot label per task id ("Tue 9:00", "Oct 6 9:00"). */
   scheduled: Map<string, string>;
   /** `${taskId}:${yyyy-MM-dd}` keys of routine check-offs this week. */
   completions: Set<string>;
@@ -18,9 +18,10 @@ interface TaskRowData {
 const TaskRowDataContext = createContext<TaskRowData | null>(null);
 
 /**
- * Loads this week's blocks and routine check-offs once for every TaskRow
- * below it. Anchored to the real current week — not the week the calendar
- * page happens to be viewing — so paging the calendar never rewrites rows.
+ * Loads upcoming blocks (from this Monday on) and this week's routine
+ * check-offs once for every TaskRow below it. Anchored to the real current
+ * week, not the week the calendar page happens to be viewing, so paging the
+ * calendar never rewrites rows.
  */
 export function TaskRowDataProvider({
   children,
@@ -29,7 +30,7 @@ export function TaskRowDataProvider({
 }) {
   const weekStart = startOfWeek(new Date(), { weekStartsOn: 1 });
   const weekKey = weekStart.getTime();
-  const { data: blocks } = useBlocks(weekStart);
+  const { data: blocks } = useUpcomingBlocks(weekStart);
   const { data: completions } = useCompletions(
     weekStart,
     addDays(weekStart, 7),

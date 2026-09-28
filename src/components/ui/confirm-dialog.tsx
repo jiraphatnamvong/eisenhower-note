@@ -10,7 +10,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 
-/** Shared confirmation dialog (D12 archive-routine, permanent delete, etc.). */
+/** Shared confirmation dialog (End routine, permanent delete, restore, …). */
 export function ConfirmDialog({
   open,
   onOpenChange,

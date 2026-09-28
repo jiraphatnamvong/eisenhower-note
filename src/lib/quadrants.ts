@@ -16,15 +16,13 @@ export interface QuadrantStyle {
   hoverWash: string;
   /** Drop-target outline color while a row is dragged over the board. */
   outline: string;
-  /** D11: hollow/dashed style for blocks of archived tasks. */
-  hollow: string;
   /** Designed empty-state hint shown when the quadrant has no tasks. */
   emptyHint: string;
 }
 
 export const QUADRANTS: QuadrantStyle[] = [
   // Departure-board signals (2026-09 redesign): each quadrant owns one
-  // token (--q1…--q4); plates, tints, and hollow blocks all derive from it,
+  // token (--q1…--q4); plates and tints all derive from it,
   // so the color means the same thing on every page.
   {
     id: 1,
@@ -34,7 +32,6 @@ export const QUADRANTS: QuadrantStyle[] = [
     tint: "border-q1/45 bg-q1-wash text-foreground",
     hoverWash: "hover:bg-q1-wash",
     outline: "outline-q1",
-    hollow: "border-q1/60 text-q1",
     emptyHint: "Urgent + important. Breathe — nothing on fire.",
   },
   {
@@ -45,7 +42,6 @@ export const QUADRANTS: QuadrantStyle[] = [
     tint: "border-q2/45 bg-q2-wash text-foreground",
     hoverWash: "hover:bg-q2-wash",
     outline: "outline-q2",
-    hollow: "border-q2/60 text-q2",
     emptyHint: "Important, not urgent — drag tasks here to protect focus time.",
   },
   {
@@ -56,7 +52,6 @@ export const QUADRANTS: QuadrantStyle[] = [
     tint: "border-q3/45 bg-q3-wash text-foreground",
     hoverWash: "hover:bg-q3-wash",
     outline: "outline-q3",
-    hollow: "border-q3/60 text-q3",
     emptyHint: "Urgent but not yours? Park it here to delegate.",
   },
   {
@@ -67,7 +62,6 @@ export const QUADRANTS: QuadrantStyle[] = [
     tint: "border-q4/45 bg-q4-wash text-foreground",
     hoverWash: "hover:bg-q4-wash",
     outline: "outline-q4",
-    hollow: "border-q4/60 text-q4",
     emptyHint: "Neither urgent nor important. Deleting here is a win.",
   },
 ];
@@ -76,7 +70,7 @@ export function quadrantById(id: QuadrantId): QuadrantStyle | undefined {
   return QUADRANTS.find((q) => q.id === id);
 }
 
-/** FR-M6: Q1 with more than this many active tasks shows a warning. */
+/** Q1 with more than this many active tasks shows a warning. */
 export const Q1_OVERLOAD_THRESHOLD = 5;
 
 /** Overload banner text for a quadrant, or null when the load is healthy. */

@@ -20,7 +20,7 @@ async function openWeekView(page: import("@playwright/test").Page) {
   await page.getByRole("radio", { name: "Week view" }).click();
 }
 
-test.describe("calendar (M3)", () => {
+test.describe("calendar", () => {
   test("week view renders with time axis, navigation, and view switcher", async ({
     page,
   }) => {
@@ -40,7 +40,7 @@ test.describe("calendar (M3)", () => {
     await expect(page.getByText("Mon", { exact: true })).toBeVisible();
   });
 
-  test("scheduling a task with start/end times timeboxes it (FR-C2)", async ({
+  test("scheduling a task with start/end times timeboxes it", async ({
     page,
   }) => {
     await signInAndWipe(page);
@@ -63,9 +63,7 @@ test.describe("calendar (M3)", () => {
     await expect(page.getByText(/[A-Z][a-z]{2} 10:00/)).toBeVisible();
   });
 
-  test("unlink removes the block but keeps the task (FR-C4)", async ({
-    page,
-  }) => {
+  test("unlink removes the block but keeps the task", async ({ page }) => {
     await signInAndWipe(page);
     await addTask(page, "Plan offsite");
 
@@ -95,7 +93,7 @@ test.describe("calendar (M3)", () => {
     ).toBeVisible();
   });
 
-  test("deadline tasks appear as markers (FR-C3)", async ({ page }) => {
+  test("deadline tasks appear as markers", async ({ page }) => {
     await signInAndWipe(page);
 
     const today = localDate();
@@ -126,7 +124,7 @@ test.describe("calendar (M3)", () => {
     await expect(page.getByText("deadline: File overdue report")).toBeVisible();
   });
 
-  test("mobile: schedule picker timeboxes without drag (FR-B4)", async ({
+  test("mobile: schedule picker timeboxes without drag", async ({
     page,
     isMobile,
   }) => {
@@ -147,8 +145,8 @@ test.describe("calendar (M3)", () => {
   });
 });
 
-test.describe("calendar (D10/D11/D12)", () => {
-  test("overlapping blocks render as side-by-side lanes (D10)", async ({
+test.describe("calendar: lanes and block states", () => {
+  test("overlapping blocks render as side-by-side lanes", async ({
     page,
     isMobile,
   }) => {
@@ -180,7 +178,7 @@ test.describe("calendar (D10/D11/D12)", () => {
     expect(Math.abs(a.x - b.x)).toBeGreaterThan(10);
   });
 
-  test("done task's block stays, muted, until explicitly removed (D11)", async ({
+  test("done task's block stays, muted, until explicitly removed", async ({
     page,
     isMobile,
   }) => {
@@ -200,7 +198,7 @@ test.describe("calendar (D10/D11/D12)", () => {
     await page.getByRole("button", { name: /^Write Q3 report/ }).click();
     await page.getByRole("button", { name: "Mark done" }).click();
 
-    // D11 toast offers explicit cleanup.
+    // The toast offers an explicit cleanup.
     const toast = page.getByText(/still has scheduled time coming up/);
     await expect(toast).toBeVisible();
     await page.getByRole("button", { name: "Remove future blocks" }).click();
@@ -213,9 +211,7 @@ test.describe("calendar (D10/D11/D12)", () => {
     ).toHaveCount(0);
   });
 
-  test("task sheet lists blocks with per-block unlink (D11)", async ({
-    page,
-  }) => {
+  test("task sheet lists blocks with per-block unlink", async ({ page }) => {
     await signInAndWipe(page);
     await addTask(page, "Plan offsite");
     await scheduleViaPicker(page, "Plan offsite", { start: "14:00" });

@@ -5,6 +5,7 @@ import type { Block } from "@/lib/data";
 import {
   blockGeometry,
   blockTimeRange,
+  defaultScheduleSlot,
   expandBlocks,
   scheduledLabel,
   snapToInterval,
@@ -19,7 +20,9 @@ function block(partial: Partial<Block>): Block {
     start_at: "2026-09-07T09:00:00", // Monday
     end_at: "2026-09-07T10:00:00",
     recurrence: "none",
+    repeat_until: null,
     created_at: "2026-09-07T08:00:00",
+    updated_at: "2026-09-07T08:00:00",
     ...partial,
   };
 }
@@ -98,7 +101,7 @@ describe("expandBlocks", () => {
     expect(out).toHaveLength(0);
   });
 
-  it("expands a daily block to one occurrence per day (FR-C5)", () => {
+  it("expands a daily block to one occurrence per day", () => {
     const out = expandBlocks(
       [block({ recurrence: "daily" })],
       rangeStart,
@@ -206,6 +209,84 @@ describe("scheduledLabel", () => {
     );
     expect(label).toBe("Tue 9:00");
   });
+
+  const MON = new Date("2026-09-07T00:00:00");
+
+  it("shows a slot booked only for later weeks, with its date", () => {
+    // Regression: only this week's one-off blocks used to count, so a task
+    // booked for next week looked unscheduled.
+    const label = scheduledLabel(
+      "t1",
+      [
+        block({
+          start_at: "2026-09-15T09:00:00",
+          end_at: "2026-09-15T10:00:00",
+        }),
+      ],
+      MON,
+      new Date("2026-09-07T08:00:00"),
+    );
+    expect(label).toBe("Sep 15 9:00");
+  });
+
+  it("uses the weekday for anything in the next 6 days, even next week", () => {
+    const label = scheduledLabel(
+      "t1",
+      [
+        block({
+          start_at: "2026-09-14T09:00:00",
+          end_at: "2026-09-14T10:00:00",
+        }),
+      ],
+      MON,
+      new Date("2026-09-12T08:00:00"), // Saturday
+    );
+    expect(label).toBe("Mon 9:00");
+  });
+
+  it("picks the earliest upcoming slot among several", () => {
+    const label = scheduledLabel(
+      "t1",
+      [
+        block({ id: "later", start_at: "2026-09-30T09:00:00" }),
+        block({
+          id: "weekly",
+          recurrence: "weekly",
+          start_at: "2026-08-06T14:30:00", // a Thursday
+          end_at: "2026-08-06T15:00:00",
+        }),
+      ],
+      MON,
+      new Date("2026-09-08T08:00:00"), // Tuesday
+    );
+    expect(label).toBe("Thu 14:30");
+  });
+
+  it("shows a series that hasn't started yet at its first date", () => {
+    const label = scheduledLabel(
+      "t1",
+      [block({ recurrence: "daily", start_at: "2026-10-01T07:00:00" })],
+      MON,
+      new Date("2026-09-07T08:00:00"),
+    );
+    expect(label).toBe("Oct 1 7:00");
+  });
+
+  it("forgets a series that has ended", () => {
+    const label = scheduledLabel(
+      "t1",
+      [
+        block({
+          recurrence: "daily",
+          start_at: "2026-08-01T07:00:00",
+          repeat_until: "2026-09-01T00:00:00",
+        }),
+      ],
+      MON,
+      new Date("2026-09-07T08:00:00"),
+    );
+    expect(label).toBeNull();
+  });
 });
 
 describe("blockTimeRange", () => {
@@ -216,5 +297,47 @@ describe("blockTimeRange", () => {
         new Date("2026-09-07T10:30:00"),
       ),
     ).toBe("9:00–10:30");
+  });
+});
+
+describe("defaultScheduleSlot", () => {
+  const at = (iso: string) => new Date(iso);
+  const hm = (d: Date) =>
+    `${d.getDate()} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+
+  it("suggests the next half hour, lasting the estimate", () => {
+    const { start, end } = defaultScheduleSlot(at("2026-09-28T10:07:00"), 90);
+    expect([hm(start), hm(end)]).toEqual(["28 10:30", "28 12:00"]);
+  });
+
+  it("keeps a time that's already on the half hour, and defaults to an hour", () => {
+    const { start, end } = defaultScheduleSlot(at("2026-09-28T10:30:00"), null);
+    expect([hm(start), hm(end)]).toEqual(["28 10:30", "28 11:30"]);
+  });
+
+  it("moves to tomorrow 09:00 when the slot would run past midnight", () => {
+    // Regression: after 23:00 the picker opened with an end before its start.
+    const { start, end } = defaultScheduleSlot(at("2026-09-28T23:10:00"), null);
+    expect([hm(start), hm(end)]).toEqual(["29 09:00", "29 10:00"]);
+  });
+
+  it("also when a long estimate would cross midnight", () => {
+    const { start, end } = defaultScheduleSlot(at("2026-09-28T21:40:00"), 180);
+    expect([hm(start), hm(end)]).toEqual(["29 09:00", "29 12:00"]);
+  });
+
+  it("treats ending at exactly midnight as crossing it", () => {
+    const { start } = defaultScheduleSlot(at("2026-09-28T22:45:00"), 60);
+    expect(hm(start)).toBe("29 09:00");
+  });
+
+  it("suggests tomorrow 09:00, not midnight, after 23:30", () => {
+    const { start } = defaultScheduleSlot(at("2026-09-28T23:40:00"), 30);
+    expect(hm(start)).toBe("29 09:00");
+  });
+
+  it("allows a slot that ends just before midnight", () => {
+    const { start, end } = defaultScheduleSlot(at("2026-09-28T22:10:00"), 60);
+    expect([hm(start), hm(end)]).toEqual(["28 22:30", "28 23:30"]);
   });
 });

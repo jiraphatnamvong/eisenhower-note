@@ -8,6 +8,7 @@ import { OfflineOverlay } from "./offline-overlay";
 import { AppHeader } from "./app-header";
 import { TaskSheet } from "@/components/task/task-sheet";
 import type { AuthNotice } from "@/lib/auth/resolve-auth";
+import { useRealtimeSync } from "@/lib/hooks/use-realtime-sync";
 import { cn } from "@/lib/utils";
 
 import { SupabaseNotice } from "./supabase-notice";
@@ -27,6 +28,8 @@ export function AppShell({
   notice: AuthNotice;
   children: React.ReactNode;
 }) {
+  // Every signed-in page stays in sync with other devices.
+  useRealtimeSync();
   return (
     <div className="bg-background text-foreground flex h-dvh flex-col overflow-hidden">
       <AppHeader userEmail={userEmail} />

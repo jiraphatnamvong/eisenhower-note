@@ -1,0 +1,371 @@
+# Eisenhower Note — What It Does
+
+A description of the app **as it is on `main`** (v1.1 plus the v1.2 work
+merged so far; checked against the code on 2026-09-28). It is the only description of behaviour: if the code changes
+what a user can do, this file changes in the same commit.
+
+- What we're going to change next → [`OVERHAUL_PLAN.md`](OVERHAUL_PLAN.md)
+- How it's built → [`ARCHITECTURE.md`](ARCHITECTURE.md) · where the code is → [`PROJECT_STRUCTURE.md`](PROJECT_STRUCTURE.md)
+- What's in the database → [`database/DATABASE.md`](database/DATABASE.md)
+
+---
+
+## At a glance
+
+**It can:**
+
+- Capture a task in one field and sort it into an Eisenhower quadrant, by
+  drag-and-drop or a one-key triage screen.
+- Keep routines (e.g. "Take medicine", daily or weekly) and tick them off per
+  day.
+- Give a task a time slot (a date, start and end, optionally repeating daily
+  or weekly) and show it on a day / week / month calendar next to deadlines.
+- Show what needs attention now: overdue and upcoming deadlines, today's
+  slots, today's routines.
+- Hold markdown notes with checklists on each task, plus standalone notes.
+- Search tasks and notes from a command palette (Ctrl K / ⌘K).
+- Export everything as JSON (re-importable), Markdown, or a calendar file
+  (.ics).
+- Sync between devices, work on phone and desktop, in light or dark theme,
+  and install as an app.
+
+**It can't:**
+
+- Move or resize a slot on the calendar, or create one from the calendar.
+- Undo anything.
+- Tag tasks.
+- Sign in with Google.
+- Show a weekly review of where your time went.
+- Work offline.
+- Sync with Google/Apple/Outlook calendars (export only).
+- Share anything with other people. Every account is private.
+
+**Known problems:** none at the moment (see [§12](#12-known-problems)).
+
+---
+
+## 1. Words used here
+
+| Word           | Meaning                                                                                                        |
+| -------------- | -------------------------------------------------------------------------------------------------------------- |
+| **Task**       | Something to do once.                                                                                          |
+| **Routine**    | Something to do repeatedly, daily or weekly, ticked off per day.                                               |
+| **Inbox**      | Where new tasks land before they're sorted (quadrant 0).                                                       |
+| **Quadrant**   | 1 **Do** (urgent + important) · 2 **Schedule** (important) · 3 **Delegate** (urgent) · 4 **Delete** (neither). |
+| **Slot**       | A task booked into a time range. Stored as a _block_ (`scheduled_blocks`).                                     |
+| **Series**     | A slot that repeats daily or weekly from its first date until its task is marked done (or forever).            |
+| **Occurrence** | One appearance of a slot on the calendar. A series has many; they're computed, not stored.                     |
+| **Check-off**  | Ticking a routine for one day (`task_completions`).                                                            |
+| **Note**       | A standalone page of text on the Notes page, not linked to any task.                                           |
+
+---
+
+## 2. Tasks
+
+### Can
+
+- **Add** a task from the **Add a task…** field on the Matrix page (or the
+  palette's **New task**). Only a title is needed; it lands at the bottom of
+  the Inbox as `open`.
+- **Edit** it in the task sheet. It opens when you click a task on the
+  Matrix, a deadline on the Dashboard, a search result, or one of the task's
+  slots on the Calendar timetable or the Dashboard:
+
+  | Field         | Options                                                                  |
+  | ------------- | ------------------------------------------------------------------------ |
+  | Title         | Required, can't be blank                                                 |
+  | Type          | Task · Routine (a routine also needs **Repeats**: Daily · Weekly)        |
+  | Quadrant      | Inbox · 1 · 2 · 3 · 4                                                    |
+  | Deadline      | A calendar day, or none                                                  |
+  | Est. duration | None · 30m · 1h · 2h · 3h                                                |
+  | Notes         | Markdown with Edit / Preview; ticking a `- [ ]` checklist item saves now |
+  | Scheduled     | The task's slots, each with ✕ to remove it                               |
+
+  **Save** writes all fields at once and closes the sheet.
+
+- **Change status**:
+
+  | Status          | How you get there                                                                | What happens                                                                                       |
+  | --------------- | -------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+  | **Open**        | New task, or **Reopen** a done task                                              | Shown everywhere                                                                                   |
+  | **In progress** | Open / In progress toggle in the sheet                                           | Shown everywhere, row says "In progress"                                                           |
+  | **Done**        | Row checkbox or **Mark done** (tasks); **End routine** (routines, shown "Ended") | Leaves the Matrix; still in search; its slots show muted with ✓; its repeating slots stop from now |
+
+- **Delete** a task (sheet → **Delete** → "Delete permanently?"). This erases
+  the task, all its slots and check-offs. It can't be undone. Deleting a Q4
+  task gets a burst of confetti: dropping what doesn't matter is a win.
+- After marking a task **done** while it still has slots that haven't
+  started, a toast offers **Remove future blocks**. Slots are never removed
+  without asking; past occurrences always stay on the calendar.
+- After **Reopen**, if the task's repeating slots ended when it was marked
+  done, a toast offers **Resume** to start them again from today at the same
+  time. The time in between stays empty.
+
+### Can't
+
+- Tag a task.
+- Undo a change, or recover a deleted task (except by importing an older
+  backup).
+- Change status from the task row except for **done**.
+
+### Where each status appears
+
+| Status             | Matrix | Triage     | Calendar deadlines | Calendar slots | Dashboard lists | Search                      | Export |
+| ------------------ | ------ | ---------- | ------------------ | -------------- | --------------- | --------------------------- | ------ |
+| Open / In progress | ✓      | Inbox only | ✓                  | ✓              | ✓               | ✓                           | ✓      |
+| Done               | —      | —          | —                  | muted ✓        | —               | ✓ "done" (routines "ended") | ✓      |
+
+"Dashboard lists" are Due & overdue and Routines; the Dashboard's list of
+today's slots shows slots whatever their task's status.
+
+Any change to a task, even ticking a checklist item, updates its "last
+changed" time (`updated_at`).
+
+---
+
+## 3. Matrix and triage
+
+### Can
+
+- See the **Inbox**, the **four quadrant boards**, and a **Routines** lane
+  below them (shown only if you have routines). Only open and in-progress
+  items appear.
+- **Drag** a task onto a row of another board to move it there at that spot,
+  onto a board's background to move it to the end, or within a board to
+  reorder. Works with a mouse, with touch (hold 200ms), and with the keyboard
+  on the row's grip handle (Space to lift, ↑/↓ to reorder, ←/→ to change
+  board, Space to drop).
+- Get a warning when **Q1 has more than 5** items: "Q1 has N tasks —
+  schedule, delegate, or delete some?"
+- **Triage** (`/triage`, via the yellow **Triage** button that shows while the
+  Inbox has tasks): one Inbox task at a time, oldest first. Press **1–4** or
+  tap a quadrant; **Esc** or ✕ to leave. Ends with "Inbox zero".
+- See each task's **next slot** in its time cell: "Tue 9:00" if it's within
+  the next 6 days, "Oct 6 9:00" if later, or `--:--` if it has none.
+
+### Can't
+
+- Drag a task onto the calendar, or drag between the Matrix and the Routines
+  lane. Routines always sit in their lane, never in a quadrant or triage.
+- Skip a task in triage.
+- Get warnings for other quadrants.
+
+---
+
+## 4. Routines
+
+### Can
+
+- Make any task a routine (sheet → Type → Routine) repeating **daily** or
+  **weekly**. Its row says "Every day" / "Every week".
+- **Tick it off for today** with the row checkbox (or **Done today** in the
+  sheet). Tomorrow it's unticked again. Every tick is kept as history.
+- **End** it with **End routine** ("End this routine?"). It leaves the Matrix
+  and shows as "Ended"; its tick history and past slots stay, and its
+  repeating slots stop from now.
+- **Reopen** an ended routine (find it in the palette search), and resume its
+  repeating slots from today.
+- **Delete** it, erasing the routine, its slots and all its history.
+
+### Can't
+
+- Tick off a day other than today.
+- See its history anywhere in the app (streaks, past ticks). It's only in the
+  JSON export.
+
+A routine's cadence and its slot's repeat setting are separate. The schedule
+picker suggests the routine's cadence, but you can pick another.
+
+---
+
+## 5. Scheduling
+
+### Can
+
+- Open the **schedule picker** from a task's time cell on the Matrix page and
+  choose **date**, **start**, **end** and **repeats** (does not repeat /
+  daily / weekly). It suggests the next half hour, and an end time based on
+  the task's estimate (or 1 hour); if that slot would run past (or start at) midnight, it
+  suggests tomorrow at 09:00 instead.
+- Give one task **as many slots as you like**.
+- **Remove** a slot with ✕ on the calendar or in the task sheet. Removing a
+  repeating slot asks first and removes the **whole series**, past
+  occurrences included. The task stays.
+- **Save** takes you to that day on the Calendar.
+
+### Can't
+
+- Schedule from the Calendar, the Dashboard, triage or the palette. Only a
+  task row's time cell opens the picker.
+- Move, resize or edit a slot. To change it, remove it and schedule again.
+- Make a slot that crosses midnight.
+- End a series on a date, or skip a single occurrence.
+- Undo removing a slot.
+
+When a task is marked done (or a routine ended), the database records that
+moment as the end of each of its repeating slots. Occurrences before it stay
+on the calendar; none appear after it, even if the task is edited later.
+Reopening doesn't restart them by itself; the **Resume** toast does.
+
+---
+
+## 6. Calendar
+
+### Can
+
+- Switch **Day / Week / Month**, step **Previous / Today / Next**. Weeks start
+  Monday. Phones and tablets (≤ 1023px) open in Day view.
+- **Week**: seven day boards with start times, an hours-booked bar coloured
+  by quadrant (full bar = 8 hours) and deadlines; pick a day to see its
+  timetable below.
+- **Day**: a **NOW band** (the slot on now, the next one, how many are due
+  today, an overdue count) and a **24-hour timetable** with a NOW line.
+  Overlapping slots sit side by side.
+- **Month**: up to 3 markers per day (deadlines first) plus "+N"; click a day
+  to open it.
+- See **deadlines** of open and in-progress tasks, and **overdue** ones
+  (deadline before today) in red with a warning icon.
+- Click a slot in the timetable to open its task.
+
+### Can't
+
+- Create, move or resize slots here (see §5).
+- See ticked-off routine occurrences as ticked except in the Day/Week
+  timetable.
+
+---
+
+## 7. Dashboard
+
+### Can
+
+- See **Due & overdue**: everything overdue (oldest first), then each of the
+  next 7 days (today included) that has something due.
+- See **Today at a glance**: today's slots with a moving NOW marker, and every
+  routine with a checkbox to tick it off for today. Click a slot to open its
+  task.
+- **Export & backup** (§10).
+
+### Can't
+
+- Show a weekly review: time per quadrant, share of time on Q2, or trends.
+  (There was one in v1.0; it was removed. `/review` now redirects here.)
+
+---
+
+## 8. Notes
+
+### Can
+
+- Create, rename and delete notes (delete asks first and is permanent).
+- Type and have it **autosaved** (0.8 seconds after you stop, and when you
+  switch notes).
+- Switch notes from a list; each note has its own link (`?note=<id>`).
+- Find notes from the palette search.
+
+### Can't
+
+- See formatting: the body is plain text, even though it's stored as
+  markdown. (Task notes, by contrast, do render markdown.)
+- Link a note to a task.
+- See another device's edits to the note you have open: its text is kept
+  as you left it, so a refresh never overwrites your typing. (The list and
+  other notes do update live.)
+
+---
+
+## 9. Search and shortcuts
+
+### Can
+
+- **Ctrl K / ⌘K** opens the palette on every signed-in page except `/triage`.
+  Type 2+ characters to search task titles and notes (done tasks included) and note
+  titles and bodies, up to 20 of each, case-insensitive. The characters
+  `% _ , ( ) . "` are ignored.
+- Palette actions: **New task**, go to **Triage / Matrix / Notes / Calendar /
+  Dashboard**, **toggle theme**.
+- Shortcuts: Enter in the Add field; 1–4 and Esc in triage; keyboard drag on a
+  grip handle.
+
+### Can't
+
+- Triage, schedule or change a task's status from the palette.
+- Use other shortcuts: there is no "new task" key and no "complete" key.
+
+---
+
+## 10. Export and import
+
+On the Dashboard's **Export & backup** row. Files are named
+`eisenhower-note-<date>.<ext>`.
+
+| Format       | What's in it                                                                                                                                                                                                                       |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **JSON**     | A full backup (version 2): all tasks (done too), slots (with when a series ended), routine check-offs and notes.                                                                                                                   |
+| **Markdown** | Tasks grouped Inbox, Q1–Q4 with checkboxes, deadline/estimate/repeat labels, slots from a week back to three weeks ahead, task notes; then all notes.                                                                              |
+| **ICS**      | One-off slots from this week's Monday through the next 4 weeks, and every series (ending where it ended). Local times, with the time zone named for Google/Apple Calendar, so weekly slots keep their time across daylight saving. |
+
+**Import JSON** restores a backup into the signed-in account, after a
+"Restore from this backup?" confirm:
+
+- It **adds** everything in the file that isn't in the account yet and
+  **never changes or removes** anything that's already there. Importing the
+  same file twice adds nothing the second time.
+- Slots and check-offs whose task isn't in the account are skipped.
+- It's **all or nothing**: if anything in the file is invalid, nothing is
+  written.
+- Afterwards it says what it added, e.g. "Added 3 tasks and 1 note. 40 items
+  were already here or had no matching task."
+- Older (v1.1) backups work too: archived tasks come back as done, and tags
+  are ignored.
+
+---
+
+## 11. Accounts, devices, sync
+
+### Can
+
+- **Sign up and sign in with email + password**; reset a forgotten password by
+  email (new password 6+ characters). Whether sign-up needs email
+  confirmation is a Supabase setting.
+- Use it on **desktop and phone**: header tabs on desktop, a bottom tab bar on
+  phones, 44px touch targets, no sideways scrolling.
+- Use it **fully by keyboard**, including drag-and-drop. Accessibility is
+  checked automatically (axe, WCAG 2.1 AA).
+- **Sync between devices**: on every signed-in page, changes from another
+  device appear within seconds.
+- **Light / dark theme**, following the system by default; toggle in the
+  header or palette.
+- **Install** it as an app (PWA).
+
+### Can't
+
+- Sign in with Google.
+- Work offline: a full-screen "offline" notice covers the app until the
+  connection returns. Nothing is stored for offline use.
+- Share tasks or collaborate. Each account sees only its own data (enforced
+  by the database).
+
+---
+
+## 12. Known problems
+
+None known. The ten problems listed when this file was written
+(2026-09-28) have been fixed; [`OVERHAUL_PLAN.md`](OVERHAUL_PLAN.md) refers
+to them by number:
+
+| #   | Was                                                               |
+| --- | ----------------------------------------------------------------- |
+| 1   | Archived tasks vanished for good                                  |
+| 2   | A done task's series ended at its "last changed" time             |
+| 3   | Remove future blocks hid past occurrences                         |
+| 4   | Import overwrote edits and wasn't all-or-nothing                  |
+| 5   | A task booked only for next week showed `--:--`                   |
+| 6   | Calendar and Notes didn't update live (live sync never delivered) |
+| 7   | The calendar file ignored series ends and shifted across DST      |
+| 8   | The database allowed inconsistent tasks                           |
+| 9   | After 23:00 the schedule picker opened with an error              |
+| 10  | The installed app still used the old indigo colour and "E" icon   |
+
+When something is found to work incorrectly, add it here with the next
+number.
