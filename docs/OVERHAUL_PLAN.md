@@ -1,6 +1,6 @@
 # Overhaul Plan
 
-**Written:** 2026-09-28 · **Status:** in progress on branch `feat/phase1-trust`: steps 0–5 housekeeping done and verified on the dev project; **the v1.2 release (step 5 checklist) waits for the owner**
+**Written:** 2026-09-28 · **Status:** Phase 1 (steps 0–5) **released as v1.2** on 2026-09-28. Next: Phase 3 (step 6).
 
 What we're changing, in what order, and why. The starting point is
 [`SPEC.md`](SPEC.md) (what the app does today); "problem N" refers to its
