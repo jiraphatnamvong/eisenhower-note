@@ -21,7 +21,7 @@ function task(partial: Partial<Task>): Task {
   };
 }
 
-describe("triageQueue (FR-M4)", () => {
+describe("triageQueue", () => {
   it("keeps only active inbox tasks", () => {
     const tasks = [
       task({ id: "a" }),

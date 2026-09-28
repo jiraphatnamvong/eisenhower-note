@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { useCreateTask } from "@/lib/hooks/use-tasks";
 import { useUIStore } from "@/lib/store/ui";
 
-/** One-field capture into the inbox (FR-M2, G1: under 3 seconds). */
+/** One-field capture into the inbox. */
 export function QuickAdd() {
   const [title, setTitle] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);

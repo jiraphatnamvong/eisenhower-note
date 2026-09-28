@@ -32,7 +32,7 @@ function expanded(
   };
 }
 
-describe("layoutLanes (D10)", () => {
+describe("layoutLanes", () => {
   it("non-overlapping blocks each get the full width", () => {
     const out = layoutLanes([
       expanded("a", "2026-09-07T09:00:00", "2026-09-07T10:00:00"),

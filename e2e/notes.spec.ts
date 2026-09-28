@@ -67,7 +67,7 @@ test.describe("notes", () => {
     await other.close();
   });
 
-  test("palette search finds notes (FR-N3)", async ({ page }) => {
+  test("palette search finds notes", async ({ page }) => {
     await signInAndWipe(page);
     await page.goto("/notes");
     await page.getByRole("button", { name: "New note" }).first().click();

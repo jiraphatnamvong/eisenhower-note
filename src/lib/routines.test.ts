@@ -37,7 +37,7 @@ function completion(taskId: string, date: string): TaskCompletion {
   };
 }
 
-describe("routines (D12)", () => {
+describe("routines", () => {
   it("isRoutine is driven by the explicit type column", () => {
     expect(isRoutine(task({}))).toBe(true);
     expect(isRoutine(task({ repeats: "none" }))).toBe(false);

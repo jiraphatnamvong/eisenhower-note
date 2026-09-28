@@ -59,8 +59,9 @@ to the dev project only; they ship with v1.2 (see `OVERHAUL_PLAN.md`).
 ## Retired documents
 
 The original requirements document, milestone plan and wireframes are no
-longer maintained. Code comments still carry their tags (`FR-M6`, `D12`,
-`ADR-002`, …) until the overhaul removes them. To look one up:
+longer maintained. Their tags (`FR-M6`, `D12`, `ADR-002`, …) were removed
+from the code on 2026-09-28; only the applied migrations 0001–0004 still
+carry them. To look one up:
 
 ```bash
 git show v1.1:docs/REQUIREMENTS.md        # FR-*, NFR-*, US-*, decisions D1–D13

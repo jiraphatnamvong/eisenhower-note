@@ -132,7 +132,7 @@ function TaskForm({ task }: { task: Task }) {
 
   const pending = updateTask.isPending || deleteTask.isPending;
 
-  // Routine check-off state for the "Done today" button (D12).
+  // Routine check-off state for the "Done today" button.
   const weekStart = startOfWeek(new Date(), { weekStartsOn: 1 });
   const { data: completions } = useCompletions(
     weekStart,
@@ -365,7 +365,7 @@ function TaskForm({ task }: { task: Task }) {
             <MarkdownView
               markdown={notes}
               onToggleItem={(index) => {
-                // FR-N2: checklist toggles persist immediately.
+                // Checklist ticks save immediately.
                 const next = toggleChecklistItem(notes, index);
                 setNotes(next);
                 updateTask.mutate({ id: task.id, patch: { notes_md: next } });

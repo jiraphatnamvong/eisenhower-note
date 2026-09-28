@@ -5,8 +5,8 @@ import { createClient } from "@/lib/supabase/client";
 
 import type { TaskCompletion } from "./types";
 
-// D12: per-day completion log for routines. The only module that talks to
-// the `task_completions` table (ADR-002).
+// Per-day check-off log for routines. The only module that talks to the
+// `task_completions` table (docs/ARCHITECTURE.md §2).
 
 /** Completions with occurrence_date in [rangeStart, rangeEnd). */
 export async function listCompletions(
@@ -55,7 +55,7 @@ export async function uncompleteOccurrence(
   if (error) throw new Error(error.message);
 }
 
-/** Every completion row — full export (FR-P1) and review routines. */
+/** Every check-off row — for the full export. */
 export async function listAllCompletions(
   client: SupabaseClient = createClient(),
 ): Promise<TaskCompletion[]> {

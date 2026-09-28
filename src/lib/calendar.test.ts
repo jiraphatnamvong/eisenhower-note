@@ -101,7 +101,7 @@ describe("expandBlocks", () => {
     expect(out).toHaveLength(0);
   });
 
-  it("expands a daily block to one occurrence per day (FR-C5)", () => {
+  it("expands a daily block to one occurrence per day", () => {
     const out = expandBlocks(
       [block({ recurrence: "daily" })],
       rangeStart,

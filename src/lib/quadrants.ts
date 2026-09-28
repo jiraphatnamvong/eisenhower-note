@@ -70,7 +70,7 @@ export function quadrantById(id: QuadrantId): QuadrantStyle | undefined {
   return QUADRANTS.find((q) => q.id === id);
 }
 
-/** FR-M6: Q1 with more than this many active tasks shows a warning. */
+/** Q1 with more than this many active tasks shows a warning. */
 export const Q1_OVERLOAD_THRESHOLD = 5;
 
 /** Overload banner text for a quadrant, or null when the load is healthy. */

@@ -35,7 +35,7 @@ export function TodayBoard({
 }) {
   const nowMinute = useNowMinute();
   const toggleRoutineToday = useToggleRoutineToday();
-  // D12: a routine's check-off comes from the completion log, never status.
+  // A routine's check-off comes from the completion log, never its status.
   const weekStart = startOfWeek(new Date(), { weekStartsOn: 1 });
   const { data: completions } = useCompletions(
     weekStart,

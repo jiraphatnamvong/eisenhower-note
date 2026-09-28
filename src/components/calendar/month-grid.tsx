@@ -59,7 +59,7 @@ function MonthBlockChip({ task }: { task: Task | undefined }) {
   );
 }
 
-/** Compact month grid: deadline markers + block dots (FR-C1, FR-C3). */
+/** Compact month grid: deadline markers + block dots. */
 export function MonthGrid({
   anchor,
   blocks,

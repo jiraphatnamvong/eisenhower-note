@@ -47,7 +47,7 @@ export function TaskRow({ task }: { task: Task }) {
     () => Date.now() - Date.parse(task.created_at) < FRESH_MS,
   );
 
-  // D12: routine check-off state comes from the completion log, never status.
+  // A routine's check-off comes from the completion log, never its status.
   const toggleRoutineToday = useToggleRoutineToday();
   const routine = isRoutine(task);
   const doneToday = routineDoneToday(task, completions, new Date());
@@ -66,7 +66,7 @@ export function TaskRow({ task }: { task: Task }) {
           { id: task.id, patch: { status: "done" } },
           {
             onError: () => setCompleting(false),
-            // D11: blocks stay; surface future ones with an optional cleanup.
+            // Blocks stay; offer to remove the ones that haven't started.
             onSuccess: () => void notifyFutureBlocks(task),
           },
         );

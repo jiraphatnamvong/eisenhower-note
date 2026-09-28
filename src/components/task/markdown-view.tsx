@@ -5,7 +5,7 @@ import { useMemo } from "react";
 import { renderMarkdown } from "@/lib/markdown";
 
 /**
- * Sanitized Markdown preview with clickable checklist items (FR-N1/N2).
+ * Sanitized Markdown preview with clickable checklist items.
  * Click delegation maps a clicked checkbox to its 0-based checklist index.
  */
 export function MarkdownView({

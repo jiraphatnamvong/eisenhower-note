@@ -34,9 +34,9 @@ export function MatrixScreen() {
   const [dragged, setDragged] = useState<Dragged>(null);
 
   // Mouse/pen: small movement threshold so clicks still open the task.
-  // Touch: long-press to lift, so scrolling still works (FR-B3).
+  // Touch: long-press to lift, so scrolling still works.
   // Keyboard: focus the drag handle, Space to lift, Up/Down to reorder within
-  // a list, Left/Right to jump between containers, Space to drop (NFR-4).
+  // a list, Left/Right to jump between containers, Space to drop.
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
     useSensor(TouchSensor, {

@@ -2,7 +2,7 @@ import { expect, signInAndWipe, SUPABASE_READY, test } from "./fixtures";
 
 test.skip(!SUPABASE_READY, "requires real Supabase credentials in .env.local");
 
-test.describe("command palette (FR-P3) + search (FR-N3)", () => {
+test.describe("command palette + search", () => {
   test("⌘K opens the palette with actions", async ({ page }) => {
     await signInAndWipe(page);
 
@@ -40,7 +40,7 @@ test.describe("command palette (FR-P3) + search (FR-N3)", () => {
   });
 });
 
-test.describe("theme (FR-P2)", () => {
+test.describe("theme", () => {
   test("palette theme toggle switches the html class", async ({ page }) => {
     await signInAndWipe(page);
 

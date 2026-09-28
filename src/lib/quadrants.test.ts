@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { overloadWarning, Q1_OVERLOAD_THRESHOLD } from "./quadrants";
 
-describe("overloadWarning (FR-M6)", () => {
+describe("overloadWarning", () => {
   it("is silent at or below the threshold", () => {
     expect(overloadWarning(1, Q1_OVERLOAD_THRESHOLD)).toBeNull();
     expect(overloadWarning(1, 0)).toBeNull();

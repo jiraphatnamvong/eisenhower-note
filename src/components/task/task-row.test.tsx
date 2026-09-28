@@ -89,7 +89,7 @@ describe("TaskRow", () => {
     expect(useUIStore.getState().selectedTaskId).toBe("t1");
   });
 
-  it("checking the checkbox marks the task done (FR-M5)", async () => {
+  it("checking the checkbox marks the task done", async () => {
     render(<TaskRow task={baseTask} />, { wrapper });
     fireEvent.click(
       screen.getByRole("checkbox", { name: 'Mark "Fix production bug" done' }),
@@ -107,7 +107,7 @@ describe("TaskRow", () => {
     expect(meta.className).toMatch(/text-q1/);
   });
 
-  it("routine checkbox completes today instead of closing the task (D12)", () => {
+  it("routine checkbox completes today instead of closing the task", () => {
     const routine: Task = {
       ...baseTask,
       repeats: "daily",

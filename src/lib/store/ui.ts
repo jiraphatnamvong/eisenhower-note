@@ -12,16 +12,16 @@ interface UIState {
   requestQuickAddFocus: () => void;
   /** Calendar state. Anchor is epoch ms (keeps the store serializable). */
   calendarView: CalendarView;
-  /** False until the user picks a view — phones default to Day (FR-B1). */
+  /** False until the user picks a view — phones default to Day. */
   calendarViewTouched: boolean;
   setCalendarView: (view: CalendarView) => void;
   calendarAnchorMs: number;
   setCalendarAnchor: (ms: number) => void;
-  /** Task currently shown in the mobile schedule picker (FR-B4). */
+  /** Task currently shown in the mobile schedule picker. */
   schedulePickerTaskId: string | null;
   openSchedulePicker: (taskId: string) => void;
   closeSchedulePicker: () => void;
-  /** ⌘K command palette (FR-P3). */
+  /** ⌘K command palette. */
   paletteOpen: boolean;
   setPaletteOpen: (open: boolean) => void;
 }

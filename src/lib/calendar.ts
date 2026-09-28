@@ -9,7 +9,7 @@ import {
 
 import type { Block, Task } from "@/lib/data";
 
-// Time-axis constants for the custom week/day grid (ADR-001).
+// Time-axis constants for the custom week/day grid.
 export const HOUR_START = 0; // 0:00 — full 24-hour axis
 export const HOUR_END = 24; // 24:00
 export const PX_PER_HOUR = 56; // matches h-14 rows
@@ -70,7 +70,7 @@ export interface ExpandedBlock extends Block {
 }
 
 /**
- * Expand blocks (incl. daily/weekly recurrence, FR-C5) into the occurrences
+ * Expand blocks (incl. daily/weekly recurrence) into the occurrences
  * visible in [rangeStart, rangeEnd). date-fns day/week arithmetic keeps
  * local wall-clock time across DST changes.
  *
@@ -156,7 +156,8 @@ export function blockDisplayState(
   return "active";
 }
 
-/** D10: lane assignment for overlapping blocks (Google Calendar style). */
+/** Lane assignment for overlapping blocks: side by side, like Google
+ *  Calendar. */
 export interface LaneLayout {
   block: ExpandedBlock;
   /** 0-based lane within the cluster. */
@@ -350,7 +351,7 @@ export function isDueOn(task: Pick<Task, "deadline">, day: Date): boolean {
   return task.deadline !== null && isSameDay(deadlineDate(task.deadline), day);
 }
 
-/** An open task whose deadline was before today (FR-C3). */
+/** An open task whose deadline was before today. */
 export function isOverdue(
   task: Pick<Task, "deadline" | "status">,
   now: Date = new Date(),

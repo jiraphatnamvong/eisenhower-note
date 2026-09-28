@@ -11,7 +11,7 @@ const MOVE_KEYS: Record<string, number> = {
 };
 
 /**
- * Keyboard DnD for the matrix (NFR-4): instead of pixel nudges, arrow keys
+ * Keyboard DnD for the matrix: instead of pixel nudges, arrow keys
  * jump the dragged item straight to the next/previous drop container
  * (inbox → Q1 → … → Q4), so Space + one arrow + Space re-triages a task.
  */

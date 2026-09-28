@@ -6,7 +6,7 @@ import {
   toggleChecklistItem,
 } from "./markdown";
 
-describe("toggleChecklistItem (FR-N2)", () => {
+describe("toggleChecklistItem", () => {
   const md = "## Prep\n- [ ] gather metrics\n- [x] draft outline\n- [ ] review";
 
   it("checks an unchecked item by index", () => {
@@ -39,7 +39,7 @@ describe("toggleChecklistItem (FR-N2)", () => {
   });
 });
 
-describe("renderMarkdown (FR-N1)", () => {
+describe("renderMarkdown", () => {
   it("renders basic markdown", () => {
     expect(renderMarkdown("# Hi\n\nsome **bold** text")).toContain(
       "<strong>bold</strong>",

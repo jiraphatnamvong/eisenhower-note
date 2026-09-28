@@ -15,7 +15,7 @@ function card(page: Page, title: string) {
   return page.getByRole("button", { name: new RegExp(`^${title}`) });
 }
 
-test.describe("tasks (M1 CRUD)", () => {
+test.describe("tasks", () => {
   test("quick-add creates a task in the inbox", async ({ page }) => {
     await signInAndWipe(page);
     await addTask(page, "Renew passport");
@@ -70,8 +70,8 @@ test.describe("tasks (M1 CRUD)", () => {
   });
 });
 
-test.describe("tasks (M2 matrix core)", () => {
-  test("card checkbox marks the task done (FR-M5)", async ({ page }) => {
+test.describe("matrix", () => {
+  test("card checkbox marks the task done", async ({ page }) => {
     await signInAndWipe(page);
     await addTask(page, "Book dentist");
 
@@ -83,9 +83,7 @@ test.describe("tasks (M2 matrix core)", () => {
     await expect(card(page, "Book dentist")).toHaveCount(0);
   });
 
-  test("status can start in_progress from the sheet (FR-M5)", async ({
-    page,
-  }) => {
+  test("status can start in_progress from the sheet", async ({ page }) => {
     await signInAndWipe(page);
     await addTask(page, "Fix login bug");
 
@@ -103,7 +101,7 @@ test.describe("tasks (M2 matrix core)", () => {
     ).toBeVisible();
   });
 
-  test("drag a task from inbox to a quadrant with the mouse (FR-M3)", async ({
+  test("drag a task from inbox to a quadrant with the mouse", async ({
     page,
     isMobile,
   }) => {
@@ -131,7 +129,7 @@ test.describe("tasks (M2 matrix core)", () => {
     ).toBeVisible();
   });
 
-  test("keyboard drag: Space lifts, arrows choose a quadrant, Space drops (NFR-4)", async ({
+  test("keyboard drag: Space lifts, arrows choose a quadrant, Space drops", async ({
     page,
     isMobile,
   }) => {
@@ -155,9 +153,7 @@ test.describe("tasks (M2 matrix core)", () => {
     ).toBeVisible();
   });
 
-  test("Q1 overload warning appears above 5 tasks (FR-M6)", async ({
-    page,
-  }) => {
+  test("Q1 overload warning appears above 5 tasks", async ({ page }) => {
     await signInAndWipe(page);
     for (let i = 1; i <= 6; i++) {
       await addTask(page, `Urgent thing ${i}`);
@@ -177,7 +173,7 @@ test.describe("tasks (M2 matrix core)", () => {
   });
 });
 
-test.describe("routines (D12)", () => {
+test.describe("routines", () => {
   test("routine check-off: done today, stays in matrix", async ({ page }) => {
     await signInAndWipe(page);
     await addTask(page, "Take medicine");
@@ -234,7 +230,7 @@ test.describe("routines (D12)", () => {
     await expect(card(page, "Water plants")).toBeVisible();
   });
 
-  test("permanent delete asks for confirmation (D12)", async ({ page }) => {
+  test("permanent delete asks for confirmation", async ({ page }) => {
     await signInAndWipe(page);
     await addTask(page, "Read newsletter");
 

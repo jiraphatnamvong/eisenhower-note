@@ -5,9 +5,10 @@ import { createClient } from "@/lib/supabase/client";
 
 import type { Task, TaskPatch } from "./types";
 
-// The only module that talks to the `tasks` table (ADR-002). Every function
-// accepts an optional client so tests can inject a mock; components go
-// through the TanStack Query hooks in src/lib/hooks/use-tasks.ts.
+// The only module that talks to the `tasks` table (docs/ARCHITECTURE.md
+// §2). Every function accepts an optional client so tests can inject a mock;
+// components go through the TanStack Query hooks in
+// src/lib/hooks/use-tasks.ts.
 
 export async function listTasks(
   client: SupabaseClient = createClient(),

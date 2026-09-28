@@ -8,8 +8,9 @@ Product context: `PRODUCT.md`. What the app can and can't do today, and its
 known problems: `docs/SPEC.md`. Planned changes: `docs/OVERHAUL_PLAN.md`.
 Behaviour is pinned by the Playwright suite in `e2e/` — UI changes must not
 change behaviour or the accessible names those tests use. If you change what
-a user can do, update `docs/SPEC.md` in the same commit. Code comments tagged
-`FR-*`, `D12`, `ADR-*` refer to retired docs; see `docs/HISTORY.md`.
+a user can do, update `docs/SPEC.md` in the same commit. Don't use the
+retired `FR-*` / `D12` / `ADR-*` tags; they survive only in the applied
+migrations 0001–0004 (see `docs/HISTORY.md`).
 
 ## Commands
 

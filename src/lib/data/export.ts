@@ -50,11 +50,6 @@ export async function exportIcs(): Promise<Blob> {
 }
 
 /**
- * Restore from a JSON export (FR-P1): idempotent upserts for the current
- * user. `user_id` columns are stripped so rows re-attach to the importer's
- * account via the `auth.uid()` column defaults.
- */
-/**
  * Restore a JSON backup (version 1 or 2): adds every row that isn't in the
  * account yet and never changes rows that are. Runs in the database
  * (`import_backup`) as one transaction, so it's all or nothing.

@@ -19,7 +19,7 @@ import { triageQueue } from "@/lib/triage";
 import { cn } from "@/lib/utils";
 import { SupabaseNotice } from "@/components/app-shell/supabase-notice";
 
-/** Triage (/triage, FR-M4): a sorting desk — one task on the board, four
+/** Triage (/triage): a sorting desk — one task on the board, four
  *  platforms laid out as the matrix, one key or tap each. */
 export function TriageScreen({ notice }: { notice: AuthNotice }) {
   const router = useRouter();
