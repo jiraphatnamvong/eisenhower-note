@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 
 import { ResetPasswordScreen } from "@/components/auth/reset-password-screen";
 
-export const metadata = { title: "Choose a new password — Eisenhower Note" };
+export const metadata = { title: "Choose a new password" };
 
 export default async function ResetPasswordPage() {
   // Only reachable with the one-time recovery session from /auth/confirm.

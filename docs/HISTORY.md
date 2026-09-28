@@ -24,6 +24,11 @@ Live at https://eisenhower-note.vercel.app (Vercel + Supabase). Tags `v1.0`,
   time to book it, drag slots to move or resize them, with undo) was
   postponed. With nothing in progress, `OVERHAUL_PLAN.md` was removed; see
   "Retired documents" below to read it.
+- **Search and sharing:** a link-preview image (logo, name, tagline, the
+  four quadrants), a real `favicon.ico` (it was still Next.js's default),
+  page titles as "Page — Eisenhower Note", a clearer description,
+  `robots.txt` and a sitemap (only the sign-in pages are public), and the
+  navy browser bar colour.
 - **Docs:** every document brought up to date; the release checklist moved
   to its own `RELEASING.md`; `.env.example` lays out the dev and production
   settings.

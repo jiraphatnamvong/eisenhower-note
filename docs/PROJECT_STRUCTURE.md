@@ -30,6 +30,8 @@ src/
 │   ├── globals.css           Design tokens (CSS variables) + global styles
 │   ├── manifest.ts           PWA manifest
 │   ├── icon.svg · apple-icon.png · favicon.ico   app icons (scripts/generate-icons.mjs)
+│   ├── opengraph-image.png · twitter-image.png   link-preview image (+ .alt.txt), same script
+│   ├── robots.ts · sitemap.ts   search engines: only the sign-in pages are public
 │   ├── providers.tsx         TanStack Query, theme and toast providers
 │   └── layout.tsx            Fonts, <html>, providers
 ├── proxy.ts                  Refreshes the Supabase session on every request (Next 16's middleware)
@@ -91,6 +93,7 @@ src/
     ├── supabase/             Client/server Supabase setup
     ├── auth/                 resolveAuth() for route guards
     ├── store/ui.ts           Zustand UI state (open sheet, calendar view, palette)
+    ├── site.ts               The site's address, name and description (metadata, robots, sitemap)
     ├── quadrants.ts          Quadrant names, hints, and per-quadrant classes
     ├── format.ts             Deadlines, estimates, durations as text
     ├── calendar.ts           Blocks (expand, lanes, geometry) and deadlines (isDueOn, isOverdue)
@@ -132,7 +135,8 @@ prototype/                    Pre-implementation mockups from v1.0 (not maintain
 | Add a field to tasks/notes                | new `supabase/migrations/000N_….sql` + a test in `supabase/tests/` → `npm run db:migrate:dev` → `lib/data/types.ts` → `lib/data/<table>.ts` → hooks → UI |
 | Change how repeating slots end or resume  | `src/lib/series.ts` (+ the end-series trigger: function in 0005, trigger as recreated in 0006)                                                           |
 | Change live sync                          | `src/lib/hooks/use-realtime-sync.ts`                                                                                                                     |
-| Change the app icons                      | `scripts/generate-icons.mjs` (then run it)                                                                                                               |
+| Change the app icons or share image       | `scripts/generate-icons.mjs` (then run it)                                                                                                               |
+| Change the site's name, description, URL  | `src/lib/site.ts` (used by `app/layout.tsx`, `robots.ts`, `sitemap.ts`)                                                                                  |
 | Release a version                         | `docs/RELEASING.md`                                                                                                                                      |
 | Add a palette action                      | `components/command-palette/command-palette.tsx`                                                                                                         |
 | Change the header or phone tab bar        | `components/app-shell/`                                                                                                                                  |

@@ -2,7 +2,7 @@ import { Suspense } from "react";
 
 import { NotesScreen } from "@/components/notes/notes-screen";
 
-export const metadata = { title: "Notes — Eisenhower Note" };
+export const metadata = { title: "Notes" };
 
 export default function NotesPage() {
   return (

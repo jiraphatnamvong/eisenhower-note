@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 
 import { LoginScreen } from "@/components/auth/login-screen";
 
-export const metadata = { title: "Sign in — Eisenhower Note" };
+export const metadata = { title: "Sign in" };
 
 export default async function LoginPage() {
   if (isSupabaseConfigured()) {
