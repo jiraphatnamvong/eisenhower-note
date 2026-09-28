@@ -2,10 +2,10 @@
 
 **Written:** 2026-09-28 · **Status:** agreed, decisions confirmed, not started
 
-What we're changing, in order, and why. The starting point is
+What we're changing, in what order, and why. The starting point is
 [`SPEC.md`](SPEC.md) (what the app does today); "problem N" refers to its
-[Known problems](SPEC.md#12-known-problems) list. When a phase ships, update
-`SPEC.md` to describe the new behaviour and tick the phase off here.
+[Known problems](SPEC.md#12-known-problems). When a step ships, update
+`SPEC.md` to describe the new behaviour and tick the step off here.
 
 ## Goal
 
@@ -14,135 +14,187 @@ priority into time on the calendar. So, in order:
 
 1. **Trust:** nothing shown is wrong, nothing is lost by accident.
 2. **Simplicity:** fewer states and columns, each with one meaning.
-3. **Direct scheduling:** book and adjust time right on the calendar.
-4. **Feedback:** see each week whether time is going to what matters (Q2).
-
-Each phase is its own PR and leaves the app shippable.
+3. **Feedback:** see each week whether time is going to what matters (Q2).
+4. **Direct scheduling:** book and adjust time right on the calendar.
 
 ---
 
-## Phase 1 — Trust and a simpler model (one PR)
+## Priorities
 
-### 1.1 Remove Archive; "End routine" replaces it
+Ordered by _risk removed per unit of work_. Each row is one PR and leaves the
+app shippable. Size is relative: **S** ≈ an afternoon, **M** ≈ a day or two,
+**L** ≈ several days.
 
-Archive is buggy (problem 1) and does little that Done and Delete don't.
+| #   | Step                                         | Fixes                   | Size   | Why this position                                                                                              |
+| --- | -------------------------------------------- | ----------------------- | ------ | -------------------------------------------------------------------------------------------------------------- |
+| 0   | Safety net: dev database + migration tests   | —                       | S      | Today every e2e run and every migration test would hit **production**. Nothing else is safe until this exists. |
+| 1   | Migration 0005 (additive)                    | groundwork              | M      | Adds series end dates, ownership checks, tidy access rules. Works with the current app, so it can ship alone.  |
+| 2   | Series end dates + remove Archive            | problems 1, 2, 3        | M      | The bugs that show wrong history or lose tasks. Highest user impact.                                           |
+| 3   | Simpler model + safe import (migration 0006) | problems 4, 8           | M      | Removes `type`, tags and `archived` once no code uses them; import can no longer overwrite.                    |
+| 4   | Small fixes                                  | problems 5, 6, 7, 9, 10 | S each | Independent, low risk; can be picked off in any order.                                                         |
+| 5   | Housekeeping + docs; release **v1.2**        | —                       | S      | Removes retired comment tags; `SPEC.md` loses its known-problems list.                                         |
+| 6   | Phase 3: weekly focus line                   | —                       | S      | Small, no schema change, restores the matrix's feedback loop. A cheap win before the big one.                  |
+| 7   | Phase 2a: schedule from the calendar         | —                       | M      | Click an empty time; "Needs a time" list. Biggest daily-use gain for the effort.                               |
+| 8   | Phase 2b: move / resize slots, with undo     | —                       | L      | Most complex (pointer + touch + keyboard). Needs `blocks.updated_at` from step 1.                              |
 
-| Before                                  | After                                                                          |
-| --------------------------------------- | ------------------------------------------------------------------------------ |
-| Archive a task                          | **Delete** it, or mark it **Done**                                             |
-| Archive a routine ("End this routine?") | **End routine** ("End this routine?"): sets it to done, keeps its tick history |
-| Confetti when archiving a Q4 task       | Confetti when deleting a Q4 task                                               |
-| Archived tasks: invisible, unrestorable | Done tasks: in search, **Reopen** works                                        |
+Steps 0–5 are **Phase 1** (trust and a simpler model). Phase 3 comes before
+Phase 2 because it's small and independent, and Phase 2 is the largest piece.
 
-Statuses become **open · in progress · done**. Existing archived tasks become
-done, so nothing is lost and they become findable.
+---
 
-### 1.2 Store when a series ends
+## Phase 1 — Trust and a simpler model
 
-Add `scheduled_blocks.repeat_until` (empty = repeats forever).
+### Step 0 — Safety net (S)
 
-- **Marking a task done** (or ending a routine) sets it to now on the task's
-  series. The calendar stops at `repeat_until` and no longer looks at the
-  task's last-changed time. Fixes problem 2.
-- **Remove future blocks** sets `repeat_until` instead of turning the series
-  into one slot, so the past stays visible. Fixes problem 3.
-- **Reopen** keeps the old series ended and offers "Resume repeating slots
-  from today?", which starts a new series at the same times. History stays
-  honest (decision A below).
-- Existing series of done/archived tasks get `repeat_until` = the task's
-  current `updated_at`, the best guess available.
+- **A separate dev Supabase project.** `.env.local` points at production, so
+  local e2e runs create and wipe test accounts there. Create a second free
+  project, `eisenhower-note-dev`; run migrations 0001–0004 on it (with
+  **Confirm email** off); point `.env.local` at it. Production only receives
+  a migration when a step ships. _(Your action: create the project and paste
+  its URL and key into `.env.local`. The Supabase CLI and Docker aren't
+  available in this WSL setup, so a hosted dev project is the simplest
+  route.)_
+- **Migration tests in Vitest.** Run `supabase/migrations/*.sql` in order on
+  [PGlite](https://pglite.dev) (Postgres in-process, no Docker) with the auth
+  stub from `database/DATABASE.md` §15, then assert constraints, triggers and
+  RLS. New folder `supabase/tests/`, added to the Vitest `include`. Every
+  later migration lands with its tests.
 
-### 1.3 Database clean-up
+### Step 1 — Migration `0005_series_end_and_integrity.sql` (M)
 
-- **Routine = a task that repeats.** Drop `tasks.type`. A task is a routine
-  when `repeats` is daily or weekly. Fixes the first half of problem 8.
-- **Drop tags.** Drop `tags` and `task_tags`; nothing uses them. The JSON
-  export stops including them, and import ignores them in old files.
-- **Ownership checked across tables.** Blocks and check-offs must belong to
-  the same account as their task (a two-column foreign key). Fixes the rest of
-  problem 8.
-- **One access policy per table** instead of four identical ones, written the
-  way Supabase recommends (`(select auth.uid())`).
-- **Indexes that match real queries.** Add one on `scheduled_blocks.task_id`;
-  drop the two `tasks` indexes nothing uses.
-- **`updated_at` on blocks** (needed by phase 2's move/resize).
+Additive only: the running v1.1 app keeps working after it is applied.
 
-All of this ships as one migration, `supabase/migrations/0005_…sql`, tested
-against a copy of the schema before it's applied.
+| Change                                                                                                                                                                                    | Purpose                                             |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| `scheduled_blocks.repeat_until timestamptz` (null = forever)                                                                                                                              | Series end date                                     |
+| Trigger on `tasks`: when `status` becomes `done`, set `repeat_until = now()` on the task's series that don't have one                                                                     | One rule, in one place, for every client and import |
+| Backfill: series of done/archived tasks get `repeat_until = tasks.updated_at`                                                                                                             | Best guess for old data                             |
+| Archived tasks → `done` (the `archived` value stays in the enum until 0006)                                                                                                               | Nothing lost; they become findable                  |
+| `unique (id, user_id)` on tasks; `(task_id, user_id)` foreign keys from blocks and check-offs. The migration first checks for mismatched rows and stops with a clear message if any exist | Ownership checked across tables                     |
+| One `for all` policy per table using `(select auth.uid())`, replacing four each                                                                                                           | Simpler, faster RLS                                 |
+| Index `scheduled_blocks (task_id)`                                                                                                                                                        | Sheet list + cascades                               |
+| `scheduled_blocks.updated_at` + trigger                                                                                                                                                   | Needed by step 8                                    |
 
-### 1.4 Safe import
+**Tests (PGlite):** marking done ends only open series; reopening doesn't
+clear `repeat_until`; a block can't reference another account's task; the
+policies still isolate two users; the backfill values.
 
-Import becomes **"restore what's missing"**: it adds rows that aren't in the
-account and never overwrites existing ones. It runs as one database
-transaction (a Postgres function), so it's all-or-nothing. A confirm dialog
-says what will happen. Fixes problem 4 (decision B below).
+### Step 2 — Series end dates and Archive removal in the app (M)
 
-### 1.5 Smaller fixes
+Needs step 1 applied. Fixes problems 1–3.
 
-| Fix                                                                                                       | Problem |
-| --------------------------------------------------------------------------------------------------------- | ------- |
-| The Matrix time cell finds a task's next slot whatever week it's in                                       | 5       |
-| Live sync on every page: listen once in the app shell, and include notes                                  | 6       |
-| Calendar file: series end at `repeat_until`; times in local time with a timezone; accurate on-screen text | 7       |
-| Schedule picker after 23:00 suggests a slot that fits (tomorrow morning, or ending at 23:59)              | 9       |
-| Installed-app theme colour from the current design                                                        | 10      |
+| Area                                                       | Change                                                                                                                                               |
+| ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `lib/data/types.ts`                                        | `Block.repeat_until`, `Block.updated_at`; drop `"archived"` from `TaskStatus`                                                                        |
+| `lib/calendar.ts`                                          | `expandBlocks` stops at `repeat_until`; the `updated_at` guess and the `tasksById` argument go; `blockDisplayState` loses "archived"                 |
+| `task/task-sheet.tsx`                                      | Archive button removed. Routines get **End routine** (same "End this routine?" confirm) → status done. Confetti moves to **Delete** of a Q4 task (C) |
+| New `lib/series.ts` + hook                                 | `resumeFrom(block, now)`: a new series at the same time of day from today. **Reopen** offers "Resume repeating slots from today?" (decision A)       |
+| `lib/hooks/use-future-blocks-toast.ts`                     | Only deletes future one-off slots and series that haven't started (the trigger has already ended started ones). No more `recurrence = 'none'`        |
+| `calendar/month-grid.tsx`, `timetable.tsx`, `quadrants.ts` | Remove the archived/hollow style                                                                                                                     |
+| `lib/data/tasks.ts`, `lib/export.ts`                       | Drop the `archived` filters and labels                                                                                                               |
 
-### 1.6 Housekeeping
+**Tests:** unit tests for `expandBlocks` with `repeat_until`, `resumeFrom`,
+and the toast's choice of slots. The e2e "archiving a routine asks for
+confirmation" becomes "ending a routine asks for confirmation"; add e2e for
+"mark done keeps past occurrences" and "reopen offers to resume".
 
-- About 50 source files carry comment tags such as `FR-M6`, `D12` or
-  `ADR-002`. They pointed at the old requirements document, which has been
-  retired. Replace them with plain explanations or `SPEC.md` section names.
+### Step 3 — Simpler model and safe import (M)
 
-- Comments that point at old doc sections (e.g. `docs/ARCHITECTURE.md §5`
-  in `lib/data/types.ts` and `lib/data/export.ts`) are updated too. Applied
-  migrations (`0001`–`0004`) keep their comments: they are history.
+**App first (works before and after 0006):**
 
-### Done when
+- **Routine = repeats.** `isRoutine(task)` becomes `task.repeats !== "none"`.
+  About 12 files compare `task.type` directly; they switch to `isRoutine`.
+  The sheet's Task/Routine switch stays, but only sets `repeats`.
+- **Tags removed:** `lib/data/tags.ts`, the `Tag` type, and tags in exports.
+- **Export version 2:** no `type`, no tags; blocks carry `repeat_until`.
+- **Import = restore what's missing** (decision B): `importJson` calls a
+  Postgres function that runs in one transaction. It inserts rows whose `id`
+  isn't there, skips the rest, and returns counts ("Added 12 tasks, skipped
+  40 already here"). It accepts version 1 files (archived → done; `type` and
+  tags ignored) and version 2. The Export & backup row gets a confirm that
+  says this.
 
-- Unit tests cover: series ending at `repeat_until`; Remove future blocks
-  keeping past occurrences; Reopen resuming from today; the time cell finding
-  next week's slot; the picker default after 23:00; import adding only
-  missing rows.
-- The e2e test "archiving a routine asks for confirmation" becomes "ending a
-  routine asks for confirmation"; the full e2e suite passes on a production
-  build (`CI=1 npx playwright test`).
-- `SPEC.md`, `database/DATABASE.md` and `database/schema.sql` describe the new
-  model; problems 1–10 are removed from `SPEC.md`.
+**Then migration `0006_simplify.sql`:**
+
+- Drop `tasks.type` and its check constraint.
+- Recreate `task_status` as `open | in_progress | done`.
+- Drop `tags` and `task_tags`; drop the two unused `tasks` indexes.
+- Create `import_backup(payload jsonb)` (security invoker, so RLS applies).
+
+**Tests:** PGlite tests for the import function (skips existing rows, rolls
+back everything on error, maps version 1) and that 0006 applies cleanly to
+data made by 0005. Unit tests for export version 2.
+
+**Deploy order:** ship the step-3 code, then apply 0006 straight after. For a
+few minutes import is unavailable; nothing else is affected.
+
+### Step 4 — Small fixes (S each, any order)
+
+| Problem | Fix                                                                                                                                           | Where                                              |
+| ------- | --------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| 5       | The time cell reads all slots from this week's Monday onward, not just this week                                                              | `task/task-row-data.tsx`, `lib/data/blocks.ts`     |
+| 6       | Mount the realtime listener once in the app shell (and on `/triage`); also listen to `notes`                                                  | `app-shell/app-shell.tsx`, `use-tasks-realtime.ts` |
+| 7       | ICS: `UNTIL` from `repeat_until`; local times with the user's IANA time zone (`TZID`); window from this week's Monday; correct on-screen text | `lib/export.ts`, `dashboard/export-row.tsx`        |
+| 9       | If the suggested slot would cross midnight, suggest tomorrow at 09:00 instead                                                                 | `task/schedule-picker.tsx`                         |
+| 10      | Manifest colours from the Departure Board tokens (`--band`, page background)                                                                  | `app/manifest.ts`                                  |
+
+Each lands with a unit test, or an e2e test where the change is visual.
+
+### Step 5 — Housekeeping and release (S)
+
+- Replace retired comment tags (`FR-*`, `D12`, `ADR-*`) and old doc-section
+  references in about 50 source files with plain explanations. Applied
+  migrations 0001–0004 keep theirs: they are history.
+- Update `SPEC.md` (new behaviour, known problems removed),
+  `database/DATABASE.md` and `database/schema.sql`.
+- Full e2e on a production build against the dev project; apply 0005 and
+  0006 to production; deploy; tag **v1.2**.
+
+---
+
+## Phase 3 — Weekly focus line (step 6, S)
+
+One line on the Dashboard, plus a bar of hours per quadrant:
+
+> **This week:** 38% of booked time on Q2 · last week 25%
+
+- Booked time = this week's slot occurrences (Monday–Sunday) of tasks in
+  Q1–Q4; routines and Inbox tasks don't count.
+- A pure function `weeklyQuadrantMinutes(blocks, tasks, weekStart)` in
+  `lib/`, with unit tests (series, done tasks, week edges, time zones).
+- No database change.
 
 ---
 
 ## Phase 2 — Schedule directly on the calendar
 
-Today a slot can only be created from a Matrix row and can't be changed
-afterwards. The picker stays (explicit times are clear); the calendar gains
-direct editing.
+The picker stays (explicit times are clear); the calendar gains direct
+editing.
+
+### Step 7 — Schedule from the calendar (M)
 
 - **Click an empty time** in the Day/Week timetable → the picker opens with
-  that time filled in and a task chooser, listing unscheduled Q1 and Q2 tasks
-  first.
-- **Drag a slot to move it; drag its bottom edge to change its length**
-  (snapping to 15 minutes). Keyboard: select a slot, then arrow keys. Moving
-  one occurrence of a series moves the whole series (there are no
-  single-occurrence exceptions).
-- **Undo** toast after every move, resize or removal.
+  that date and time filled in and a task chooser: open Q1 and Q2 tasks with
+  no upcoming slot first, then the rest.
 - **"Needs a time"** list beside the timetable: open Q1/Q2 tasks with no
   upcoming slot, each with a schedule button.
+- Keyboard: every empty hour cell is a button with an accessible name
+  ("Schedule at Tue 09:00").
 
-Done when: e2e covers create-from-calendar, move, resize and undo at both
-viewports, with keyboard alternatives, and `SPEC.md` is updated.
+### Step 8 — Move and resize, with undo (L)
 
----
+- **Drag a slot to move it; drag its bottom edge to resize** (15-minute
+  snap). Touch: long-press, as on the Matrix. Keyboard: focus a slot, then
+  arrow keys move it by 15 minutes and Shift+arrows resize it.
+- Moving one occurrence of a series moves the whole series (no
+  single-occurrence exceptions).
+- **Undo** toast after every move, resize or removal (restores the previous
+  row).
+- New `updateBlock(id, { start_at, end_at })` in `lib/data/blocks.ts`.
 
-## Phase 3 — Weekly focus signal
-
-One line on the Dashboard, plus a small bar:
-
-> **This week:** 38% of booked time on Q2 · last week 25%
-
-- Booked time = this week's slot occurrences (Monday–Sunday) of tasks in
-  Q1–Q4. Routines and Inbox tasks aren't counted.
-- The bar shows hours per quadrant.
-- No database change: everything comes from slots and quadrants.
+**Tests (both steps):** e2e for create-from-calendar, move, resize and undo
+at both viewports, with keyboard alternatives; unit tests for the snapping
+and geometry maths.
 
 ---
 
@@ -161,3 +213,7 @@ single user. Revisit only when a real need shows up.
 | A   | Reopening a done task whose series had ended                    | Keep the old series ended; offer to start a new one from today |
 | B   | What import does with rows that already exist                   | Leave them alone ("restore what's missing"), never overwrite   |
 | C   | Where Q4 "deleting is a win" confetti goes once Archive is gone | On **Delete** of a Q4 task                                     |
+
+Smaller choices made in this plan (change them here if you disagree): after
+23:00 the picker suggests tomorrow 09:00; move/resize snaps to 15 minutes; a
+series moves as a whole.
