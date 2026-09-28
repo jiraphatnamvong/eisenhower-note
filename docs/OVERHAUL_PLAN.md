@@ -1,6 +1,6 @@
 # Overhaul Plan
 
-**Written:** 2026-09-28 · **Status:** in progress on branch `feat/phase1-trust`: steps 0–3 done and verified on the dev project (e2e 75 passed); step 4 next
+**Written:** 2026-09-28 · **Status:** in progress on branch `feat/phase1-trust`: steps 0–4 done and verified on the dev project; step 5 (housekeeping, v1.2 release) next
 
 What we're changing, in what order, and why. The starting point is
 [`SPEC.md`](SPEC.md) (what the app does today); "problem N" refers to its
@@ -140,7 +140,12 @@ data made by 0005. Unit tests for export version 2.
 **Deploy order:** ship the step-3 code, then apply 0006 straight after. For a
 few minutes import is unavailable; nothing else is affected.
 
-### Step 4 — Small fixes (S each, any order)
+### Step 4 — Small fixes (S each, any order) · ✅ all done
+
+Found on the way: live sync had **never** delivered in the browser (the
+realtime channel joined before the session loaded, so RLS hid every change);
+fixed with problem 6. `snapToInterval` now rounds in local time, ready for
+step 8.
 
 | Problem | Fix                                                                                                                                           | Where                                              |
 | ------- | --------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
