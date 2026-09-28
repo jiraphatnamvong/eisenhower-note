@@ -131,7 +131,8 @@ changed" time (`updated_at`).
   items appear.
 - **Drag** a task onto a row of another board to move it there at that spot,
   onto a board's background to move it to the end, or within a board to
-  reorder. Works with a mouse, with touch (hold 200ms), and with the keyboard
+  reorder. While you drag, the board you're over makes room where the task
+  will land (Esc puts everything back). Works with a mouse, with touch (hold 200ms), and with the keyboard
   on the row's grip handle (Space to lift, ↑/↓ to reorder, ←/→ to change
   board, Space to drop).
 - Get a warning when **Q1 has more than 5** items: "Q1 has N tasks —

@@ -1,4 +1,4 @@
-import type { Task } from "@/lib/data/types";
+import type { QuadrantId, Task } from "@/lib/data/types";
 
 // New rows are spaced this far apart so a fractional insert between two
 // neighbours only rewrites the moved row.
@@ -54,4 +54,29 @@ export function computeDropPosition(
   }
   const before = overIndex > 0 ? others[overIndex - 1].position : null;
   return positionBetween(before, others[overIndex].position);
+}
+
+/** Where a one-off task is shown while a drag carries it into another list:
+ *  its target quadrant and a provisional position there. */
+export interface DragPreview {
+  taskId: string;
+  quadrant: QuadrantId;
+  position: number;
+}
+
+/**
+ * The tasks as the Matrix should draw them during a drag: the dragged task
+ * moved to its preview quadrant and position, so the target list makes room
+ * for it (and the source list closes the gap) before the drop.
+ */
+export function applyDragPreview(
+  tasks: Task[],
+  preview: DragPreview | null,
+): Task[] {
+  if (!preview) return tasks;
+  return tasks.map((t) =>
+    t.id === preview.taskId
+      ? { ...t, quadrant: preview.quadrant, position: preview.position }
+      : t,
+  );
 }
