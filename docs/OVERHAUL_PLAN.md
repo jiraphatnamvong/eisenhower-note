@@ -183,7 +183,9 @@ Each lands with a unit test, or an e2e test where the change is visual.
 5. **Deploy.** Merge `feat/phase1-trust` into `main` (Vercel deploys it).
    Check the live site loads and shows your tasks.
 6. **Migration 0006**, straight after: `npm run db:migrate:prod`. Import is
-   unavailable between steps 5 and 6; nothing else is affected.
+   unavailable between steps 5 and 6. Then **reload every open tab and the
+   installed app** on each device: a page still running v1.1 asks for
+   "archived" tasks, which the database no longer accepts, until it reloads.
 7. **Smoke test** on the live site: open a task, mark one done and reopen
    it, open the Calendar and Notes, export JSON.
 8. **Tag.** `package.json` version 1.2.0, `git tag v1.2`, and add the

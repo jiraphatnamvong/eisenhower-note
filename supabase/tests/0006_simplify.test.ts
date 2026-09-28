@@ -19,7 +19,7 @@ async function seedBefore0006(db: PGlite) {
     `insert into tasks (id, user_id, title, status, type, repeats, updated_at) values
        ($1, $5, 'Plain', 'open', 'task', 'none', '2026-09-01 10:00+00'),
        ($2, $5, 'Meditate', 'open', 'routine', 'daily', '2026-09-02 10:00+00'),
-       ($3, $5, 'Odd task with a cadence', 'open', 'task', 'weekly', '2026-09-03 10:00+00'),
+       ($3, $5, 'Routine made by v1.2 before 0006', 'open', 'task', 'weekly', '2026-09-03 10:00+00'),
        ($4, $5, 'Archived after 0005', 'archived', 'task', 'none', '2026-09-04 10:00+00')`,
     [T_TASK, T_ROUTINE, T_ODD, T_ARCHIVED, ALICE],
   );
@@ -37,7 +37,7 @@ async function db0006() {
 }
 
 describe("0006: existing data", () => {
-  it("keeps routines, clears stray cadences, turns archived into done", async () => {
+  it("keeps every cadence (routines stay routines) and turns archived into done", async () => {
     const db = await db0006();
     const { rows } = await db.query<{
       title: string;
@@ -48,7 +48,9 @@ describe("0006: existing data", () => {
     expect(rows.map((r) => [r.title, r.status, r.repeats])).toEqual([
       ["Plain", "open", "none"],
       ["Meditate", "open", "daily"],
-      ["Odd task with a cadence", "open", "none"],
+      // Regression: the v1.2 app sets only `repeats`, so between its deploy
+      // and 0006 a new routine has type 'task'. It must stay a routine.
+      ["Routine made by v1.2 before 0006", "open", "weekly"],
       ["Archived after 0005", "done", "none"],
     ]);
     // Last-changed times are untouched by the clean-up.
@@ -250,6 +252,20 @@ describe("0006: import_backup", () => {
         `select (select count(*) from tasks)::int + (select count(*) from notes)::int as n`,
       );
       expect(rows[0].n).toBe(0);
+    });
+  });
+
+  it("treats null arrays in a hand-edited file as empty", async () => {
+    const db = await createDb();
+    await asUser(db, ALICE, async (tx) => {
+      const result = await importAs(tx, {
+        ...backupV2(),
+        scheduled_blocks: null,
+        task_completions: null,
+        notes: null,
+      });
+      expect(result.tasks.added).toBe(1);
+      expect(result.notes).toEqual({ added: 0, skipped: 0 });
     });
   });
 

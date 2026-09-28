@@ -89,6 +89,12 @@ alter table public.tasks disable trigger tasks_set_updated_at;
 update public.tasks set status = 'done' where status = 'archived';
 alter table public.tasks enable trigger tasks_set_updated_at;
 
+-- The v1.2 app makes a routine by setting `repeats` alone (0006 drops
+-- tasks.type). This v1.1 check ties the two columns together and would block
+-- turning a routine back into a task until 0006 runs, so it goes now. The
+-- v1.1 app always writes both columns consistently, so it doesn't need it.
+alter table public.tasks drop constraint routines_must_repeat;
+
 -- ---------------------------------------------------------------------------
 -- 4. Index for "this task's blocks" (task sheet) and for cascading deletes.
 -- ---------------------------------------------------------------------------

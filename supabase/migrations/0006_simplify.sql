@@ -9,10 +9,6 @@
 -- ---------------------------------------------------------------------------
 alter table public.tasks disable trigger tasks_set_updated_at;
 
--- A routine is now simply a task that repeats. A plain task that somehow has
--- a cadence would turn into a routine, so clear it first.
-update public.tasks set repeats = 'none' where type = 'task' and repeats <> 'none';
-
 -- Anything archived since 0005 (by the old app) becomes done, like the rest.
 update public.tasks set status = 'done' where status = 'archived';
 
@@ -26,11 +22,13 @@ alter table public.scheduled_blocks
     check (recurrence <> 'none' or repeat_until is null);
 
 -- ---------------------------------------------------------------------------
--- 2. Drop tasks.type: routine = repeats <> 'none'.
+-- 2. Drop tasks.type: a routine is a task whose repeats isn't 'none'.
+--    Rows keep their repeats as they are: tasks made by the v1.2 app between
+--    its deploy and this migration have type 'task' (the default) but may
+--    repeat, and they are routines. (0005 already dropped the old
+--    routines_must_repeat check that tied the two columns together.)
 -- ---------------------------------------------------------------------------
-alter table public.tasks
-  drop constraint routines_must_repeat,
-  drop column type;
+alter table public.tasks drop column type;
 
 -- ---------------------------------------------------------------------------
 -- 3. Statuses are open | in_progress | done. Postgres can't drop an enum
@@ -83,6 +81,13 @@ set search_path = public
 as $$
 declare
   file_version int := (payload ->> 'version')::int;
+  -- Optional arrays: missing or null in the file means none.
+  blocks_in jsonb := case when jsonb_typeof(payload -> 'scheduled_blocks') = 'array'
+                          then payload -> 'scheduled_blocks' else '[]' end;
+  completions_in jsonb := case when jsonb_typeof(payload -> 'task_completions') = 'array'
+                               then payload -> 'task_completions' else '[]' end;
+  notes_in jsonb := case when jsonb_typeof(payload -> 'notes') = 'array'
+                         then payload -> 'notes' else '[]' end;
   total jsonb := '{}';
   added int;
 begin
@@ -118,7 +123,7 @@ begin
 
   -- Scheduled blocks (only for tasks in this account)
   with incoming as (
-    select * from jsonb_to_recordset(coalesce(payload -> 'scheduled_blocks', '[]')) as r(
+    select * from jsonb_to_recordset(blocks_in) as r(
       id uuid, task_id uuid, start_at timestamptz, end_at timestamptz,
       recurrence recurrence_rule, repeat_until timestamptz, created_at timestamptz)
   ), inserted as (
@@ -139,11 +144,11 @@ begin
   select count(*) into added from inserted;
   total := total || jsonb_build_object('scheduled_blocks', jsonb_build_object(
     'added', added,
-    'skipped', jsonb_array_length(coalesce(payload -> 'scheduled_blocks', '[]')) - added));
+    'skipped', jsonb_array_length(blocks_in) - added));
 
   -- Routine check-offs (only for tasks in this account)
   with incoming as (
-    select * from jsonb_to_recordset(coalesce(payload -> 'task_completions', '[]')) as r(
+    select * from jsonb_to_recordset(completions_in) as r(
       id uuid, task_id uuid, occurrence_date date, created_at timestamptz)
   ), inserted as (
     insert into task_completions (id, task_id, occurrence_date, created_at)
@@ -156,11 +161,11 @@ begin
   select count(*) into added from inserted;
   total := total || jsonb_build_object('task_completions', jsonb_build_object(
     'added', added,
-    'skipped', jsonb_array_length(coalesce(payload -> 'task_completions', '[]')) - added));
+    'skipped', jsonb_array_length(completions_in) - added));
 
   -- Notes
   with incoming as (
-    select * from jsonb_to_recordset(coalesce(payload -> 'notes', '[]')) as r(
+    select * from jsonb_to_recordset(notes_in) as r(
       id uuid, title text, content_md text, created_at timestamptz, updated_at timestamptz)
   ), inserted as (
     insert into notes (id, title, content_md, created_at, updated_at)
@@ -173,7 +178,7 @@ begin
   select count(*) into added from inserted;
   total := total || jsonb_build_object('notes', jsonb_build_object(
     'added', added,
-    'skipped', jsonb_array_length(coalesce(payload -> 'notes', '[]')) - added));
+    'skipped', jsonb_array_length(notes_in) - added));
 
   return total;
 end;

@@ -135,6 +135,20 @@ describe("0005: marking a task done ends its series", () => {
   });
 });
 
+describe("0005: the v1.2 app in the deploy window", () => {
+  it("can turn a routine back into a task by setting repeats alone", async () => {
+    // Regression: v1.2 never writes tasks.type; the v1.1 check
+    // routines_must_repeat rejected this until 0006 dropped the column.
+    const db = await createDb({ upTo: MIGRATION });
+    await asUser(db, ALICE, async (tx) => {
+      const task = await insertTask(tx, { routine: true });
+      await expect(
+        tx.query(`update tasks set repeats = 'none' where id = $1`, [task]),
+      ).resolves.toBeDefined();
+    });
+  });
+});
+
 describe("0005: existing data", () => {
   const T_DONE = "a0000000-0000-0000-0000-00000000000d";
   const T_ARCHIVED = "a0000000-0000-0000-0000-00000000000a";
