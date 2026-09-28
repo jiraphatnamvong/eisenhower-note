@@ -8,6 +8,7 @@
 -- DON'T run this against the real project (every table already exists there).
 --
 -- Guide to go with it: docs/database/DATABASE.md
+-- What the app does with these tables: docs/SPEC.md
 --
 -- Needs Supabase, because it uses:
 --   • auth.users  — the table Supabase Auth keeps one row per account in
@@ -29,8 +30,8 @@
 -- 1. Enum types — a column that may only hold one of a fixed list of words
 -- -----------------------------------------------------------------------------
 
--- Where a task is in its life. The app hides 'archived' from every screen
--- except export and review.
+-- Where a task is in its life. The app never loads 'archived' tasks again;
+-- only export includes them (docs/SPEC.md, known problem 1).
 create type public.task_status as enum ('open', 'in_progress', 'done', 'archived');
 
 -- How often something repeats. Used by tasks.repeats (routines) and
@@ -130,8 +131,8 @@ create table public.notes (
 );
 
 
--- tags — labels such as "work" or "home". No screen uses these yet; they are
--- only included in exports.
+-- tags — labels such as "work" or "home". No screen uses these yet. tags rows
+-- are in the JSON export; task_tags rows are not.
 create table public.tags (
   id       uuid primary key default gen_random_uuid(),
   user_id  uuid not null default auth.uid()
@@ -162,10 +163,11 @@ create table public.task_tags (
 -- -----------------------------------------------------------------------------
 -- (Primary keys and unique constraints create their own indexes already.)
 
--- Matrix page: "my open tasks in quadrant 2"
+-- Built for "my open tasks in quadrant 2". Unused today: the app loads all
+-- tasks and filters in the browser.
 create index tasks_user_quadrant_status_idx on public.tasks (user_id, quadrant, status);
 
--- Dashboard: "what's due or overdue"
+-- Built for "what's due or overdue". Unused today, for the same reason.
 create index tasks_user_deadline_idx on public.tasks (user_id, deadline);
 
 -- Calendar: "my blocks this week"

@@ -1,8 +1,9 @@
 # Project Structure
 
-Where code lives, and where to make a change. For _why_ things are built
-this way see [`ARCHITECTURE.md`](ARCHITECTURE.md); for _how things look_ see
-the root [`DESIGN.md`](../DESIGN.md).
+Where code lives, and where to make a change. For _what the app does_ see
+[`SPEC.md`](SPEC.md); for _why_ it's built this way see
+[`ARCHITECTURE.md`](ARCHITECTURE.md); for _how things look_ see the root
+[`DESIGN.md`](../DESIGN.md).
 
 ## The shape in one paragraph
 
@@ -22,10 +23,14 @@ src/
 │   │   ├── dashboard/        /dashboard  → <DashboardScreen />
 │   │   └── notes/            /notes      → <NotesScreen />
 │   ├── triage/               /triage     → <TriageScreen /> (full screen, no shell)
+│   ├── review/               /review     → redirects to /dashboard (old v1.0 URL)
 │   ├── login/ forgot-password/ reset-password/   → <LoginScreen /> etc. (signed out)
+│   ├── auth/confirm/route.ts Email-link landing: code → session → /reset-password
 │   ├── actions/auth.ts       Server actions (sign in/up/out, password reset)
 │   ├── globals.css           Design tokens (CSS variables) + global styles
+│   ├── manifest.ts           PWA manifest
 │   └── layout.tsx            Fonts, <html>, providers
+├── proxy.ts                  Refreshes the Supabase session on every request (Next 16's middleware)
 │
 ├── components/
 │   ├── app-shell/            Chrome around every signed-in page
@@ -77,7 +82,7 @@ src/
 │   └── ui/                   shadcn/ui primitives (generated; keep edits minimal)
 │
 └── lib/                      No page UI here
-    ├── data/                 The ONLY code that talks to Supabase (ADR-002)
+    ├── data/                 The ONLY code that talks to Supabase
     ├── hooks/                TanStack Query hooks over lib/data + small React hooks
     ├── supabase/             Client/server Supabase setup
     ├── auth/                 resolveAuth() for route guards

@@ -5,12 +5,13 @@ for, its columns and rules, sample rows, and the queries the app runs against
 it. Every SQL example here was run against [`schema.sql`](schema.sql), and the
 results shown are the real output.
 
-| File                        | What it is                                                                 |
-| --------------------------- | -------------------------------------------------------------------------- |
-| [`schema.sql`](schema.sql)  | The whole database in one commented script (migrations 0001–0004 combined) |
-| `supabase/migrations/*.sql` | The **source of truth**: what actually ran on the real project, in order   |
-| `src/lib/data/*.ts`         | The only app code that reads or writes the database                        |
-| `src/lib/data/types.ts`     | TypeScript shapes that mirror each table                                   |
+| File                        | What it is                                                                      |
+| --------------------------- | ------------------------------------------------------------------------------- |
+| [`../SPEC.md`](../SPEC.md)  | What the app _does_ with these tables, what it can't do, and its known problems |
+| [`schema.sql`](schema.sql)  | The whole database in one commented script (migrations 0001–0004 combined)      |
+| `supabase/migrations/*.sql` | The **source of truth**: what actually ran on the real project, in order        |
+| `src/lib/data/*.ts`         | The only app code that reads or writes the database                             |
+| `src/lib/data/types.ts`     | TypeScript shapes that mirror each table                                        |
 
 > **Don't run `schema.sql` or the examples on the real project.** Use a new,
 > empty Supabase project, or plain Postgres (see
@@ -253,13 +254,16 @@ returning title, quadrant, position;
 
 ### Example queries
 
-**The Matrix page:** active tasks by quadrant, in drag order.
+**The Matrix page:** active one-off tasks by quadrant, in drag order.
+Routines are left out because they have their own lane, whatever their
+`quadrant` says.
 
 ```sql
 select quadrant, title, status, position
 from public.tasks
 where user_id = 'aaaaaaaa-0000-0000-0000-000000000001'
   and status in ('open', 'in_progress')
+  and type = 'task'
 order by quadrant, position;
 ```
 
@@ -268,17 +272,19 @@ order by quadrant, position;
 | 0        | Reply to landlord | open   | 3072     |
 | 1        | Finish tax return | open   | 1024     |
 | 2        | Plan Q4 goals     | open   | 2048     |
-| 2        | Meditate          | open   | 4096     |
-| 2        | Weekly review     | open   | 5120     |
 
-**Dashboard, "Due & overdue":** anything due within the next 7 days that
-isn't finished. Subtracting two `date`s gives a number of days.
+(The app actually loads every non-archived task in one query and does this
+split in the browser; the SQL shows the same rule.)
+
+**Dashboard, "Due & overdue":** anything overdue, plus anything due today
+or in the next 6 days, that isn't finished. Subtracting two `date`s gives a
+number of days.
 
 ```sql
 select title, deadline, deadline - date '2026-09-26' as days_left
 from public.tasks
 where user_id = 'aaaaaaaa-0000-0000-0000-000000000001'
-  and deadline <= date '2026-09-26' + 7
+  and deadline < date '2026-09-26' + 7
   and status not in ('done', 'archived')
 order by deadline;
 ```
@@ -336,8 +342,9 @@ it. See [section 11](#11-row-level-security-rls).
   of day and no time zone. The app builds dates from the user's _local_
   calendar. Using `toISOString()` in JavaScript would be a bug: it converts to
   UTC, which can be a different day.
-- **`archived` is the app's "soft delete".** The row stays, so export and
-  review can still see it. Real deletion (`delete from tasks`) also removes the
+- **`archived` is the app's "soft delete".** The row stays, but the app
+  never loads it again: only export sees it (see
+  [SPEC problem 1](../SPEC.md#12-known-problems)). Real deletion (`delete from tasks`) also removes the
   task's blocks and ticks, because of the cascades.
 - **`updated_at` also marks when a task was finished.** When a task with a
   _recurring_ block is marked done or archived, the calendar stops repeating
@@ -345,6 +352,8 @@ it. See [section 11](#11-row-level-security-rls).
   A side effect: editing a finished task later (say, fixing a typo) moves
   `updated_at` forward. Any occurrences between the old and new times then
   reappear on the calendar. A dedicated `completed_at` column would avoid this.
+  For **archived** tasks it doesn't even get that far: the calendar never
+  loads them, so their series never stop (SPEC problems 1 and 2).
 
 ---
 
@@ -446,8 +455,9 @@ The block went with the task. The reverse isn't true: "unlink" in the app
 ### Why not a `done` flag on the task?
 
 A routine is done _today_ and not done _tomorrow_. One true/false flag can't
-remember history. A row per day can, so the dashboard can show streaks and
-weekly totals. Unticking deletes the row.
+remember history. A row per day can: today the app only asks "is it done
+today?", but the history is kept, so streaks or weekly totals could be added
+without a schema change. Unticking deletes the row.
 
 ### Ticking is idempotent
 
@@ -502,7 +512,7 @@ linked to tasks.
 | `id`                        | uuid        | PK                               |                                           |
 | `user_id`                   | uuid        | default `auth.uid()`             | Owner                                     |
 | `title`                     | text        | not null, default `''`           | Blank is allowed: a new note starts empty |
-| `content_md`                | text        | not null, default `''`           | Markdown body                             |
+| `content_md`                | text        | not null, default `''`           | Body (edited as plain text in the app)    |
 | `created_at` / `updated_at` | timestamptz | trigger keeps `updated_at` fresh | The list is sorted by `updated_at desc`   |
 
 Unlike `tasks.title`, a note's title **may be blank**. The app creates the
@@ -535,8 +545,9 @@ stays the same.
 tags, and one tag can be on many tasks. That's a **many-to-many** relationship,
 and it always needs a third table, a _join table_: `task_tags`.
 
-No screen uses tags yet (see `src/lib/data/tags.ts`). They're only included in
-exports.
+No screen uses tags yet (see `src/lib/data/tags.ts`). `tags` rows are
+included in the JSON export, but `task_tags` rows are **not**, so which task
+has which tag is lost in an export/import round trip (the overhaul drops tags entirely).
 
 ### `tags`
 
@@ -585,12 +596,17 @@ the rows. It works like the index at the back of a book.
 
 | Index                               | Columns                       | Serves                                        |
 | ----------------------------------- | ----------------------------- | --------------------------------------------- |
-| `tasks_user_quadrant_status_idx`    | `(user_id, quadrant, status)` | Matrix page                                   |
-| `tasks_user_deadline_idx`           | `(user_id, deadline)`         | Due & overdue                                 |
+| `tasks_user_quadrant_status_idx`    | `(user_id, quadrant, status)` | Nothing today (see below)                     |
+| `tasks_user_deadline_idx`           | `(user_id, deadline)`         | Nothing today (see below)                     |
 | `scheduled_blocks_user_start_idx`   | `(user_id, start_at)`         | Calendar week or month                        |
 | `task_completions_user_date_idx`    | `(user_id, occurrence_date)`  | Routine ticks for a date range                |
 | `notes_user_updated_idx`            | `(user_id, updated_at desc)`  | Notes list, newest first                      |
 | _(automatic)_ every PK and `unique` |                               | Lookups by `id`; the "one tick per day" check |
+
+The two `tasks` indexes were designed for per-quadrant and per-deadline
+queries, but the app loads all of a user's tasks at once and filters in the
+browser, so no query uses them. They are cheap to keep and would matter if
+those queries moved to the database.
 
 **Column order matters.** An index on `(user_id, quadrant, status)` is like a
 phone book sorted by last name, then first name. It helps
@@ -744,6 +760,12 @@ receives rows its user is allowed to see.
 Published tables: `tasks`, `scheduled_blocks`, `task_completions`, `notes`.
 Tags aren't published, since nothing displays them yet.
 
+Publishing is only half of it; a page must also subscribe. The app listens to
+`tasks`, `scheduled_blocks` and `task_completions`, and only on the Matrix,
+Triage and Dashboard pages (`src/lib/hooks/use-tasks-realtime.ts`). Nothing
+listens to `notes`, so the Calendar and Notes pages update from other devices
+only when they reload (SPEC problem 6).
+
 ---
 
 ## 13. Try to break it
@@ -777,7 +799,10 @@ the schema hold in every case.
 
 ## 14. Known weaknesses and how to fix them
 
-The schema is solid for a single-user app. These are the real gaps. They make
+The schema is solid for a single-user app. These are the real gaps in the
+database itself. Gaps in the app's _logic_ around it (archived tasks, where a
+series ends, tags) are listed in
+[SPEC known problems](../SPEC.md#12-known-problems), and the planned fixes in [`OVERHAUL_PLAN.md`](../OVERHAUL_PLAN.md). They make
 good exercises, and every snippet below was tested. **None of this has been
 applied to the real project.** To apply a fix for real, add it as a new
 migration (`supabase/migrations/0005_….sql`).

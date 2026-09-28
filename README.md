@@ -1,17 +1,18 @@
 # Eisenhower Note
 
-An Eisenhower Decision Matrix + Calendar web app — decide **what** matters in the matrix, commit **when** on the calendar by setting start/end times on a task.
+An Eisenhower Decision Matrix + Calendar web app — decide **what** matters in the matrix, commit **when** by giving the task a time slot on the calendar.
 
-**Live:** https://eisenhower-note.vercel.app · **Version:** v2.0 (2026-09-18: four-page split — Matrix, Notes, Calendar, Dashboard) · **Design:** Departure Board (2026-09-26)
+**Live:** https://eisenhower-note.vercel.app · **Version:** v1.1 (2026-09-26: four pages — Matrix, Notes, Calendar, Dashboard — and the Departure Board redesign)
 
 ## Features
 
 - **Eisenhower Matrix** — inbox + 4 quadrants (Do / Schedule / Delegate / Delete), drag-and-drop triage and manual reorder (mouse, long-press touch, keyboard), full-screen triage mode (keys 1–4)
-- **Notes** — free-form markdown notes with autosave, searchable from the command palette (Ctrl K / ⌘K)
-- **Calendar** — custom day/week/month 24h grid, deadline markers, overlapping blocks in side-by-side lanes; schedule tasks via an explicit start/end-time picker (works identically on desktop and phone)
+- **Scheduling** — give a task a date, start and end time (optionally daily/weekly) from its time cell; the same picker on desktop and phone
+- **Notes** — markdown notes on every task (with clickable checklists), plus a Notes page for free-form notes with autosave; everything searchable from the command palette (Ctrl K / ⌘K)
+- **Calendar** — day/week/month views on a 24h grid, deadline markers, overlapping blocks in side-by-side lanes
 - **Routines** — recurring tasks with per-day check-off (e.g. "take medicine 7am daily"); archive ends a routine but keeps your history; delete is the only eraser
 - **Dashboard** — status radar: due & overdue for the week ahead, today's schedule and routine check-offs, export & backup
-- **Platform** — email + Google auth, cross-device sync, dark mode, command palette (Ctrl K / ⌘K), PWA, JSON/Markdown/ICS export
+- **Platform** — email + password sign-in with password reset, cross-device sync, dark mode, installable PWA, JSON/Markdown/ICS export and JSON re-import
 
 ## Tech stack
 
@@ -36,6 +37,7 @@ Requires Node ≥ 20 (repo uses Node 24 via nvm). Supabase setup: `docs/SUPABASE
 | `npm run test`            | Unit tests (Vitest)                          |
 | `npm run test:e2e`        | Browser tests (Playwright, desktop + mobile) |
 | `npm run lint`            | ESLint                                       |
+| `npm run format`          | Prettier                                     |
 
 ## Project structure
 
@@ -43,11 +45,18 @@ Routes live in `src/app/` and stay thin; each page's UI is a `<Page>Screen` in `
 
 ## Documentation
 
-- `docs/PROJECT_STRUCTURE.md` — where code lives and where to make a change
-- `DESIGN.md` — visual design system (tokens, components, rules); sidecar in `.impeccable/design.json`
-- `PRODUCT.md` — who the product is for and its principles
-- `docs/REQUIREMENTS.md` — requirements, acceptance criteria, decisions log (D1–D13)
-- `docs/ARCHITECTURE.md` — architecture, ERD, data-access contract, ADRs
-- `docs/IMPLEMENTATION_PLAN.md` — milestone history, current status, session resume checklist
-- `docs/SUPABASE_SETUP.md` — backend setup from zero
-- `prototype/` — pre-implementation UI mockups (static HTML)
+Start with the question you have:
+
+| Question                                | Read                                                                                                |
+| --------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| What can the app do, and what can't it? | [`docs/SPEC.md`](docs/SPEC.md) (known problems at the end)                                          |
+| What are we changing next?              | [`docs/OVERHAUL_PLAN.md`](docs/OVERHAUL_PLAN.md)                                                    |
+| How is it built?                        | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)                                                      |
+| Where is the code for X?                | [`docs/PROJECT_STRUCTURE.md`](docs/PROJECT_STRUCTURE.md)                                            |
+| What's in the database?                 | [`docs/database/DATABASE.md`](docs/database/DATABASE.md) + [`schema.sql`](docs/database/schema.sql) |
+| How do I set up Supabase?               | [`docs/SUPABASE_SETUP.md`](docs/SUPABASE_SETUP.md)                                                  |
+| How did it get here?                    | [`docs/HISTORY.md`](docs/HISTORY.md)                                                                |
+| How should it look?                     | [`DESIGN.md`](DESIGN.md) (sidecar `.impeccable/design.json`)                                        |
+| Who is it for?                          | [`PRODUCT.md`](PRODUCT.md)                                                                          |
+
+`prototype/` holds the pre-implementation mockups from v1.0; the current look is `DESIGN.md`.
