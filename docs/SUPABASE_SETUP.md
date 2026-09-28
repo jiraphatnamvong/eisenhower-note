@@ -14,7 +14,8 @@ only Supabase; there is no other server.
 ## 2. Connect the app
 
 **Project Settings → API Keys**, then copy into `.env.local` (start from
-`.env.example`; it is git-ignored):
+`.env.example`, which lays out the dev and production values and says which
+command uses each; `.env.local` is git-ignored):
 
 | Dashboard value                             | Env var                         |
 | ------------------------------------------- | ------------------------------- |

@@ -6,9 +6,11 @@ import path from "node:path";
 
 loadEnvConfig(process.cwd());
 
+/** Real credentials in .env.local (not the .env.example placeholders). */
 export const SUPABASE_READY =
   Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL) &&
-  !process.env.NEXT_PUBLIC_SUPABASE_URL?.includes("placeholder");
+  !process.env.NEXT_PUBLIC_SUPABASE_URL?.includes("placeholder") &&
+  !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.includes("placeholder");
 
 export const E2E_PASSWORD = "e2e-test-password-123";
 export const workerEmail = (i: number) => `e2e-worker-${i}@example.com`;

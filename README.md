@@ -22,7 +22,7 @@ Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS v4 · shadcn/u
 
 ```bash
 npm install
-cp .env.example .env.local   # fill in Supabase URL + publishable key
+cp .env.example .env.local   # fill in the dev project's key (see the comments)
 npm run dev                  # http://localhost:3000
 ```
 
