@@ -16,13 +16,13 @@ export function futureBlocks(blocks: Block[], now: Date): Block[] {
  * task was last marked done. The database ends all of a task's series in one
  * statement, so they share one `repeat_until`; series that ended earlier were
  * already resumed (or ended) before and are left alone.
+ *
+ * `repeat_until` is only ever set to the moment a task was marked done, so
+ * it isn't compared with the device clock (which may run a little slow).
  */
-export function endedSeries(blocks: Block[], now: Date): Block[] {
+export function endedSeries(blocks: Block[]): Block[] {
   const ended = blocks.filter(
-    (b) =>
-      b.recurrence !== "none" &&
-      b.repeat_until !== null &&
-      new Date(b.repeat_until) <= now,
+    (b) => b.recurrence !== "none" && b.repeat_until !== null,
   );
   const last = Math.max(...ended.map((b) => Date.parse(b.repeat_until!)));
   return ended.filter((b) => Date.parse(b.repeat_until!) === last);

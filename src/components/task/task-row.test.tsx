@@ -25,6 +25,7 @@ vi.mock("@/lib/data", async (importOriginal) => {
 
 // The week's blocks are irrelevant to these tests.
 vi.mock("@/lib/hooks/use-blocks", () => ({
+  blockKeys: { all: ["blocks"] },
   useUpcomingBlocks: () => ({ data: [] }),
 }));
 
@@ -41,6 +42,7 @@ vi.mock("@/lib/hooks/use-completions", () => ({
 
 vi.mock("@/lib/hooks/use-future-blocks-toast", () => ({
   useFutureBlocksToast: () => vi.fn(),
+  useResumeSeriesToast: () => vi.fn(),
 }));
 
 afterEach(() => {

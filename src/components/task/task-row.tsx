@@ -9,7 +9,10 @@ import type { Task } from "@/lib/data";
 import { deadlineRemark, formatDeadline, formatEst } from "@/lib/format";
 import { TITLE_WEIGHT } from "@/lib/quadrants";
 import { useToggleRoutineToday } from "@/lib/hooks/use-completions";
-import { useFutureBlocksToast } from "@/lib/hooks/use-future-blocks-toast";
+import {
+  useFutureBlocksToast,
+  useResumeSeriesToast,
+} from "@/lib/hooks/use-future-blocks-toast";
 import { useUpdateTask } from "@/lib/hooks/use-tasks";
 import { isRoutine, routineDoneToday } from "@/lib/routines";
 import { useUIStore } from "@/lib/store/ui";
@@ -30,6 +33,7 @@ export function TaskRow({ task }: { task: Task }) {
   const openSchedulePicker = useUIStore((s) => s.openSchedulePicker);
   const updateTask = useUpdateTask();
   const notifyFutureBlocks = useFutureBlocksToast();
+  const offerResume = useResumeSeriesToast();
   const [completing, setCompleting] = useState(false);
   const {
     attributes,
@@ -72,7 +76,11 @@ export function TaskRow({ task }: { task: Task }) {
         );
       }, COMPLETE_ANIMATION_MS);
     } else {
-      updateTask.mutate({ id: task.id, patch: { status: "open" } });
+      updateTask.mutate(
+        { id: task.id, patch: { status: "open" } },
+        // Same as Reopen in the sheet: offer to restart ended series.
+        { onSuccess: () => void offerResume(task) },
+      );
     }
   }
 

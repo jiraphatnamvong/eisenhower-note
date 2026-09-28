@@ -58,7 +58,7 @@ export function useResumeSeriesToast() {
   return useCallback(
     async (task: Task) => {
       const blocks = await listTaskBlocks(task.id).catch(() => []);
-      const ended = endedSeries(blocks, new Date());
+      const ended = endedSeries(blocks);
       if (ended.length === 0) return;
 
       const what =

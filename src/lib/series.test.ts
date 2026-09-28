@@ -51,45 +51,45 @@ describe("futureBlocks", () => {
 
 describe("endedSeries", () => {
   it("finds series whose end has passed", () => {
-    const out = endedSeries(
-      [
-        block({ id: "ended", repeat_until: "2026-09-20T00:00:00" }),
-        block({ id: "open-ended" }),
-        block({ id: "ends-later", repeat_until: "2026-10-20T00:00:00" }),
-        block({
-          id: "one-off",
-          recurrence: "none",
-          repeat_until: "2026-09-20T00:00:00",
-        }),
-      ],
-      NOW,
-    );
+    const out = endedSeries([
+      block({ id: "ended", repeat_until: "2026-09-20T00:00:00" }),
+      block({ id: "open-ended" }),
+      block({
+        id: "one-off",
+        recurrence: "none",
+        repeat_until: "2026-09-20T00:00:00",
+      }),
+    ]);
     expect(out.map((b) => b.id)).toEqual(["ended"]);
   });
 
   it("offers only the series ended most recently, not ones already resumed", () => {
-    const out = endedSeries(
-      [
-        // Ended, then resumed as "second", which ended in turn.
-        block({ id: "first", repeat_until: "2026-09-10T00:00:00" }),
-        block({
-          id: "second",
-          start_at: "2026-09-11T07:00:00",
-          repeat_until: "2026-09-20T12:00:00",
-        }),
-        block({
-          id: "second-weekly",
-          recurrence: "weekly",
-          repeat_until: "2026-09-20T12:00:00",
-        }),
-      ],
-      NOW,
-    );
+    const out = endedSeries([
+      // Ended, then resumed as "second", which ended in turn.
+      block({ id: "first", repeat_until: "2026-09-10T00:00:00" }),
+      block({
+        id: "second",
+        start_at: "2026-09-11T07:00:00",
+        repeat_until: "2026-09-20T12:00:00",
+      }),
+      block({
+        id: "second-weekly",
+        recurrence: "weekly",
+        repeat_until: "2026-09-20T12:00:00",
+      }),
+    ]);
     expect(out.map((b) => b.id)).toEqual(["second", "second-weekly"]);
   });
 
   it("is empty when nothing has ended", () => {
-    expect(endedSeries([block({})], NOW)).toEqual([]);
+    expect(endedSeries([block({})])).toEqual([]);
+  });
+
+  it("offers a series that ended moments ago by the database's clock", () => {
+    // Regression: comparing with the device clock hid the offer when the
+    // phone ran a few seconds behind the database.
+    const justEnded = block({ repeat_until: "2999-01-01T00:00:00" });
+    expect(endedSeries([justEnded])).toEqual([justEnded]);
   });
 });
 

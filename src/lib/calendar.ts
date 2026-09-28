@@ -316,8 +316,8 @@ export function scheduledLabels(
 
 /**
  * The schedule picker's suggested slot: the next half hour (local time),
- * lasting the task's estimate or an hour. A slot can't run past midnight, so
- * when that one would, it suggests tomorrow at 09:00 instead.
+ * lasting the task's estimate or an hour. When that slot would run past (or
+ * start at) midnight, it suggests tomorrow at 09:00 instead.
  */
 export function defaultScheduleSlot(
   now: Date,
@@ -333,8 +333,9 @@ export function defaultScheduleSlot(
   }
   const end = new Date(start.getTime() + length);
   // The picker has one date field, so the slot must end on the same day
-  // (which also rules out ending at exactly midnight).
-  if (isSameDay(start, end)) return { start, end };
+  // (which also rules out ending at exactly midnight), and a slot that
+  // would start at midnight (after 23:30) isn't a useful suggestion either.
+  if (isSameDay(now, start) && isSameDay(start, end)) return { start, end };
 
   const tomorrow = addDays(startOfDay(now), 1);
   tomorrow.setHours(9, 0, 0, 0);

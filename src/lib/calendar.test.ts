@@ -331,6 +331,11 @@ describe("defaultScheduleSlot", () => {
     expect(hm(start)).toBe("29 09:00");
   });
 
+  it("suggests tomorrow 09:00, not midnight, after 23:30", () => {
+    const { start } = defaultScheduleSlot(at("2026-09-28T23:40:00"), 30);
+    expect(hm(start)).toBe("29 09:00");
+  });
+
   it("allows a slot that ends just before midnight", () => {
     const { start, end } = defaultScheduleSlot(at("2026-09-28T22:10:00"), 60);
     expect([hm(start), hm(end)]).toEqual(["28 22:30", "28 23:30"]);

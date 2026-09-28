@@ -185,7 +185,7 @@ picker suggests the routine's cadence, but you can pick another.
 - Open the **schedule picker** from a task's time cell on the Matrix page and
   choose **date**, **start**, **end** and **repeats** (does not repeat /
   daily / weekly). It suggests the next half hour, and an end time based on
-  the task's estimate (or 1 hour); if that slot would run past midnight, it
+  the task's estimate (or 1 hour); if that slot would run past (or start at) midnight, it
   suggests tomorrow at 09:00 instead.
 - Give one task **as many slots as you like**.
 - **Remove** a slot with ✕ on the calendar or in the task sheet. Removing a
