@@ -48,7 +48,7 @@ async function repeatUntil(tx: Tx, blockId: string): Promise<Date | null> {
 
 describe("0005: marking a task done ends its series", () => {
   it("sets repeat_until on open series only", async () => {
-    const db = await createDb();
+    const db = await createDb({ upTo: MIGRATION });
     await asUser(db, ALICE, async (tx) => {
       const task = await insertTask(tx, { routine: true });
       const series = await insertBlock(tx, task, "daily");
@@ -70,7 +70,7 @@ describe("0005: marking a task done ends its series", () => {
   });
 
   it("keeps the end when the done task is edited or reopened", async () => {
-    const db = await createDb();
+    const db = await createDb({ upTo: MIGRATION });
     await asUser(db, ALICE, async (tx) => {
       const task = await insertTask(tx);
       const series = await insertBlock(tx, task, "daily");
@@ -87,7 +87,7 @@ describe("0005: marking a task done ends its series", () => {
   });
 
   it("still ends series when the v1.1 app archives a task", async () => {
-    const db = await createDb();
+    const db = await createDb({ upTo: MIGRATION });
     await asUser(db, ALICE, async (tx) => {
       const task = await insertTask(tx);
       const series = await insertBlock(tx, task, "weekly");
@@ -99,7 +99,7 @@ describe("0005: marking a task done ends its series", () => {
   });
 
   it("lets the v1.1 'Remove future blocks' turn an ended series into a one-off", async () => {
-    const db = await createDb();
+    const db = await createDb({ upTo: MIGRATION });
     await asUser(db, ALICE, async (tx) => {
       const task = await insertTask(tx);
       const series = await insertBlock(tx, task, "daily");
@@ -114,7 +114,7 @@ describe("0005: marking a task done ends its series", () => {
   });
 
   it("stamps updated_at on blocks when they change", async () => {
-    const db = await createDb();
+    const db = await createDb({ upTo: MIGRATION });
     await asUser(db, ALICE, async (tx) => {
       const task = await insertTask(tx);
       const block = await insertBlock(tx, task, "none");
@@ -160,6 +160,7 @@ describe("0005: existing data", () => {
 
   it("ends old series where the app used to, and turns archived into done", async () => {
     const db = await createDb({
+      upTo: MIGRATION,
       beforeMigration: { file: MIGRATION, run: seed },
     });
     const { rows: blocks } = await db.query<{
@@ -197,6 +198,7 @@ describe("0005: existing data", () => {
   it("stops with a clear message if a block belongs to another account", async () => {
     await expect(
       createDb({
+        upTo: MIGRATION,
         beforeMigration: {
           file: MIGRATION,
           run: async (db) => {
@@ -215,7 +217,7 @@ describe("0005: existing data", () => {
 
 describe("0005: ownership and access", () => {
   it("rejects a block pointing at another account's task", async () => {
-    const db = await createDb();
+    const db = await createDb({ upTo: MIGRATION });
     const aliceTask = await asUser(db, ALICE, (tx) => insertTask(tx), {
       commit: true,
     });
@@ -233,7 +235,7 @@ describe("0005: ownership and access", () => {
   });
 
   it("has exactly one policy on each user table", async () => {
-    const db = await createDb();
+    const db = await createDb({ upTo: MIGRATION });
     const { rows } = await db.query<{ tablename: string; n: number }>(
       `select tablename, count(*)::int as n from pg_policies
         where tablename in ('tasks', 'scheduled_blocks', 'task_completions', 'notes')
@@ -248,7 +250,7 @@ describe("0005: ownership and access", () => {
   });
 
   it("still keeps every table private to its owner", async () => {
-    const db = await createDb();
+    const db = await createDb({ upTo: MIGRATION });
     await asUser(
       db,
       ALICE,
