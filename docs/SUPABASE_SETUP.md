@@ -80,6 +80,9 @@ nothing to toggle by hand. What each table holds:
 
 ## 5. Deploying (Vercel)
 
+Releases, including production migrations, follow
+[`RELEASING.md`](RELEASING.md).
+
 Set the same two env vars in the Vercel project, and add the production
 domain to the Site URL and Redirect URLs above.
 

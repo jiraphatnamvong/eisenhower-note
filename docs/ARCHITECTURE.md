@@ -20,7 +20,7 @@ How the app is put together, and why. For what it does see
 │  Client side (everything else): one <Page>Screen per route      │
 │     ├── Zustand         UI state: open sheet, picker, view      │
 │     ├── TanStack Query  server data: cache + optimistic writes  │
-│     └── src/lib/data/   the only code that calls Supabase       │
+│     └── src/lib/data/   the only code that reads/writes data    │
 └────────────────────────────────┬────────────────────────────────┘
                                  │ supabase-js (HTTPS + websocket)
                                  ▼
@@ -43,7 +43,8 @@ marked + DOMPurify (task notes) · Vitest · Playwright.
 1. **Supabase is the whole backend.** There are no API routes for app data.
    The browser talks to Postgres through supabase-js, and Row Level Security
    in the database decides what each account may read and write.
-2. **One door to the database.** Only `src/lib/data/` calls Supabase.
+2. **One door to the data.** Only `src/lib/data/` reads and writes app data;
+   the other Supabase calls are sign-in and the live-sync subscription.
    Components read and write through the TanStack Query hooks in
    `src/lib/hooks/`. This is also where offline support would go one day.
 3. **Online only.** The server is the source of truth; nothing is stored
@@ -103,6 +104,14 @@ auth.users ─┬─< tasks ─┬─< scheduled_blocks    a task's time slots; 
 - **Schema changes** go in a new numbered file in `supabase/migrations/` (the
   source of truth), then `lib/data/types.ts`, then the matching
   `lib/data/<table>.ts`, then `docs/database/`.
+- **Database tests:** `supabase/tests/` runs every migration on PGlite
+  (Postgres in-process, no Docker) behind a small stand-in for Supabase's
+  `auth` schema, so constraints, triggers and RLS are tested with
+  `npm run test`. Migrations reach the dev project with
+  `npm run db:migrate:dev` and production with `npm run db:migrate:prod`
+  (owner only; `RELEASING.md`). Rules that must hold for every client live in
+  the database: a trigger ends a task's repeating slots when it becomes done,
+  and `import_backup()` restores a backup in one transaction.
 
 ### The data module
 
@@ -127,7 +136,10 @@ one, and throws on error.
 - **Live sync:** `useRealtimeSync` listens for row changes on tasks, blocks,
   check-offs and notes and invalidates the matching keys, so another
   device's change shows within a second or two. It's mounted once in the app
-  shell, and on `/triage` (which has no shell).
+  shell, and on `/triage` (which has no shell). Realtime applies RLS with the
+  token a channel joins with, so the hook loads the session and hands its
+  token to Realtime **before** subscribing; each mount uses its own channel
+  topic.
 
 ---
 
@@ -147,13 +159,13 @@ one, and throws on error.
 
 ## 6. Design choices worth knowing
 
-| Choice                                     | Why                                                                                                                                              |
-| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Own calendar views**, not a library      | shadcn's calendar is only a date picker, and FullCalendar fights the design system. All date maths is in `lib/calendar.ts`; the views only draw. |
-| **Next.js, used mostly client-side**       | Chosen for familiarity. The app is behind sign-in, so server rendering adds little; server code is limited to auth.                              |
-| **dnd-kit, Matrix only**                   | Mouse, touch (long-press) and keyboard sensors in one library. Dragging exists only on the Matrix; scheduling uses the picker.                   |
-| **Fractional `position` for order**        | A dropped row gets the midpoint of its neighbours, so a reorder writes one row (`lib/ordering.ts`).                                              |
-| **Deadlines are dates, slots are moments** | A deadline has no time or zone (`date`); a slot is an exact moment (`timestamptz`). Dates are built in local time, never with `toISOString()`.   |
+| Choice                                     | Why                                                                                                                                                                                                                                                                                           |
+| ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Own calendar views**, not a library      | shadcn's calendar is only a date picker, and FullCalendar fights the design system. All date maths is in `lib/calendar.ts`; the views only draw.                                                                                                                                              |
+| **Next.js, used mostly client-side**       | Chosen for familiarity. The app is behind sign-in, so server rendering adds little; server code is limited to auth.                                                                                                                                                                           |
+| **dnd-kit, Matrix only**                   | Mouse, touch (long-press) and keyboard sensors in one library. Dragging exists only on the Matrix; scheduling uses the picker. Each board is its own sortable list; while a card is dragged into another board, a _drag preview_ draws it there (`lib/ordering.ts`) so that board makes room. |
+| **Fractional `position` for order**        | A dropped row gets the midpoint of its neighbours, so a reorder writes one row (`lib/ordering.ts`).                                                                                                                                                                                           |
+| **Deadlines are dates, slots are moments** | A deadline has no time or zone (`date`); a slot is an exact moment (`timestamptz`). Dates are built in local time, never with `toISOString()`.                                                                                                                                                |
 
 This is Next.js 16, which differs from older versions: read
 `node_modules/next/dist/docs/` before writing framework code (see `AGENTS.md`).

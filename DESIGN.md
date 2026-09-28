@@ -430,7 +430,7 @@ Flat by construction. Boards and rows separate on 1px seams and tonal steps (pla
 
 ### Shadow Vocabulary
 
-- **Drag lift** (`box-shadow: 0 14px 32px -10px oklch(0.2 0.04 262 / 0.45), 0 2px 6px oklch(0.2 0.04 262 / 0.12)` plus a 1px `foreground/15` ring): the row in the drag overlay. The source row stays in place at 35% opacity.
+- **Drag lift** (`box-shadow: 0 14px 32px -10px oklch(0.2 0.04 262 / 0.45), 0 2px 6px oklch(0.2 0.04 262 / 0.12)` plus a 1px `foreground/15` ring): the row in the drag overlay. A 35%-opacity placeholder marks where the row will land: in its own board, or in the board it's dragged into, whose rows slide apart to make room.
 
 ### Named Rules
 
@@ -506,12 +506,12 @@ On today's timetable, a 2px Navy Ink rule across the column at the current minut
 
 - **Active:** the quadrant Tint with ink text (13px 600), 3px corners, 4px/8px padding. It leads with an 18px numeral plate, then a yellow start-time plate, then the title (two lines when the block is at least 56px tall); a condensed tabular range (`8:00–10:00`) follows when there is room. In shared lanes on phones the start plate drops out and the range line carries the time.
 - **No quadrant (routines, inbox):** a neutral secondary fill with a foreground/25 border; recurring blocks prefix a Repeat line icon.
-- **Done:** muted fill and muted text with a check icon, no numeral or start plate. **Archived:** dashed quadrant outline on a transparent ground.
+- **Done:** muted fill and muted text with a check icon, no numeral or start plate (a done task's slots, an ended routine's past slots, or a routine occurrence ticked off that day).
 - **Unlink:** a 24px card plate with an X line icon in a 44px corner hit area, revealed on hover or focus and always shown on touch.
 
 ### Month Chip
 
-A 18px line per block in the month cell: 2px corners, 11px 500 text. Quadrant blocks take the Tint and lead with a 14px numeral plate; routines stay card-neutral with a Repeat line icon; done blocks are muted with a check icon; archived are dashed. The day number is a 24px condensed plate, filled Enamel Navy for today.
+A 18px line per block in the month cell: 2px corners, 11px 500 text. Quadrant blocks take the Tint and lead with a 14px numeral plate; routines stay card-neutral with a Repeat line icon; done blocks are muted with a check icon. The day number is a 24px condensed plate, filled Enamel Navy for today.
 
 ### Deadline Plate
 
@@ -532,7 +532,7 @@ A 44px minimum button row that opens the task: a 20px quadrant numeral plate (or
 
 ### Today at a Glance (Dashboard)
 
-- **Timebox row:** a 48px minimum button: a 3.5rem by 36px time plate (15px 700 tabular Narrow, `HH:mm`) that is Signal Yellow while the block is running or ahead and muted once it is past, done, or archived; then an 18px numeral plate (or a muted Repeat line icon for routines) and the 15px title in its ink weight (settled titles muted); a condensed tabular range line (`9:00–10:30`) below, with an ink "On now" tag in caps while the block runs.
+- **Timebox row:** a 48px minimum button: a 3.5rem by 36px time plate (15px 700 tabular Narrow, `HH:mm`) that is Signal Yellow while the block is running or ahead and muted once it is past or done; then an 18px numeral plate (or a muted Repeat line icon for routines) and the 15px title in its ink weight (settled titles muted); a condensed tabular range line (`9:00–10:30`) below, with an ink "On now" tag in caps while the block runs.
 - **NOW divider:** a row with the ink time plate (the NOW Line's plate) and a 2px Navy Ink rule, placed before the first timebox that has not started, or trailing after the last one once the whole day is behind. It updates each minute.
 - **Routines strip:** a 32px muted/70 sub-band with 1px rules above and below: ROUTINES in 13px condensed caps, "N of M done" right-aligned in muted tabular figures. Routine rows are a 44px check cell (18px checkbox) plus a Repeat line icon and title; ticked rows strike through in muted ink.
 

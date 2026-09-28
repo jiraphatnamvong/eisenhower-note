@@ -97,8 +97,9 @@ what a user can do, this file changes in the same commit.
   started, a toast offers **Remove future blocks**. Slots are never removed
   without asking; past occurrences always stay on the calendar.
 - After **Reopen**, if the task's repeating slots ended when it was marked
-  done, a toast offers **Resume** to start them again from today at the same
-  time. The time in between stays empty.
+  done, a toast offers **Resume** to start them again at the same time of day (and
+  weekday, for weekly), from the next such slot on. The time in between
+  stays empty.
 
 ### Can't
 

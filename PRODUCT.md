@@ -20,15 +20,15 @@ Success is measurable: capture < 3s, triage < 3s, timebox in a few taps, identic
 
 ## Positioning
 
-Single-user and opinionated: no collaboration, no project-management sprawl, no external calendar sync in v1. Four focused pages (Matrix, Notes, Calendar, Dashboard) instead of one crowded workspace (v2, 2026-09). Timeboxing is explicit — a date plus start/end times picked from the task, creating a block on the calendar — chosen over drag-to-calendar for clarity.
+Single-user and opinionated: no collaboration, no project-management sprawl, no external calendar sync (export only). Four focused pages (Matrix, Notes, Calendar, Dashboard) instead of one crowded workspace (since v1.1, 2026-09). Timeboxing is explicit — a date plus start/end times picked from the task, creating a block on the calendar — chosen over drag-to-calendar for clarity.
 
 ## Operating Context
 
-Daily rituals: dump thoughts into the inbox, fast triage (keyboard on desktop, one-tap on phone), schedule tasks by setting start/end times, jot free-form notes, check off routines per day. The dashboard answers "what needs attention right now" (due & overdue, today's schedule and routines). Used on desktop and phone browsers; requires an internet connection in v1 (offline deferred by design).
+Daily rituals: dump thoughts into the inbox, fast triage (keyboard on desktop, one-tap on phone), schedule tasks by setting start/end times, jot free-form notes, check off routines per day. The dashboard answers "what needs attention right now" (due & overdue, today's schedule and routines). Used on desktop and phone browsers; requires an internet connection (offline deferred by design); changes on one device appear on the others within seconds.
 
 ## Capabilities and Constraints
 
-Shipped v1.1 (https://eisenhower-note.vercel.app, 2026-09-26): inbox capture, quadrant matrix with manual reorder, triage mode, schedule picker creating calendar blocks (24h axis, daily/weekly recurring), routines with per-day check-off, markdown task notes and a standalone Notes page, deadlines, status dashboard (due & overdue, today), JSON/Markdown/ICS export, email + password auth. Not built: tags UI, Google sign-in, weekly review (removed in v1.1). Exact behaviour, limits and known problems: `docs/SPEC.md`. Stack: Next.js App Router + Supabase (Postgres, RLS, realtime) + TanStack Query + dnd-kit + Tailwind/shadcn. Terminology: Inbox (quadrant 0), Q1–Q4, timebox, routine, block, Q2 Focus Score.
+Shipped v1.2 (https://eisenhower-note.vercel.app, 2026-09-28): inbox capture, quadrant matrix with drag-to-sort and manual reorder, triage mode, schedule picker creating calendar blocks (24h axis, daily/weekly recurring, ending when their task is done), routines ticked off per day (End routine keeps their history, Reopen can resume them), markdown task notes and a standalone Notes page, deadlines, status dashboard (due & overdue, today), JSON/Markdown/ICS export and a restore-only JSON import, live sync, email + password auth. Not built: tags, Google sign-in, a weekly review (dropped), scheduling directly on the calendar (postponed). Exact behaviour and limits: `docs/SPEC.md`. Stack: Next.js App Router + Supabase (Postgres, RLS, realtime) + TanStack Query + dnd-kit + Tailwind/shadcn. Terminology: Inbox (quadrant 0), Q1–Q4, timebox / slot / block, routine, End routine.
 
 ## Brand Commitments
 
@@ -36,7 +36,7 @@ None binding (confirmed 2026-09-18): the name "Eisenhower Note", the current Dep
 
 ## Evidence on Hand
 
-`docs/SPEC.md` (what the app can and can't do, known problems), `docs/OVERHAUL_PLAN.md` (what's changing next), `docs/ARCHITECTURE.md` (architecture), root `DESIGN.md` (visual design system), `prototype/` (early static mockups), e2e suite as behavioral spec. No user testimonials, metrics, or external proof exist — future work must not fabricate any.
+`docs/SPEC.md` (what the app can and can't do, known problems), `docs/OVERHAUL_PLAN.md` (what's planned, postponed or ruled out), `docs/ARCHITECTURE.md` (architecture), root `DESIGN.md` (visual design system), `prototype/` (early static mockups), e2e suite as behavioral spec. No user testimonials, metrics, or external proof exist — future work must not fabricate any.
 
 ## Product Principles
 

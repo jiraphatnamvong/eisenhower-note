@@ -15,6 +15,18 @@ is in [`SPEC.md`](SPEC.md), what's next is in
 Live at https://eisenhower-note.vercel.app (Vercel + Supabase). Tags `v1.0`,
 `v1.1` and `v1.2` are on GitHub (`jiraphatnamvong/eisenhower-note`, private).
 
+## After v1.2 (2026-09-28)
+
+- **Fix:** dragging a card into another quadrant now makes room there while
+  you drag (before, the target quadrant's cards stayed put and the card
+  only appeared on drop). Esc puts everything back.
+- **Roadmap:** the weekly Q2 focus line (planned as Phase 3) was dropped;
+  Phase 2 (scheduling directly on the calendar) was postponed. See
+  `OVERHAUL_PLAN.md`.
+- **Docs:** every document brought up to date; the release checklist moved
+  to its own `RELEASING.md`; `.env.example` lays out the dev and production
+  settings.
+
 ## v1.2 (2026-09-28)
 
 Phase 1 of `OVERHAUL_PLAN.md`: every known problem in `SPEC.md` fixed.
