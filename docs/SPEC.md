@@ -41,7 +41,7 @@ what a user can do, this file changes in the same commit.
 - Share anything with other people. Every account is private.
 
 **It gets some things wrong:** see [Known problems](#12-known-problems).
-The worst: the calendar file (.ics) exports repeating slots inaccurately.
+The rest are small: see the list.
 
 ---
 
@@ -299,11 +299,11 @@ Reopening doesn't restart them by itself; the **Resume** toast does.
 On the Dashboard's **Export & backup** row. Files are named
 `eisenhower-note-<date>.<ext>`.
 
-| Format       | What's in it                                                                                                                                          |
-| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **JSON**     | A full backup (version 2): all tasks (done too), slots (with when a series ended), routine check-offs and notes.                                      |
-| **Markdown** | Tasks grouped Inbox, Q1–Q4 with checkboxes, deadline/estimate/repeat labels, slots from a week back to three weeks ahead, task notes; then all notes. |
-| **ICS**      | One-off slots from now to 35 days ahead, and every series as never-ending. Times in UTC.                                                              |
+| Format       | What's in it                                                                                                                                                                                                                       |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **JSON**     | A full backup (version 2): all tasks (done too), slots (with when a series ended), routine check-offs and notes.                                                                                                                   |
+| **Markdown** | Tasks grouped Inbox, Q1–Q4 with checkboxes, deadline/estimate/repeat labels, slots from a week back to three weeks ahead, task notes; then all notes.                                                                              |
+| **ICS**      | One-off slots from this week's Monday through the next 4 weeks, and every series (ending where it ended). Local times, with the time zone named for Google/Apple Calendar, so weekly slots keep their time across daylight saving. |
 
 **Import JSON** restores a backup into the signed-in account, after a
 "Restore from this backup?" confirm:
@@ -352,10 +352,9 @@ On the Dashboard's **Export & backup** row. Files are named
 
 Things that work incorrectly today, most serious first. The fixes are in
 [`OVERHAUL_PLAN.md`](OVERHAUL_PLAN.md). Numbers stay fixed so the plan can
-refer to them. Fixed so far: 1 (archived tasks vanishing), 2 (series ends guessed from the last edit), 3 (Remove future blocks hiding history), 4 (import overwriting), 8 (inconsistent tasks allowed), 5 (next week's slot showing --:--) and 6 (Calendar and Notes not updating live).
+refer to them. Fixed so far: 1 (archived tasks vanishing), 2 (series ends guessed from the last edit), 3 (Remove future blocks hiding history), 4 (import overwriting), 8 (inconsistent tasks allowed), 5 (next week's slot showing --:--), 6 (Calendar, Notes not updating live) and 7 (inaccurate calendar file).
 
-| #   | Problem                                                                                                                                                                                                                                              |
-| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 7   | **The calendar file is inaccurate.** Series never end (even for done tasks); UTC times make weekly events shift an hour across daylight-saving changes; the on-screen text says "this week + the next 4" but earlier days of this week are left out. |
-| 9   | **After 23:00 the schedule picker opens with an error**, because the suggested end time is past midnight.                                                                                                                                            |
-| 10  | **The installed app's theme colour** is still the old indigo (`app/manifest.ts`).                                                                                                                                                                    |
+| #   | Problem                                                                                                   |
+| --- | --------------------------------------------------------------------------------------------------------- |
+| 9   | **After 23:00 the schedule picker opens with an error**, because the suggested end time is past midnight. |
+| 10  | **The installed app's theme colour** is still the old indigo (`app/manifest.ts`).                         |

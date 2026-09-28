@@ -1,4 +1,4 @@
-import { addDays, format } from "date-fns";
+import { addDays, format, startOfWeek } from "date-fns";
 
 import type { Block, Note, Task, TaskCompletion } from "@/lib/data";
 import { expandBlocks } from "@/lib/calendar";
@@ -165,42 +165,65 @@ function fold(line: string): string {
   return out.join("\r\n");
 }
 
+/** Floating local time (RFC 5545 §3.3.5 form #1): no zone, no "Z". */
+function icsLocal(d: Date): string {
+  return format(d, "yyyyMMdd'T'HHmmss");
+}
+
 /**
- * VEVENTs for one-off blocks in [from, from+5w) plus every recurring series
- * as RRULE:FREQ=DAILY/WEEKLY (Google/Apple Calendar compatible, FR-C6).
+ * The calendar file: one-off blocks from this week's Monday through the next
+ * 4 weeks, plus every series as RRULE:FREQ=DAILY/WEEKLY, ending at its
+ * `repeat_until` when it has one.
+ *
+ * Times are written as local wall-clock time with X-WR-TIMEZONE naming the
+ * zone, so a weekly 9:00 slot stays at 9:00 across daylight-saving changes
+ * (UTC times would shift it by an hour). Google and Apple Calendar read
+ * X-WR-TIMEZONE; other apps use the device's zone.
  */
 export function buildIcs(
   blocks: Block[],
   tasksById: Map<string, Task>,
-  from = new Date(),
+  now = new Date(),
   stamp = new Date(),
+  timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone,
 ): string {
+  const from = startOfWeek(now, { weekStartsOn: 1 });
   const until = addDays(from, 35);
   const events: string[] = [];
 
   for (const block of blocks) {
     const start = new Date(block.start_at);
-    if (block.recurrence === "none" && (start < from || start >= until)) {
-      continue;
+    const end = new Date(block.end_at);
+    const repeatUntil = block.repeat_until
+      ? new Date(block.repeat_until)
+      : null;
+    if (block.recurrence === "none") {
+      if (start < from || start >= until) continue;
+    } else if (repeatUntil && repeatUntil <= start) {
+      continue; // ended before its first occurrence
     }
     const task = tasksById.get(block.task_id);
     const summary = task?.title ?? "Task";
     const description = task
-      ? `Eisenhower Note — Q${task.quadrant}${task.status !== "open" && task.status !== "in_progress" ? ` (${task.status})` : ""}`
+      ? `Eisenhower Note — Q${task.quadrant}${task.status === "done" ? " (done)" : ""}`
       : "Eisenhower Note";
 
     const lines = [
       "BEGIN:VEVENT",
       `UID:${block.id}@eisenhower-note`,
       `DTSTAMP:${icsDate(stamp)}`,
-      `DTSTART:${icsDate(start)}`,
-      `DTEND:${icsDate(new Date(block.end_at))}`,
+      `DTSTART:${icsLocal(start)}`,
+      `DTEND:${icsLocal(end)}`,
       `SUMMARY:${icsEscape(summary)}`,
       `DESCRIPTION:${icsEscape(description)}`,
     ];
     if (block.recurrence !== "none") {
+      const freq = block.recurrence === "daily" ? "DAILY" : "WEEKLY";
+      // UNTIL is inclusive and must be floating too when DTSTART is.
       lines.push(
-        `RRULE:FREQ=${block.recurrence === "daily" ? "DAILY" : "WEEKLY"}`,
+        repeatUntil
+          ? `RRULE:FREQ=${freq};UNTIL=${icsLocal(new Date(repeatUntil.getTime() - 1000))}`
+          : `RRULE:FREQ=${freq}`,
       );
     }
     lines.push("END:VEVENT");
@@ -212,6 +235,7 @@ export function buildIcs(
     "VERSION:2.0",
     "PRODID:-//Eisenhower Note//EN",
     "CALSCALE:GREGORIAN",
+    `X-WR-TIMEZONE:${timeZone}`,
     ...events,
     "END:VCALENDAR",
     "",
