@@ -38,8 +38,12 @@ export function useRealtimeSync() {
       await client.realtime.setAuth(data.session.access_token);
       if (cancelled) return;
 
+      // A topic of its own per mount: the client is a singleton and
+      // `channel(topic)` hands back an existing channel with that topic, even
+      // one still closing from the previous page (Matrix → /triage), which
+      // would then never deliver.
       channel = client
-        .channel("app-sync")
+        .channel(`app-sync-${crypto.randomUUID()}`)
         .on(
           "postgres_changes",
           { event: "*", schema: "public", table: "tasks" },
