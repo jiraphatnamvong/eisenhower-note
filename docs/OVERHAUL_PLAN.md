@@ -1,6 +1,6 @@
 # Overhaul Plan
 
-**Written:** 2026-09-28 · **Status:** in progress on branch `feat/phase1-trust`: steps 0 (tests), 1 and 2 done; e2e waits for the dev project
+**Written:** 2026-09-28 · **Status:** in progress on branch `feat/phase1-trust`: steps 0–2 done and verified on the dev project (e2e 75 passed); step 3 next
 
 What we're changing, in what order, and why. The starting point is
 [`SPEC.md`](SPEC.md) (what the app does today); "problem N" refers to its
@@ -50,7 +50,7 @@ Phase 2 because it's small and independent, and Phase 2 is the largest piece.
 > `main`, if Vercel deploys `main`) until 0005 has been applied to the
 > production database, and 0006 follows straight after the step-3 deploy.
 
-### Step 0 — Safety net (S) · tests ✅ · dev project ⏳ waiting on you
+### Step 0 — Safety net (S) · ✅ tests + dev project (`tkjrroiikhdrueftkrqu`, `npm run db:migrate:dev`)
 
 - **A separate dev Supabase project.** `.env.local` points at production, so
   local e2e runs create and wipe test accounts there. Create a second free
@@ -66,7 +66,7 @@ Phase 2 because it's small and independent, and Phase 2 is the largest piece.
   RLS. New folder `supabase/tests/`, added to the Vitest `include`. Every
   later migration lands with its tests.
 
-### Step 1 — Migration `0005_series_end_and_integrity.sql` (M) · ✅ written and tested, not applied
+### Step 1 — Migration `0005_series_end_and_integrity.sql` (M) · ✅ applied to dev, not to production
 
 Additive only: the running v1.1 app keeps working after it is applied.
 
@@ -89,7 +89,7 @@ policies still isolate two users; the backfill values.
 v1.1 app's Remove future blocks turns an ended series into a one-off, which
 that check would reject, so it waits until the step-2 code has shipped.
 
-### Step 2 — Series end dates and Archive removal in the app (M) · ✅ code + unit tests; e2e pending
+### Step 2 — Series end dates and Archive removal in the app (M) · ✅ e2e passed on dev
 
 Needs step 1 applied. Fixes problems 1–3.
 

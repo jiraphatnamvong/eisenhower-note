@@ -463,7 +463,8 @@ function TaskForm({ task }: { task: Task }) {
   );
 }
 
-/** D11: the task's blocks with per-block unlink — the explicit delete path. */
+/** The task's blocks with per-block unlink — the explicit delete path.
+ *  An ended series says until when it ran. */
 function ScheduledBlocks({ taskId }: { taskId: string }) {
   const { data: blocks } = useTaskBlocks(taskId);
   const unlinkBlock = useUnlinkBlock();
@@ -486,6 +487,11 @@ function ScheduledBlocks({ taskId }: { taskId: string }) {
               )}
               {format(new Date(block.start_at), "EEE, MMM d · H:mm")}–
               {format(new Date(block.end_at), "H:mm")}
+              {block.recurrence !== "none" && block.repeat_until && (
+                <span className="text-muted-foreground">
+                  · until {format(new Date(block.repeat_until), "MMM d")}
+                </span>
+              )}
             </span>
             <button
               type="button"
