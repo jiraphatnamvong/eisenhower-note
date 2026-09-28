@@ -51,9 +51,10 @@ accessibility audit clean, Lighthouse 95/100/100/100.
 | `0003_task_position.sql`            | 2026-09-12 | `tasks.position`, filled in creation order                                                                                        |
 | `0004_notes.sql`                    | 2026-09-18 | `notes`                                                                                                                           |
 | `0005_series_end_and_integrity.sql` | 2026-09-28 | `scheduled_blocks.repeat_until` / `updated_at`, end-series trigger, archived → done, ownership foreign keys, one policy per table |
+| `0006_simplify.sql`                 | 2026-09-28 | drop `tasks.type`, 'archived' status, tags, unused indexes; one-off blocks can't end; `import_backup()`                           |
 
-0001–0004 are applied to the production project. 0005 is **not yet**
-applied anywhere real; it ships with v1.2 (see `OVERHAUL_PLAN.md`).
+0001–0004 are applied to the production project. 0005 and 0006 are applied
+to the dev project only; they ship with v1.2 (see `OVERHAUL_PLAN.md`).
 
 ## Retired documents
 

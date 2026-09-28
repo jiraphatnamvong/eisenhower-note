@@ -47,8 +47,8 @@ export function SchedulePicker() {
             taskId={task.id}
             title={task.title}
             estMinutes={task.est_minutes}
-            // A routine pre-selects its own cadence (D12); still overridable.
-            defaultRecurrence={task.type === "routine" ? task.repeats : "none"}
+            // A routine pre-selects its own cadence; still overridable.
+            defaultRecurrence={task.repeats}
           />
         )}
       </SheetContent>

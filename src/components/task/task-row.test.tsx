@@ -68,7 +68,6 @@ const baseTask: Task = {
   status: "open",
   deadline: null,
   est_minutes: 120,
-  type: "task",
   repeats: "none",
   position: 0,
   created_at: "2026-09-05T10:00:00Z",
@@ -111,7 +110,6 @@ describe("TaskRow", () => {
   it("routine checkbox completes today instead of closing the task (D12)", () => {
     const routine: Task = {
       ...baseTask,
-      type: "routine",
       repeats: "daily",
       title: "Take medicine",
     };

@@ -83,13 +83,11 @@ of those overlays exist there.
 
 ## 4. Data
 
-Five tables in Supabase Postgres (plus two unused tag tables), all private
-per account:
+Four tables in Supabase Postgres, all private per account:
 
 ```
 auth.users ─┬─< tasks ─┬─< scheduled_blocks    a task's time slots; one row per series
-            │          ├─< task_completions    routine check-offs, one per day
-            │          └─< task_tags >─ tags   unused
+            │          └─< task_completions    routine check-offs, one per day
             └─< notes                          standalone notes
 ```
 
@@ -97,6 +95,9 @@ auth.users ─┬─< tasks ─┬─< scheduled_blocks    a task's time slots; 
   whole series; the browser computes occurrences (`lib/calendar.ts`,
   `expandBlocks`). That's why the calendar fetches "slots starting in this
   range, plus every series".
+- **A routine is a task that repeats** (`repeats` is daily or weekly). When a
+  task becomes done, a trigger records the end of its series
+  (`scheduled_blocks.repeat_until`).
 - **The app never sends `user_id`.** Each table's `user_id` defaults to
   `auth.uid()`, the signed-in account, and RLS rejects anything else.
 - **Schema changes** go in a new numbered file in `supabase/migrations/` (the
@@ -105,14 +106,13 @@ auth.users ─┬─< tasks ─┬─< scheduled_blocks    a task's time slots; 
 
 ### The data module
 
-| File             | Does                                                                                        |
-| ---------------- | ------------------------------------------------------------------------------------------- |
-| `tasks.ts`       | list · list all · create · update · delete · search                                         |
-| `blocks.ts`      | list for a date range · list a task's slots · list all · schedule · unlink · set recurrence |
-| `completions.ts` | list for a date range · list all · tick · untick                                            |
-| `notes.ts`       | list · create · update · delete · search                                                    |
-| `tags.ts`        | list (export only)                                                                          |
-| `export.ts`      | export JSON / Markdown / ICS · import JSON (format builders: `lib/export.ts`)               |
+| File             | Does                                                                                                                    |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `tasks.ts`       | list · list all · create · update · delete · search                                                                     |
+| `blocks.ts`      | list for a date range · list a task's slots · list all · schedule · unlink · set recurrence                             |
+| `completions.ts` | list for a date range · list all · tick · untick                                                                        |
+| `notes.ts`       | list · create · update · delete · search                                                                                |
+| `export.ts`      | export JSON / Markdown / ICS · import JSON via the `import_backup` database function (format builders: `lib/export.ts`) |
 
 Every function takes an optional Supabase client, so tests can pass a fake
 one, and throws on error.

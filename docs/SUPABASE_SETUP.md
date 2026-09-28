@@ -47,6 +47,8 @@ Run the migrations **in order**, in one of three ways:
 4. `supabase/migrations/0004_notes.sql`: notes
 5. `supabase/migrations/0005_series_end_and_integrity.sql`: series end dates,
    ownership checks, one access policy per table
+6. `supabase/migrations/0006_simplify.sql`: routine = a task that repeats,
+   statuses open / in progress / done, tags removed, `import_backup`
 
 They also switch on Row Level Security and add `tasks`,
 `scheduled_blocks`, `task_completions` and `notes` to Realtime; there is

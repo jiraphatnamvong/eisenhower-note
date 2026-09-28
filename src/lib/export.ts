@@ -1,19 +1,24 @@
 import { addDays, format } from "date-fns";
 
-import type { Block, Note, Task, TaskCompletion, Tag } from "@/lib/data";
+import type { Block, Note, Task, TaskCompletion } from "@/lib/data";
 import { expandBlocks } from "@/lib/calendar";
 import { QUADRANTS } from "@/lib/quadrants";
+import { isRoutine } from "@/lib/routines";
 
-// FR-P1 / FR-C6: pure export builders. Data fetching lives in
-// src/lib/data/export.ts; everything here is testable without Supabase.
+// Pure export builders. Data fetching lives in src/lib/data/export.ts;
+// everything here is testable without Supabase.
 
+/**
+ * The JSON backup. Version 2 (v1.2): no task `type` (a routine is a task
+ * that repeats), no tags, blocks carry `repeat_until`. Import still reads
+ * version 1 files (the database function `import_backup` maps them).
+ */
 export interface ExportPayload {
-  version: 1;
+  version: 2;
   exported_at: string;
   tasks: Task[];
   scheduled_blocks: Block[];
   task_completions: TaskCompletion[];
-  tags: Tag[];
   notes: Note[];
 }
 
@@ -21,19 +26,48 @@ export function buildExportPayload(
   tasks: Task[],
   blocks: Block[],
   completions: TaskCompletion[],
-  tags: Tag[],
   notes: Note[],
   now = new Date(),
 ): ExportPayload {
   return {
-    version: 1,
+    version: 2,
     exported_at: now.toISOString(),
     tasks,
     scheduled_blocks: blocks,
     task_completions: completions,
-    tags,
     notes,
   };
+}
+
+/** What `import_backup` reports: rows added and rows already there. */
+export type ImportResult = Record<
+  "tasks" | "scheduled_blocks" | "task_completions" | "notes",
+  { added: number; skipped: number }
+>;
+
+const IMPORT_NOUNS: [keyof ImportResult, string, string][] = [
+  ["tasks", "task", "tasks"],
+  ["scheduled_blocks", "slot", "slots"],
+  ["task_completions", "check-off", "check-offs"],
+  ["notes", "note", "notes"],
+];
+
+/** "Added 3 tasks and 1 note. 40 items were already here." */
+export function describeImport(result: ImportResult): string {
+  const parts = IMPORT_NOUNS.filter(([key]) => result[key].added > 0).map(
+    ([key, one, many]) =>
+      `${result[key].added} ${result[key].added === 1 ? one : many}`,
+  );
+  const skipped = IMPORT_NOUNS.reduce((n, [key]) => n + result[key].skipped, 0);
+  const added =
+    parts.length === 0
+      ? "Nothing new to add"
+      : `Added ${parts.slice(0, -1).join(", ")}${parts.length > 1 ? " and " : ""}${parts.at(-1)}`;
+  const already =
+    skipped === 0
+      ? ""
+      : ` ${skipped} ${skipped === 1 ? "item was" : "items were"} already here or had no matching task.`;
+  return `${added}.${already}`;
 }
 
 /* ── Markdown (human-readable) ─────────────────────────────────── */
@@ -75,7 +109,7 @@ export function buildMarkdown(
     for (const t of groupTasks) {
       const box = t.status === "done" ? "[x]" : "[ ]";
       const meta: string[] = [];
-      if (t.type === "routine") meta.push(`repeats ${t.repeats}`);
+      if (isRoutine(t)) meta.push(`repeats ${t.repeats}`);
       if (t.deadline) meta.push(`deadline ${t.deadline}`);
       if (t.est_minutes) meta.push(`est. ${t.est_minutes}m`);
       const slots = slotsByTask.get(t.id);

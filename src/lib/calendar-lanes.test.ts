@@ -104,7 +104,6 @@ function task(partial: Partial<Task>): Task {
     status: "open",
     deadline: null,
     est_minutes: null,
-    type: "task",
     repeats: "none",
     position: 0,
     created_at: "2026-09-01T08:00:00Z",

@@ -41,8 +41,8 @@ what a user can do, this file changes in the same commit.
 - Share anything with other people. Every account is private.
 
 **It gets some things wrong:** see [Known problems](#12-known-problems).
-The worst: importing a backup overwrites anything changed since it was made,
-and a task booked only for next week looks unscheduled on the Matrix.
+The worst: a task booked only for next week looks unscheduled on the Matrix,
+and the Calendar and Notes pages don't update live from other devices.
 
 ---
 
@@ -105,7 +105,7 @@ and a task booked only for next week looks unscheduled on the Matrix.
 
 ### Can't
 
-- Tag a task. (The database has tag tables; nothing uses them.)
+- Tag a task.
 - Undo a change, or recover a deleted task (except by importing an older
   backup).
 - Change status from the task row except for **done**.
@@ -304,14 +304,23 @@ On the Dashboard's **Export & backup** row. Files are named
 
 | Format       | What's in it                                                                                                                                          |
 | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **JSON**     | All tasks (done too), slots, routine check-offs, tags and notes. Not which tag is on which task.                                                      |
+| **JSON**     | A full backup (version 2): all tasks (done too), slots (with when a series ended), routine check-offs and notes.                                      |
 | **Markdown** | Tasks grouped Inbox, Q1–Q4 with checkboxes, deadline/estimate/repeat labels, slots from a week back to three weeks ahead, task notes; then all notes. |
 | **ICS**      | One-off slots from now to 35 days ahead, and every series as never-ending. Times in UTC.                                                              |
 
-**Import JSON** restores a JSON export into the signed-in account. Rows with
-the same id are **overwritten** with the file's version; nothing is
-duplicated. If it fails partway, what was already written stays (problem 4).
-Tasks archived in an old backup come back as done.
+**Import JSON** restores a backup into the signed-in account, after a
+"Restore from this backup?" confirm:
+
+- It **adds** everything in the file that isn't in the account yet and
+  **never changes or removes** anything that's already there. Importing the
+  same file twice adds nothing the second time.
+- Slots and check-offs whose task isn't in the account are skipped.
+- It's **all or nothing**: if anything in the file is invalid, nothing is
+  written.
+- Afterwards it says what it added, e.g. "Added 3 tasks and 1 note. 40 items
+  were already here or had no matching task."
+- Older (v1.1) backups work too: archived tasks come back as done, and tags
+  are ignored.
 
 ---
 
@@ -346,15 +355,14 @@ Tasks archived in an old backup come back as done.
 
 Things that work incorrectly today, most serious first. The fixes are in
 [`OVERHAUL_PLAN.md`](OVERHAUL_PLAN.md). Numbers stay fixed so the plan can
-refer to them; 1–3 (archived tasks vanishing, series ends guessed from the
-last edit, Remove future blocks hiding history) are fixed.
+refer to them. Fixed so far: 1 (archived tasks vanishing), 2 (series ends
+guessed from the last edit), 3 (Remove future blocks hiding history),
+4 (import overwriting) and 8 (inconsistent tasks allowed).
 
 | #   | Problem                                                                                                                                                                                                                                              |
 | --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 4   | **Import overwrites.** It replaces anything edited since the export and isn't all-or-nothing.                                                                                                                                                        |
 | 5   | **A task booked only for next week shows `--:--`** on the Matrix, as if it had no slot.                                                                                                                                                              |
 | 6   | **Calendar and Notes don't update live** from other devices.                                                                                                                                                                                         |
 | 7   | **The calendar file is inaccurate.** Series never end (even for done tasks); UTC times make weekly events shift an hour across daylight-saving changes; the on-screen text says "this week + the next 4" but earlier days of this week are left out. |
-| 8   | **The database allows an inconsistent task:** a plain task can have a repeat cadence (the app never saves one).                                                                                                                                      |
 | 9   | **After 23:00 the schedule picker opens with an error**, because the suggested end time is past midnight.                                                                                                                                            |
 | 10  | **The installed app's theme colour** is still the old indigo (`app/manifest.ts`).                                                                                                                                                                    |

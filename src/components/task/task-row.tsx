@@ -160,7 +160,7 @@ function TaskRowBody({
 }) {
   const deadline = task.deadline ? formatDeadline(task.deadline) : null;
   const est = formatEst(task.est_minutes);
-  const routine = task.type === "routine";
+  const routine = isRoutine(task);
   const cadence = routine
     ? task.repeats === "weekly"
       ? "Every week"

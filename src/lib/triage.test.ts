@@ -13,7 +13,6 @@ function task(partial: Partial<Task>): Task {
     status: "open",
     deadline: null,
     est_minutes: null,
-    type: "task",
     repeats: "none",
     position: 0,
     created_at: "2026-09-05T10:00:00Z",
@@ -35,10 +34,7 @@ describe("triageQueue (FR-M4)", () => {
   });
 
   it("excludes routines — triage only contains tasks", () => {
-    const tasks = [
-      task({ id: "a" }),
-      task({ id: "r", type: "routine", repeats: "daily" }),
-    ];
+    const tasks = [task({ id: "a" }), task({ id: "r", repeats: "daily" })];
     expect(triageQueue(tasks).map((t) => t.id)).toEqual(["a"]);
   });
 

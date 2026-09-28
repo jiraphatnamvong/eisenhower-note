@@ -1,4 +1,4 @@
-// Row types mirroring supabase/migrations/ (docs/ARCHITECTURE.md §5 + D12).
+// Row types mirroring supabase/migrations/ (see docs/database/DATABASE.md).
 
 /** A done routine has ended: its series stop, its check-off history stays. */
 export type TaskStatus = "open" | "in_progress" | "done";
@@ -7,16 +7,6 @@ export type TaskStatus = "open" | "in_progress" | "done";
 export type QuadrantId = 0 | 1 | 2 | 3 | 4;
 
 export type Recurrence = "none" | "daily" | "weekly";
-
-export interface Tag {
-  id: string;
-  user_id: string;
-  name: string;
-  color: string | null;
-}
-
-/** D12: 'routine' = recurring routine with per-day check-off. */
-export type TaskType = "task" | "routine";
 
 export interface Task {
   id: string;
@@ -28,8 +18,7 @@ export interface Task {
   /** ISO date string (yyyy-mm-dd) or null. */
   deadline: string | null;
   est_minutes: number | null;
-  type: TaskType;
-  /** Repeat cadence for routines ('none' for plain tasks). */
+  /** 'none' for a one-off task; daily or weekly makes it a routine. */
   repeats: Recurrence;
   /** Manual order within a quadrant; fractional inserts average neighbours. */
   position: number;
@@ -46,7 +35,6 @@ export type TaskPatch = Partial<
     | "status"
     | "deadline"
     | "est_minutes"
-    | "type"
     | "repeats"
     | "position"
   >

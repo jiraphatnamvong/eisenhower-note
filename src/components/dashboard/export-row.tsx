@@ -8,14 +8,15 @@ import {
   FileTextIcon,
   UploadIcon,
 } from "lucide-react";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { exportIcs, exportJson, exportMarkdown, importJson } from "@/lib/data";
+import { describeImport } from "@/lib/export";
 
-// FR-P1 / FR-C6: each export builds a Blob and downloads it as
-// eisenhower-note-<date>.<ext>.
+// Each export builds a Blob and downloads it as eisenhower-note-<date>.<ext>.
 const EXPORTS = [
   { label: "JSON", icon: FileJsonIcon, ext: "json", build: exportJson },
   { label: "Markdown", icon: FileTextIcon, ext: "md", build: exportMarkdown },
@@ -40,6 +41,8 @@ function download(blob: Blob, filename: string) {
 export function ExportRow() {
   const queryClient = useQueryClient();
   const fileRef = useRef<HTMLInputElement>(null);
+  // The picked backup, waiting for the user to confirm the restore.
+  const [pendingFile, setPendingFile] = useState<File | null>(null);
 
   async function onExport(item: (typeof EXPORTS)[number]) {
     try {
@@ -53,9 +56,9 @@ export function ExportRow() {
 
   async function onImport(file: File) {
     try {
-      await importJson(await file.text());
+      const result = await importJson(await file.text());
       await queryClient.invalidateQueries();
-      toast.success("Import complete — your data was restored.");
+      toast.success(describeImport(result));
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Import failed.");
     }
@@ -103,15 +106,26 @@ export function ExportRow() {
           aria-label="Import JSON export"
           onChange={(e) => {
             const file = e.target.files?.[0];
-            if (file) void onImport(file);
+            if (file) setPendingFile(file);
             e.target.value = "";
           }}
         />
       </div>
       <p className="text-muted-foreground w-full text-xs sm:ml-auto sm:w-auto">
-        JSON is full-fidelity and re-importable. ICS covers this week + the next
-        4 (recurring blocks as repeating events).
+        JSON is a full backup; importing it only adds what&apos;s missing. ICS
+        covers this week + the next 4 (recurring blocks as repeating events).
       </p>
+      <ConfirmDialog
+        open={pendingFile !== null}
+        onOpenChange={(open) => !open && setPendingFile(null)}
+        title="Restore from this backup?"
+        description="Adds everything in the file that isn't in your account yet. Nothing that's already here is changed or removed."
+        confirmLabel="Restore"
+        onConfirm={() => {
+          if (pendingFile) void onImport(pendingFile);
+          setPendingFile(null);
+        }}
+      />
     </section>
   );
 }

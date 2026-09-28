@@ -21,7 +21,6 @@ export {
   completeOccurrence,
   uncompleteOccurrence,
 } from "./completions";
-export { listTags } from "./tags";
 export {
   listNotes,
   createNote,

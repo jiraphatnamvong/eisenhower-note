@@ -42,7 +42,6 @@ const taskRow: Task = {
   status: "open",
   deadline: null,
   est_minutes: null,
-  type: "task",
   repeats: "none",
   position: 1024,
   created_at: "2026-09-05T10:00:00Z",

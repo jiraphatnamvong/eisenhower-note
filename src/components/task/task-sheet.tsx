@@ -122,14 +122,15 @@ function TaskForm({ task }: { task: Task }) {
   );
   const [notes, setNotes] = useState(task.notes_md ?? "");
   const [editingNotes, setEditingNotes] = useState(!task.notes_md);
-  const [type, setType] = useState<Task["type"]>(task.type);
+  // A routine is a task that repeats: the Type picker only decides whether
+  // `repeats` is "none" or the chosen cadence.
+  const [routine, setRoutine] = useState(isRoutine(task));
   const [repeats, setRepeats] = useState<Recurrence>(
-    task.type === "routine" ? task.repeats : "daily",
+    isRoutine(task) ? task.repeats : "daily",
   );
   const [confirming, setConfirming] = useState<"end" | "delete" | null>(null);
 
   const pending = updateTask.isPending || deleteTask.isPending;
-  const routine = type === "routine";
 
   // Routine check-off state for the "Done today" button (D12).
   const weekStart = startOfWeek(new Date(), { weekStartsOn: 1 });
@@ -154,8 +155,6 @@ function TaskForm({ task }: { task: Task }) {
           deadline: deadline || null,
           est_minutes: est === "none" ? null : Number(est),
           notes_md: notes || null,
-          type,
-          // Routines must repeat; plain tasks never do (DB CHECK constraint).
           repeats: routine ? repeats : "none",
         },
       },
@@ -244,8 +243,8 @@ function TaskForm({ task }: { task: Task }) {
           <div className="space-y-1.5">
             <Label htmlFor="task-type">Type</Label>
             <Select
-              value={type}
-              onValueChange={(v) => setType(v as Task["type"])}
+              value={routine ? "routine" : "task"}
+              onValueChange={(v) => setRoutine(v === "routine")}
             >
               <SelectTrigger id="task-type" className="min-h-11 w-full">
                 <SelectValue />

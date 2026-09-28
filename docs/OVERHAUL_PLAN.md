@@ -1,6 +1,6 @@
 # Overhaul Plan
 
-**Written:** 2026-09-28 · **Status:** in progress on branch `feat/phase1-trust`: steps 0–2 done and verified on the dev project (e2e 75 passed); step 3 next
+**Written:** 2026-09-28 · **Status:** in progress on branch `feat/phase1-trust`: steps 0–3 done and verified on the dev project (e2e 75 passed); step 4 next
 
 What we're changing, in what order, and why. The starting point is
 [`SPEC.md`](SPEC.md) (what the app does today); "problem N" refers to its
@@ -108,7 +108,7 @@ and the toast's choice of slots. The e2e "archiving a routine asks for
 confirmation" becomes "ending a routine asks for confirmation"; add e2e for
 "mark done keeps past occurrences" and "reopen offers to resume".
 
-### Step 3 — Simpler model and safe import (M)
+### Step 3 — Simpler model and safe import (M) · ✅ 0006 applied to dev, e2e passed
 
 **App first (works before and after 0006):**
 
@@ -149,6 +149,7 @@ few minutes import is unavailable; nothing else is affected.
 | 7       | ICS: `UNTIL` from `repeat_until`; local times with the user's IANA time zone (`TZID`); window from this week's Monday; correct on-screen text | `lib/export.ts`, `dashboard/export-row.tsx`        |
 | 9       | If the suggested slot would cross midnight, suggest tomorrow at 09:00 instead                                                                 | `task/schedule-picker.tsx`                         |
 | 10      | Manifest colours from the Departure Board tokens (`--band`, page background)                                                                  | `app/manifest.ts`                                  |
+| —       | Dashboard's empty "Today at a glance" text breaks the `--:--` badge across two lines                                                          | `dashboard/today-board.tsx`                        |
 
 Each lands with a unit test, or an e2e test where the change is visual.
 

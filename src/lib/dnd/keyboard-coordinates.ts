@@ -1,6 +1,7 @@
 import type { KeyboardCoordinateGetter } from "@dnd-kit/core";
 
 import type { Task } from "@/lib/data/types";
+import { isRoutine } from "@/lib/routines";
 
 const MOVE_KEYS: Record<string, number> = {
   ArrowRight: 1,
@@ -78,9 +79,8 @@ export const reorderKeyboardCoordinates: KeyboardCoordinateGetter = (
         s.rect &&
         s.task.id !== activeTask.id &&
         // Routines reorder in their own lane, one-offs in their quadrant.
-        (s.task.type === "routine") === (activeTask.type === "routine") &&
-        (activeTask.type === "routine" ||
-          s.task.quadrant === activeTask.quadrant),
+        isRoutine(s.task) === isRoutine(activeTask) &&
+        (isRoutine(activeTask) || s.task.quadrant === activeTask.quadrant),
       ),
     )
     .sort((a, b) => a.rect.top - b.rect.top);

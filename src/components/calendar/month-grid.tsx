@@ -19,6 +19,7 @@ import {
   isOverdue,
 } from "@/lib/calendar";
 import { quadrantById } from "@/lib/quadrants";
+import { isRoutine } from "@/lib/routines";
 import { useUIStore } from "@/lib/store/ui";
 import { cn } from "@/lib/utils";
 import { QuadrantPlate } from "@/components/board/plate";
@@ -33,7 +34,7 @@ function MonthBlockChip({ task }: { task: Task | undefined }) {
 
   // Never color alone: quadrant chips lead with their numeral plate;
   // routines are neutral with a line icon (never Q4 slate), inbox plain.
-  const routine = task?.type === "routine";
+  const routine = task ? isRoutine(task) : false;
   return (
     <span
       className={cn(
