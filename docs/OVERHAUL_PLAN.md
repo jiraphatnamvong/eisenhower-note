@@ -1,6 +1,6 @@
 # Overhaul Plan
 
-**Written:** 2026-09-28 · **Status:** in progress on branch `feat/phase1-trust`: steps 0–4 done and verified on the dev project; step 5 (housekeeping, v1.2 release) next
+**Written:** 2026-09-28 · **Status:** in progress on branch `feat/phase1-trust`: steps 0–5 housekeeping done and verified on the dev project; **the v1.2 release (step 5 checklist) waits for the owner**
 
 What we're changing, in what order, and why. The starting point is
 [`SPEC.md`](SPEC.md) (what the app does today); "problem N" refers to its
@@ -163,7 +163,10 @@ Each lands with a unit test, or an e2e test where the change is visual.
 - ✅ Retired comment tags (`FR-*`, `D12`, `ADR-*`) replaced with plain
   explanations; applied migrations 0001–0004 keep theirs (history).
 - ✅ `SPEC.md` current (no known problems).
-- `database/DATABASE.md` and `database/schema.sql` brought up to 0006.
+- ✅ `database/DATABASE.md` and `database/schema.sql` brought up to 0006.
+- ✅ Branch review: three real problems fixed (deploy-window data loss in
+  0006, a realtime topic race, stale v1.1 tabs after 0006), plus five small
+  ones. e2e 79 passed.
 - ✅ `npm run db:migrate:prod`: the migration runner's production mode
   (typed confirmation, `--up-to`, records the migrations that were pasted in
   by hand instead of re-running them).
