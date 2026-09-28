@@ -12,7 +12,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
-    "db:migrate:dev": "node scripts/migrate-dev.mjs",
+    "db:migrate:dev": "node scripts/migrate.mjs",
+    "db:migrate:prod": "node scripts/migrate.mjs --prod",
     "prepare": "husky"
   },
   "lint-staged": {

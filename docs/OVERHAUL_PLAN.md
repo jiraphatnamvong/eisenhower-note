@@ -160,13 +160,39 @@ Each lands with a unit test, or an e2e test where the change is visual.
 
 ### Step 5 — Housekeeping and release (S)
 
-- Replace retired comment tags (`FR-*`, `D12`, `ADR-*`) and old doc-section
-  references in about 50 source files with plain explanations. Applied
-  migrations 0001–0004 keep theirs: they are history.
-- Update `SPEC.md` (new behaviour, known problems removed),
-  `database/DATABASE.md` and `database/schema.sql`.
-- Full e2e on a production build against the dev project; apply 0005 and
-  0006 to production; deploy; tag **v1.2**.
+- ✅ Retired comment tags (`FR-*`, `D12`, `ADR-*`) replaced with plain
+  explanations; applied migrations 0001–0004 keep theirs (history).
+- ✅ `SPEC.md` current (no known problems).
+- `database/DATABASE.md` and `database/schema.sql` brought up to 0006.
+- ✅ `npm run db:migrate:prod`: the migration runner's production mode
+  (typed confirmation, `--up-to`, records the migrations that were pasted in
+  by hand instead of re-running them).
+- Release, below. **Needs the owner at the keyboard**; nothing here is run
+  unattended.
+
+#### Releasing v1.2 (checklist)
+
+1. **Back up.** On the live site: Dashboard → Export & backup → **JSON**.
+   Keep the file.
+2. **Connect.** Add `PROD_DATABASE_URL=` (production project → Connect →
+   Session pooler, with the database password) to `.env.local`.
+3. **Preview.** `npm run db:migrate:prod -- --list`. Expect 0001–0004 "applied
+   by hand earlier: will be recorded", 0005 and 0006 "will run".
+4. **Migration 0005.** `npm run db:migrate:prod -- --up-to 0005` (type the
+   project reference when asked). Additive: the live v1.1 app keeps working.
+5. **Deploy.** Merge `feat/phase1-trust` into `main` (Vercel deploys it).
+   Check the live site loads and shows your tasks.
+6. **Migration 0006**, straight after: `npm run db:migrate:prod`. Import is
+   unavailable between steps 5 and 6; nothing else is affected.
+7. **Smoke test** on the live site: open a task, mark one done and reopen
+   it, open the Calendar and Notes, export JSON.
+8. **Tag.** `package.json` version 1.2.0, `git tag v1.2`, and add the
+   release to `HISTORY.md`.
+
+**If something goes wrong:** after step 4 or 5, the old app still works
+with 0005, so reverting the deploy is enough. After step 6 the old app no
+longer matches the database; fix forward, or restore from the backup in
+step 1 (Import JSON only adds what's missing).
 
 ---
 

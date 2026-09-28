@@ -31,13 +31,17 @@ strip.
 
 Run the migrations **in order**, in one of three ways:
 
-- **Dev project: `npm run db:migrate:dev`.** Add the project's connection
-  string to `.env.local` as `DEV_DATABASE_URL`, using **Connect → Session
+- **`npm run db:migrate:dev`** (dev) or **`npm run db:migrate:prod`**
+  (production). Add the project's connection string to `.env.local` as
+  `DEV_DATABASE_URL` or `PROD_DATABASE_URL`, using **Connect → Session
   pooler** (IPv4; the "direct" address is IPv6-only and doesn't work from
-  WSL). The script applies only what's missing, records it in
-  `supabase_migrations.schema_migrations`, runs each file in a transaction,
-  and refuses to run against production or a URL for a different project
-  than `NEXT_PUBLIC_SUPABASE_URL`. `-- --list` shows what's pending.
+  WSL). The script (`scripts/migrate.mjs`) applies only what's missing,
+  records it in `supabase_migrations.schema_migrations`, and runs each file
+  in a transaction. Migrations that were pasted in by hand are recognised
+  and recorded instead of re-run. `-- --list` shows the plan without
+  changing anything; `-- --up-to 0005` stops after that migration.
+  Dev mode refuses production; production mode refuses anything else and
+  asks you to type the project reference first.
 - Pasted into **SQL Editor**, one file at a time.
 - The Supabase CLI (`supabase db push`), if installed.
 

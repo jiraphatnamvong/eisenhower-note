@@ -19,7 +19,10 @@ migrations 0001–0004 (see `docs/HISTORY.md`).
   tests (`supabase/tests/`, every migration run on in-process PGlite)
 - `npm run lint` · `npx tsc --noEmit -p .` — lint and typecheck
 - `npm run db:migrate:dev` — apply pending migrations to the **dev** Supabase
-  project (`DEV_DATABASE_URL`); refuses to touch production
+  project (`DEV_DATABASE_URL`); refuses to touch production.
+  `npm run db:migrate:prod` is for the owner to run in a terminal (typed
+  confirmation); never run it for them. Release steps: `docs/OVERHAUL_PLAN.md`
+  step 5
 - `CI=1 npx playwright test` — full e2e on a **production build** (needs port
   3000 free; stop the dev server first). Without `CI=1` it reuses a running
   dev server, which is fine for a single spec file.
