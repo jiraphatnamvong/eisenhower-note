@@ -26,7 +26,7 @@ import { QuadrantPlate } from "@/components/board/plate";
 const WEEKDAY_LABELS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const VISIBLE_MARKERS = 3;
 
-/** Month-view block chip; mirrors the D11 status styles of the timetable. */
+/** Month-view block chip; mirrors the done/active styles of the timetable. */
 function MonthBlockChip({ task }: { task: Task | undefined }) {
   const display = blockDisplayState(task, false);
   const style = task ? quadrantById(task.quadrant) : undefined;
@@ -38,11 +38,9 @@ function MonthBlockChip({ task }: { task: Task | undefined }) {
     <span
       className={cn(
         "flex w-full min-w-0 items-center gap-1 rounded-[2px] border px-1 text-[11px] leading-[18px] font-medium",
-        display === "archived"
-          ? cn("border-dashed bg-transparent", style?.hollow)
-          : display === "done"
-            ? "bg-muted text-muted-foreground"
-            : (style?.tint ?? "bg-card text-foreground"),
+        display === "done"
+          ? "bg-muted text-muted-foreground"
+          : (style?.tint ?? "bg-card text-foreground"),
       )}
     >
       {display === "done" ? (

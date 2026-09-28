@@ -41,7 +41,9 @@ const blockRow: Block = {
   start_at: "2026-09-08T09:00:00.000Z",
   end_at: "2026-09-08T10:00:00.000Z",
   recurrence: "none",
+  repeat_until: null,
   created_at: "2026-09-07T08:00:00.000Z",
+  updated_at: "2026-09-07T08:00:00.000Z",
 };
 
 describe("listBlocks", () => {

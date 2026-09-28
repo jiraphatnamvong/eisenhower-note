@@ -107,7 +107,7 @@ auth.users ─┬─< tasks ─┬─< scheduled_blocks    a task's time slots; 
 
 | File             | Does                                                                                        |
 | ---------------- | ------------------------------------------------------------------------------------------- |
-| `tasks.ts`       | list (without archived) · list all · create · update · delete · search                      |
+| `tasks.ts`       | list · list all · create · update · delete · search                                         |
 | `blocks.ts`      | list for a date range · list a task's slots · list all · schedule · unlink · set recurrence |
 | `completions.ts` | list for a date range · list all · tick · untick                                            |
 | `notes.ts`       | list · create · update · delete · search                                                    |

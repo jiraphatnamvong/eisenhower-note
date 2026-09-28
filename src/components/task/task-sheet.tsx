@@ -32,7 +32,10 @@ import {
   useCompletions,
   useToggleRoutineToday,
 } from "@/lib/hooks/use-completions";
-import { useFutureBlocksToast } from "@/lib/hooks/use-future-blocks-toast";
+import {
+  useFutureBlocksToast,
+  useResumeSeriesToast,
+} from "@/lib/hooks/use-future-blocks-toast";
 import { useDeleteTask, useTasks, useUpdateTask } from "@/lib/hooks/use-tasks";
 import { countChecklist, toggleChecklistItem } from "@/lib/markdown";
 import { completionSet, isRoutine, routineDoneToday } from "@/lib/routines";
@@ -60,8 +63,29 @@ const STATUS_LABELS: Record<Task["status"], string> = {
   open: "Open",
   in_progress: "In progress",
   done: "Done",
-  archived: "Archived",
 };
+
+/** A done routine has ended rather than been completed. */
+function statusLabel(task: Task): string {
+  return task.status === "done" && isRoutine(task)
+    ? "Ended"
+    : STATUS_LABELS[task.status];
+}
+
+/** "Deleting is a win": a small burst when a Q4 task is deleted. */
+function celebrateQ4Delete() {
+  void import("canvas-confetti").then(({ default: confetti }) =>
+    confetti({
+      particleCount: 60,
+      spread: 70,
+      startVelocity: 26,
+      scalar: 0.8,
+      origin: { x: 0.8, y: 0.75 },
+      // --q4, --signal, --band (Departure Board tokens, as hex).
+      colors: ["#676f7e", "#f8cc2f", "#142546"],
+    }),
+  );
+}
 
 export function TaskSheet() {
   const selectedTaskId = useUIStore((s) => s.selectedTaskId);
@@ -88,6 +112,7 @@ function TaskForm({ task }: { task: Task }) {
   const updateTask = useUpdateTask();
   const deleteTask = useDeleteTask();
   const notifyFutureBlocks = useFutureBlocksToast();
+  const offerResume = useResumeSeriesToast();
 
   const [title, setTitle] = useState(task.title);
   const [quadrant, setQuadrant] = useState(String(task.quadrant));
@@ -101,9 +126,7 @@ function TaskForm({ task }: { task: Task }) {
   const [repeats, setRepeats] = useState<Recurrence>(
     task.type === "routine" ? task.repeats : "daily",
   );
-  const [confirming, setConfirming] = useState<"archive" | "delete" | null>(
-    null,
-  );
+  const [confirming, setConfirming] = useState<"end" | "delete" | null>(null);
 
   const pending = updateTask.isPending || deleteTask.isPending;
   const routine = type === "routine";
@@ -141,28 +164,16 @@ function TaskForm({ task }: { task: Task }) {
   }
 
   function setStatus(status: Task["status"], closeSheet = true) {
+    const wasDone = task.status === "done";
     updateTask.mutate(
       { id: task.id, patch: { status } },
       {
         onSuccess: () => {
           if (closeSheet) closeTask();
-          // D11: blocks stay; offer explicit cleanup of future blocks.
-          if (status === "done" || status === "archived") {
-            void notifyFutureBlocks(task);
-          }
-          // "Delete is a win" — a tasteful burst when a Q4 task is archived.
-          if (status === "archived" && task.quadrant === 4) {
-            void import("canvas-confetti").then(({ default: confetti }) =>
-              confetti({
-                particleCount: 60,
-                spread: 70,
-                startVelocity: 26,
-                scalar: 0.8,
-                origin: { x: 0.8, y: 0.75 },
-                colors: ["#71717a", "#6366f1", "#a1a1aa"],
-              }),
-            );
-          }
+          // Blocks are never removed silently: offer to clear future ones.
+          if (status === "done") void notifyFutureBlocks(task);
+          // Reopening leaves ended series ended; offer fresh ones from today.
+          if (wasDone && status !== "done") void offerResume(task);
         },
       },
     );
@@ -178,7 +189,7 @@ function TaskForm({ task }: { task: Task }) {
         <SheetTitle className="flex items-center gap-2">
           Edit {isRoutine(task) ? "routine" : "task"}
           <Badge variant="outline" className="font-normal">
-            {STATUS_LABELS[task.status]}
+            {statusLabel(task)}
           </Badge>
         </SheetTitle>
       </SheetHeader>
@@ -186,10 +197,10 @@ function TaskForm({ task }: { task: Task }) {
       <div className="flex-1 space-y-4 overflow-y-auto p-4 text-sm">
         <div className="space-y-1.5">
           <Label>Status</Label>
-          {task.status === "done" || task.status === "archived" ? (
+          {task.status === "done" ? (
             <div className="flex items-center justify-between rounded-md border px-3 py-2">
               <span className="text-muted-foreground text-xs">
-                {STATUS_LABELS[task.status]}
+                {statusLabel(task)}
               </span>
               <Button
                 size="sm"
@@ -380,7 +391,7 @@ function TaskForm({ task }: { task: Task }) {
           >
             Save
           </Button>
-          {isRoutine(task) ? (
+          {task.status === "done" ? null : isRoutine(task) ? (
             <Button
               variant={doneToday ? "secondary" : "outline"}
               onClick={toggleDoneToday}
@@ -391,34 +402,28 @@ function TaskForm({ task }: { task: Task }) {
               Done today
             </Button>
           ) : (
-            task.status !== "done" && (
-              <Button
-                variant="outline"
-                onClick={() => setStatus("done")}
-                disabled={pending}
-                className="min-h-11 flex-1"
-              >
-                <CheckIcon data-icon="inline-start" />
-                Mark done
-              </Button>
-            )
+            <Button
+              variant="outline"
+              onClick={() => setStatus("done")}
+              disabled={pending}
+              className="min-h-11 flex-1"
+            >
+              <CheckIcon data-icon="inline-start" />
+              Mark done
+            </Button>
           )}
         </div>
         <div className="flex w-full gap-2">
-          <Button
-            variant="outline"
-            onClick={() =>
-              task.status === "archived"
-                ? setStatus("open")
-                : isRoutine(task)
-                  ? setConfirming("archive")
-                  : setStatus("archived")
-            }
-            disabled={pending}
-            className="min-h-11 flex-1"
-          >
-            {task.status === "archived" ? "Unarchive" : "Archive"}
-          </Button>
+          {isRoutine(task) && task.status !== "done" && (
+            <Button
+              variant="outline"
+              onClick={() => setConfirming("end")}
+              disabled={pending}
+              className="min-h-11 flex-1"
+            >
+              End routine
+            </Button>
+          )}
           <Button
             variant="ghost"
             onClick={() => setConfirming("delete")}
@@ -431,12 +436,12 @@ function TaskForm({ task }: { task: Task }) {
       </SheetFooter>
 
       <ConfirmDialog
-        open={confirming === "archive"}
+        open={confirming === "end"}
         onOpenChange={(open) => !open && setConfirming(null)}
         title="End this routine?"
-        description="Your past record stays. Future scheduled occurrences stop projecting."
+        description="Your check-off history stays, and so do past slots on the calendar. Its repeating slots stop from now. You can reopen it later."
         confirmLabel="End routine"
-        onConfirm={() => setStatus("archived")}
+        onConfirm={() => setStatus("done")}
       />
       <ConfirmDialog
         open={confirming === "delete"}
@@ -446,7 +451,12 @@ function TaskForm({ task }: { task: Task }) {
         confirmLabel="Delete forever"
         destructive
         onConfirm={() =>
-          deleteTask.mutate(task.id, { onSuccess: () => closeTask() })
+          deleteTask.mutate(task.id, {
+            onSuccess: () => {
+              closeTask();
+              if (task.quadrant === 4) celebrateQ4Delete();
+            },
+          })
         }
       />
     </>

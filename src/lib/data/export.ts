@@ -73,7 +73,15 @@ export async function importJson(text: string): Promise<void> {
   // have no FK to other tables and can upsert anywhere.
   const jobs: [string, Record<string, unknown>[]][] = [
     ["tags", (payload.tags ?? []).map(strip)],
-    ["tasks", payload.tasks.map(strip)],
+    // Archive was retired in v1.2: archived tasks come back as done.
+    [
+      "tasks",
+      payload.tasks.map((task) => {
+        const row = strip(task);
+        if (row.status === "archived") row.status = "done";
+        return row;
+      }),
+    ],
     ["notes", (payload.notes ?? []).map(strip)],
     ["scheduled_blocks", (payload.scheduled_blocks ?? []).map(strip)],
     ["task_completions", (payload.task_completions ?? []).map(strip)],

@@ -50,7 +50,7 @@ const taskRow: Task = {
 };
 
 describe("listTasks", () => {
-  it("returns non-archived tasks", async () => {
+  it("returns every task", async () => {
     const { client, from, builder } = mockClient({
       data: [taskRow],
       error: null,
@@ -58,7 +58,7 @@ describe("listTasks", () => {
     const tasks = await listTasks(client);
     expect(tasks).toEqual([taskRow]);
     expect(from).toHaveBeenCalledWith("tasks");
-    expect(builder.neq).toHaveBeenCalledWith("status", "archived");
+    expect(builder.neq).not.toHaveBeenCalled();
   });
 
   it("throws the Supabase error message", async () => {

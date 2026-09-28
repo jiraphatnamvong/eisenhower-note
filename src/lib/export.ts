@@ -44,14 +44,8 @@ export function buildMarkdown(
   notes: Note[],
   now = new Date(),
 ): string {
-  const tasksById = new Map(tasks.map((t) => [t.id, t]));
   // Scheduled times shown for the 4 weeks around now.
-  const occurrences = expandBlocks(
-    blocks,
-    addDays(now, -7),
-    addDays(now, 21),
-    tasksById,
-  );
+  const occurrences = expandBlocks(blocks, addDays(now, -7), addDays(now, 21));
   const slotsByTask = new Map<string, string[]>();
   for (const occ of occurrences) {
     const label = format(occ.occurrenceStart, "EEE MMM d, H:mm");
@@ -79,11 +73,9 @@ export function buildMarkdown(
     lines.push(`## ${group.label} (${groupTasks.length})`, "");
     if (groupTasks.length === 0) lines.push("_empty_", "");
     for (const t of groupTasks) {
-      const box =
-        t.status === "done" || t.status === "archived" ? "[x]" : "[ ]";
+      const box = t.status === "done" ? "[x]" : "[ ]";
       const meta: string[] = [];
       if (t.type === "routine") meta.push(`repeats ${t.repeats}`);
-      if (t.status === "archived") meta.push("archived");
       if (t.deadline) meta.push(`deadline ${t.deadline}`);
       if (t.est_minutes) meta.push(`est. ${t.est_minutes}m`);
       const slots = slotsByTask.get(t.id);

@@ -22,7 +22,9 @@ function expanded(
     start_at: start,
     end_at: end,
     recurrence: "none",
+    repeat_until: null,
     created_at: start,
+    updated_at: start,
     occurrenceStart: new Date(start),
     occurrenceEnd: new Date(end),
     recurring: false,
@@ -119,72 +121,60 @@ function rawBlock(partial: Partial<ExpandedBlock>) {
     start_at: "2026-09-07T07:00:00",
     end_at: "2026-09-07T07:30:00",
     recurrence: "daily" as const,
+    repeat_until: null,
     created_at: "2026-09-01T08:00:00Z",
+    updated_at: "2026-09-01T08:00:00Z",
     ...partial,
   };
 }
 
-describe("expandBlocks recurrence termination (D11/D12)", () => {
+describe("expandBlocks: where a series stops", () => {
   const rangeStart = new Date("2026-09-07T00:00:00");
   const rangeEnd = new Date("2026-09-14T00:00:00");
 
-  it("stops projecting occurrences after the archive moment", () => {
-    const archived = task({
-      status: "archived",
-      updated_at: "2026-09-10T06:00:00", // archived Thursday 06:00
-    });
-    const tasksById = new Map([["t1", archived]]);
-    const out = expandBlocks([rawBlock({})], rangeStart, rangeEnd, tasksById);
-    // Mon, Tue, Wed render; Thu's 07:00 occurrence is after the archive moment.
+  it("stops at repeat_until", () => {
+    const out = expandBlocks(
+      [rawBlock({ repeat_until: "2026-09-10T06:00:00" })], // Thursday 06:00
+      rangeStart,
+      rangeEnd,
+    );
+    // Mon, Tue, Wed render; Thu's 07:00 occurrence is after the end.
     expect(out.map((o) => o.occurrenceStart.getDate())).toEqual([7, 8, 9]);
   });
 
-  it("stops projecting for done tasks too", () => {
-    const done = task({ status: "done", updated_at: "2026-09-08T00:00:00" });
-    const out = expandBlocks(
-      [rawBlock({})],
-      rangeStart,
-      rangeEnd,
-      new Map([["t1", done]]),
-    );
-    expect(out).toHaveLength(1); // Monday only
+  it("repeats forever without repeat_until", () => {
+    const out = expandBlocks([rawBlock({})], rangeStart, rangeEnd);
+    expect(out).toHaveLength(7);
   });
 
-  it("does not affect one-off blocks of done tasks", () => {
-    const done = task({ status: "done", updated_at: "2026-09-01T00:00:00" });
+  it("shows nothing when the series ended before it started", () => {
+    const out = expandBlocks(
+      [rawBlock({ repeat_until: "2026-09-07T06:00:00" })],
+      rangeStart,
+      rangeEnd,
+    );
+    expect(out).toHaveLength(0);
+  });
+
+  it("ignores repeat_until on one-off blocks", () => {
     const oneOff = rawBlock({
       recurrence: "none",
       start_at: "2026-09-11T09:00:00",
       end_at: "2026-09-11T10:00:00",
+      repeat_until: "2026-09-01T00:00:00",
     });
-    const out = expandBlocks(
-      [oneOff],
-      rangeStart,
-      rangeEnd,
-      new Map([["t1", done]]),
-    );
-    expect(out).toHaveLength(1); // future block still renders (D11)
+    expect(expandBlocks([oneOff], rangeStart, rangeEnd)).toHaveLength(1);
   });
 
-  it("open tasks project the full range regardless of updated_at", () => {
-    const open = task({ updated_at: "2026-09-01T00:00:00" });
-    const out = expandBlocks(
-      [rawBlock({})],
-      rangeStart,
-      rangeEnd,
-      new Map([["t1", open]]),
-    );
-    expect(out).toHaveLength(7);
+  it("doesn't depend on when the task was last edited", () => {
+    // Regression: the end used to be the task's updated_at, so editing a
+    // done task brought old occurrences back. Only the block decides now.
+    const ended = rawBlock({ repeat_until: "2026-09-08T06:00:00" });
+    expect(expandBlocks([ended], rangeStart, rangeEnd)).toHaveLength(1);
   });
 });
 
-describe("blockDisplayState (D11/D12)", () => {
-  it("archived wins over everything", () => {
-    expect(blockDisplayState(task({ status: "archived" }), true)).toBe(
-      "archived",
-    );
-  });
-
+describe("blockDisplayState", () => {
   it("done task → muted style", () => {
     expect(blockDisplayState(task({ status: "done" }), false)).toBe("done");
   });

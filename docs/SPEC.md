@@ -1,7 +1,7 @@
 # Eisenhower Note — What It Does
 
-A description of the app **as it is today** (v1.1, checked against the code on
-2026-09-28). It is the only description of behaviour: if the code changes
+A description of the app **as it is on `main`** (v1.1 plus the v1.2 work
+merged so far; checked against the code on 2026-09-28). It is the only description of behaviour: if the code changes
 what a user can do, this file changes in the same commit.
 
 - What we're going to change next → [`OVERHAUL_PLAN.md`](OVERHAUL_PLAN.md)
@@ -41,8 +41,8 @@ what a user can do, this file changes in the same commit.
 - Share anything with other people. Every account is private.
 
 **It gets some things wrong:** see [Known problems](#12-known-problems).
-The worst: archived tasks can never be seen or restored again, and the
-calendar can show or hide past occurrences of a repeating slot incorrectly.
+The worst: importing a backup overwrites anything changed since it was made,
+and a task booked only for next week looks unscheduled on the Matrix.
 
 ---
 
@@ -55,7 +55,7 @@ calendar can show or hide past occurrences of a repeating slot incorrectly.
 | **Inbox**      | Where new tasks land before they're sorted (quadrant 0).                                                       |
 | **Quadrant**   | 1 **Do** (urgent + important) · 2 **Schedule** (important) · 3 **Delegate** (urgent) · 4 **Delete** (neither). |
 | **Slot**       | A task booked into a time range. Stored as a _block_ (`scheduled_blocks`).                                     |
-| **Series**     | A slot that repeats daily or weekly from its first date onward, with no end date.                              |
+| **Series**     | A slot that repeats daily or weekly from its first date until its task is marked done (or forever).            |
 | **Occurrence** | One appearance of a slot on the calendar. A series has many; they're computed, not stored.                     |
 | **Check-off**  | Ticking a routine for one day (`task_completions`).                                                            |
 | **Note**       | A standalone page of text on the Notes page, not linked to any task.                                           |
@@ -87,39 +87,41 @@ calendar can show or hide past occurrences of a repeating slot incorrectly.
 
 - **Change status**:
 
-  | Status          | How you get there                                              | What happens                                                    |
-  | --------------- | -------------------------------------------------------------- | --------------------------------------------------------------- |
-  | **Open**        | New task, or **Reopen** a done task                            | Shown everywhere                                                |
-  | **In progress** | Open / In progress toggle in the sheet                         | Shown everywhere, row says "In progress"                        |
-  | **Done**        | Row checkbox, or **Mark done** in the sheet (not for routines) | Leaves the Matrix; still in search; its slots show muted with ✓ |
-  | **Archived**    | **Archive** in the sheet (confetti for a Q4 task)              | Disappears from the app for good (problem 1)                    |
+  | Status          | How you get there                                                                | What happens                                                                                       |
+  | --------------- | -------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+  | **Open**        | New task, or **Reopen** a done task                                              | Shown everywhere                                                                                   |
+  | **In progress** | Open / In progress toggle in the sheet                                           | Shown everywhere, row says "In progress"                                                           |
+  | **Done**        | Row checkbox or **Mark done** (tasks); **End routine** (routines, shown "Ended") | Leaves the Matrix; still in search; its slots show muted with ✓; its repeating slots stop from now |
 
 - **Delete** a task (sheet → **Delete** → "Delete permanently?"). This erases
-  the task, all its slots and check-offs. It can't be undone.
-- After marking a task **done** or **archived** while it still has future
-  slots, a toast offers **Remove future blocks**. Slots are never removed
-  without asking.
+  the task, all its slots and check-offs. It can't be undone. Deleting a Q4
+  task gets a burst of confetti: dropping what doesn't matter is a win.
+- After marking a task **done** while it still has slots that haven't
+  started, a toast offers **Remove future blocks**. Slots are never removed
+  without asking; past occurrences always stay on the calendar.
+- After **Reopen**, if the task's repeating slots ended when it was marked
+  done, a toast offers **Resume** to start them again from today at the same
+  time. The time in between stays empty.
 
 ### Can't
 
 - Tag a task. (The database has tag tables; nothing uses them.)
-- Undo a change, restore an archived task, or recover a deleted one (except
-  by importing an older backup).
+- Undo a change, or recover a deleted task (except by importing an older
+  backup).
 - Change status from the task row except for **done**.
 
 ### Where each status appears
 
-| Status             | Matrix | Triage     | Calendar deadlines | Calendar slots       | Dashboard lists | Search   | Export |
-| ------------------ | ------ | ---------- | ------------------ | -------------------- | --------------- | -------- | ------ |
-| Open / In progress | ✓      | Inbox only | ✓                  | ✓                    | ✓               | ✓        | ✓      |
-| Done               | —      | —          | —                  | muted ✓              | —               | ✓ "done" | ✓      |
-| Archived           | —      | —          | —                  | untitled (problem 1) | —               | —        | ✓      |
+| Status             | Matrix | Triage     | Calendar deadlines | Calendar slots | Dashboard lists | Search                      | Export |
+| ------------------ | ------ | ---------- | ------------------ | -------------- | --------------- | --------------------------- | ------ |
+| Open / In progress | ✓      | Inbox only | ✓                  | ✓              | ✓               | ✓                           | ✓      |
+| Done               | —      | —          | —                  | muted ✓        | —               | ✓ "done" (routines "ended") | ✓      |
 
 "Dashboard lists" are Due & overdue and Routines; the Dashboard's list of
 today's slots shows slots whatever their task's status.
 
 Any change to a task, even ticking a checklist item, updates its "last
-changed" time (`updated_at`). The calendar relies on that time (problem 2).
+changed" time (`updated_at`).
 
 ---
 
@@ -162,17 +164,18 @@ changed" time (`updated_at`). The calendar relies on that time (problem 2).
   **weekly**. Its row says "Every day" / "Every week".
 - **Tick it off for today** with the row checkbox (or **Done today** in the
   sheet). Tomorrow it's unticked again. Every tick is kept as history.
-- **End** it with **Archive** ("End this routine?"). Its history stays in the
-  database.
+- **End** it with **End routine** ("End this routine?"). It leaves the Matrix
+  and shows as "Ended"; its tick history and past slots stay, and its
+  repeating slots stop from now.
+- **Reopen** an ended routine (find it in the palette search), and resume its
+  repeating slots from today.
 - **Delete** it, erasing the routine, its slots and all its history.
 
 ### Can't
 
-- Mark a routine done. It stays open until archived or deleted.
 - Tick off a day other than today.
 - See its history anywhere in the app (streaks, past ticks). It's only in the
   JSON export.
-- See an ended routine again (problem 1).
 
 A routine's cadence and its slot's repeat setting are separate. The schedule
 picker suggests the routine's cadence, but you can pick another.
@@ -202,11 +205,10 @@ picker suggests the routine's cadence, but you can pick another.
 - End a series on a date, or skip a single occurrence.
 - Undo removing a slot.
 
-When a task is marked done, its series stops showing after that moment. The
-app works that moment out from the task's last-changed time, which is
-fragile (problem 2). **Remove future blocks** deletes future one-off slots
-and turns an already-started series into a single slot, which hides its past
-occurrences (problem 3).
+When a task is marked done (or a routine ended), the database records that
+moment as the end of each of its repeating slots. Occurrences before it stay
+on the calendar; none appear after it, even if the task is edited later.
+Reopening doesn't restart them by itself; the **Resume** toast does.
 
 ---
 
@@ -280,7 +282,7 @@ occurrences (problem 3).
 ### Can
 
 - **Ctrl K / ⌘K** opens the palette on every signed-in page except `/triage`.
-  Type 2+ characters to search task titles and notes (not archived) and note
+  Type 2+ characters to search task titles and notes (done tasks included) and note
   titles and bodies, up to 20 of each, case-insensitive. The characters
   `% _ , ( ) . "` are ignored.
 - Palette actions: **New task**, go to **Triage / Matrix / Notes / Calendar /
@@ -302,13 +304,14 @@ On the Dashboard's **Export & backup** row. Files are named
 
 | Format       | What's in it                                                                                                                                          |
 | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **JSON**     | All tasks (archived too), slots, routine check-offs, tags and notes. Not which tag is on which task.                                                  |
+| **JSON**     | All tasks (done too), slots, routine check-offs, tags and notes. Not which tag is on which task.                                                      |
 | **Markdown** | Tasks grouped Inbox, Q1–Q4 with checkboxes, deadline/estimate/repeat labels, slots from a week back to three weeks ahead, task notes; then all notes. |
 | **ICS**      | One-off slots from now to 35 days ahead, and every series as never-ending. Times in UTC.                                                              |
 
 **Import JSON** restores a JSON export into the signed-in account. Rows with
 the same id are **overwritten** with the file's version; nothing is
 duplicated. If it fails partway, what was already written stays (problem 4).
+Tasks archived in an old backup come back as done.
 
 ---
 
@@ -342,17 +345,16 @@ duplicated. If it fails partway, what was already written stays (problem 4).
 ## 12. Known problems
 
 Things that work incorrectly today, most serious first. The fixes are in
-[`OVERHAUL_PLAN.md`](OVERHAUL_PLAN.md).
+[`OVERHAUL_PLAN.md`](OVERHAUL_PLAN.md). Numbers stay fixed so the plan can
+refer to them; 1–3 (archived tasks vanishing, series ends guessed from the
+last edit, Remove future blocks hiding history) are fixed.
 
-| #   | Problem                                                                                                                                                                                                                                                          |
-| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | **Archived tasks vanish for good.** The app never loads them again: their calendar slots show untitled and uncoloured, a repeating slot keeps repeating forever, and the task can't be found or restored.                                                        |
-| 2   | **A done task's series ends at its "last changed" time.** Any later change (fixing a typo, ticking a checklist item, re-importing a backup) moves that end, and old occurrences reappear. Reopening a done task brings back every occurrence in between.         |
-| 3   | **Remove future blocks hides history.** On a series that already started, it turns the series into one slot, so its past occurrences disappear from the calendar.                                                                                                |
-| 4   | **Import overwrites.** It replaces anything edited since the export, isn't all-or-nothing, and refreshes every task's "last changed" time (which triggers problem 2).                                                                                            |
-| 5   | **A task booked only for next week shows `--:--`** on the Matrix, as if it had no slot.                                                                                                                                                                          |
-| 6   | **Calendar and Notes don't update live** from other devices.                                                                                                                                                                                                     |
-| 7   | **The calendar file is inaccurate.** Series never end (even for done or archived tasks); UTC times make weekly events shift an hour across daylight-saving changes; the on-screen text says "this week + the next 4" but earlier days of this week are left out. |
-| 8   | **The database allows inconsistent tasks.** A plain task can have a repeat cadence, and a routine can be set to done. A slot can point at another account's task (ownership isn't checked across tables).                                                        |
-| 9   | **After 23:00 the schedule picker opens with an error**, because the suggested end time is past midnight.                                                                                                                                                        |
-| 10  | **The installed app's theme colour** is still the old indigo (`app/manifest.ts`).                                                                                                                                                                                |
+| #   | Problem                                                                                                                                                                                                                                              |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 4   | **Import overwrites.** It replaces anything edited since the export and isn't all-or-nothing.                                                                                                                                                        |
+| 5   | **A task booked only for next week shows `--:--`** on the Matrix, as if it had no slot.                                                                                                                                                              |
+| 6   | **Calendar and Notes don't update live** from other devices.                                                                                                                                                                                         |
+| 7   | **The calendar file is inaccurate.** Series never end (even for done tasks); UTC times make weekly events shift an hour across daylight-saving changes; the on-screen text says "this week + the next 4" but earlier days of this week are left out. |
+| 8   | **The database allows an inconsistent task:** a plain task can have a repeat cadence (the app never saves one).                                                                                                                                      |
+| 9   | **After 23:00 the schedule picker opens with an error**, because the suggested end time is past midnight.                                                                                                                                            |
+| 10  | **The installed app's theme colour** is still the old indigo (`app/manifest.ts`).                                                                                                                                                                    |

@@ -29,7 +29,7 @@ describe("triageQueue (FR-M4)", () => {
       task({ id: "b", quadrant: 2 }),
       task({ id: "c", status: "done" }),
       task({ id: "d", status: "in_progress" }),
-      task({ id: "e", status: "archived" }),
+      task({ id: "e", status: "done" }),
     ];
     expect(triageQueue(tasks).map((t) => t.id)).toEqual(["a", "d"]);
   });

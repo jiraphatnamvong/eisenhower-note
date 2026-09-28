@@ -4,42 +4,79 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useCallback } from "react";
 import { toast } from "sonner";
 
-import { listTaskBlocks, setBlockRecurrence, unlinkBlock } from "@/lib/data";
+import { listTaskBlocks, scheduleTask, unlinkBlock } from "@/lib/data";
 import type { Task } from "@/lib/data";
+import { isRoutine } from "@/lib/routines";
+import {
+  blockDurationMinutes,
+  endedSeries,
+  futureBlocks,
+  resumeStart,
+} from "@/lib/series";
 
 import { blockKeys } from "./use-blocks";
 
 /**
- * D11: after a one-off task is marked done/archived, surface any blocks that
- * would still project into the future and offer an explicit one-click
- * removal. Blocks are never removed silently.
+ * After a one-off task is marked done, offer to remove its slots that haven't
+ * started yet. Series that already started were ended by the database at the
+ * done moment, and their past occurrences stay. Nothing is removed without
+ * asking.
  */
 export function useFutureBlocksToast() {
   const queryClient = useQueryClient();
 
   return useCallback(
     async (task: Task) => {
-      if (task.type === "routine") return;
+      if (isRoutine(task)) return;
 
       const blocks = await listTaskBlocks(task.id).catch(() => []);
-      const now = new Date();
-      // Future one-off blocks, plus recurring series still projecting.
-      const future = blocks.filter(
-        (b) => new Date(b.start_at) > now || b.recurrence !== "none",
-      );
+      const future = futureBlocks(blocks, new Date());
       if (future.length === 0) return;
 
       toast(`“${task.title}” still has scheduled time coming up.`, {
         action: {
           label: "Remove future blocks",
           onClick: async () => {
-            for (const block of future) {
-              if (new Date(block.start_at) > now) {
-                await unlinkBlock(block.id);
-              } else {
-                // Past-started recurring series: stop projecting, keep history.
-                await setBlockRecurrence(block.id, "none");
-              }
+            for (const block of future) await unlinkBlock(block.id);
+            await queryClient.invalidateQueries({ queryKey: blockKeys.all });
+          },
+        },
+      });
+    },
+    [queryClient],
+  );
+}
+
+/**
+ * After a done task (or ended routine) is reopened, offer to start its
+ * repeating slots again from today. The old series stay ended, so the
+ * calendar never shows occurrences for the time the task was done.
+ */
+export function useResumeSeriesToast() {
+  const queryClient = useQueryClient();
+
+  return useCallback(
+    async (task: Task) => {
+      const blocks = await listTaskBlocks(task.id).catch(() => []);
+      const ended = endedSeries(blocks, new Date());
+      if (ended.length === 0) return;
+
+      const what =
+        ended.length === 1
+          ? "its repeating slot"
+          : `its ${ended.length} repeating slots`;
+      toast(`Resume ${what} from today?`, {
+        action: {
+          label: "Resume",
+          onClick: async () => {
+            const now = new Date();
+            for (const block of ended) {
+              await scheduleTask(
+                task.id,
+                resumeStart(block, now),
+                blockDurationMinutes(block),
+                block.recurrence,
+              );
             }
             await queryClient.invalidateQueries({ queryKey: blockKeys.all });
           },

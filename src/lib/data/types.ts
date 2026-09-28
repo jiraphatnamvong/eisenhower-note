@@ -1,6 +1,7 @@
 // Row types mirroring supabase/migrations/ (docs/ARCHITECTURE.md §5 + D12).
 
-export type TaskStatus = "open" | "in_progress" | "done" | "archived";
+/** A done routine has ended: its series stop, its check-off history stays. */
+export type TaskStatus = "open" | "in_progress" | "done";
 
 /** 0 = inbox, 1 = Do, 2 = Schedule, 3 = Delegate, 4 = Delete. */
 export type QuadrantId = 0 | 1 | 2 | 3 | 4;
@@ -58,7 +59,11 @@ export interface Block {
   start_at: string;
   end_at: string;
   recurrence: Recurrence;
+  /** When a series stops (set by the database when its task becomes done);
+   *  null = repeats forever. Ignored for one-off blocks. */
+  repeat_until: string | null;
   created_at: string;
+  updated_at: string;
 }
 
 /** FR-N1: standalone markdown note. */

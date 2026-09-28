@@ -1,6 +1,6 @@
 # Overhaul Plan
 
-**Written:** 2026-09-28 · **Status:** in progress: steps 0 (tests) and 1 done on branch `feat/phase1-trust`
+**Written:** 2026-09-28 · **Status:** in progress on branch `feat/phase1-trust`: steps 0 (tests), 1 and 2 done; e2e waits for the dev project
 
 What we're changing, in what order, and why. The starting point is
 [`SPEC.md`](SPEC.md) (what the app does today); "problem N" refers to its
@@ -44,6 +44,12 @@ Phase 2 because it's small and independent, and Phase 2 is the largest piece.
 
 ## Phase 1 — Trust and a simpler model
 
+> **Deploy rule for this branch.** From step 2 on, the code expects
+> migration 0005 (`repeat_until` on blocks). Without it, series of done tasks
+> would never end. So `feat/phase1-trust` must not reach production (merge to
+> `main`, if Vercel deploys `main`) until 0005 has been applied to the
+> production database, and 0006 follows straight after the step-3 deploy.
+
 ### Step 0 — Safety net (S) · tests ✅ · dev project ⏳ waiting on you
 
 - **A separate dev Supabase project.** `.env.local` points at production, so
@@ -83,7 +89,7 @@ policies still isolate two users; the backfill values.
 v1.1 app's Remove future blocks turns an ended series into a one-off, which
 that check would reject, so it waits until the step-2 code has shipped.
 
-### Step 2 — Series end dates and Archive removal in the app (M)
+### Step 2 — Series end dates and Archive removal in the app (M) · ✅ code + unit tests; e2e pending
 
 Needs step 1 applied. Fixes problems 1–3.
 

@@ -86,7 +86,9 @@ export function useScheduleTask() {
           args.start.getTime() + args.durationMin * 60_000,
         ).toISOString(),
         recurrence: args.recurrence ?? "none",
+        repeat_until: null,
         created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
       },
     ],
   );

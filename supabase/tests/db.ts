@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 
 import { PGlite } from "@electric-sql/pglite";
+import { vi } from "vitest";
 
 // Runs supabase/migrations/*.sql on PGlite (Postgres in-process, no Docker)
 // behind a minimal stand-in for what Supabase provides: auth.users,
@@ -22,6 +23,10 @@ const SUPABASE_STUB = `
   alter default privileges in schema public grant all on tables to authenticated;
   alter default privileges in schema public grant execute on functions to authenticated;
 `;
+
+// Starting PGlite and running every migration takes a few seconds, more
+// when the whole suite runs in parallel.
+vi.setConfig({ testTimeout: 30_000 });
 
 export const ALICE = "aaaaaaaa-0000-0000-0000-000000000001";
 export const BOB = "bbbbbbbb-0000-0000-0000-000000000002";

@@ -68,16 +68,13 @@ export interface ExpandedBlock extends Block {
  * visible in [rangeStart, rangeEnd). date-fns day/week arithmetic keeps
  * local wall-clock time across DST changes.
  *
- * D11/D12: when the linked task is done/archived, a recurring series stops
- * projecting at the task's `updated_at` (the done/archive moment) — past
- * occurrences still render, future ones don't. One-off blocks are never
- * affected. Pass `tasksById` to enable termination.
+ * A series stops at its `repeat_until` (set when its task is marked done):
+ * earlier occurrences still render, later ones don't.
  */
 export function expandBlocks(
   blocks: Block[],
   rangeStart: Date,
   rangeEnd: Date,
-  tasksById?: Map<string, Task>,
 ): ExpandedBlock[] {
   const out: ExpandedBlock[] = [];
 
@@ -98,9 +95,8 @@ export function expandBlocks(
     }
 
     let effectiveEnd = rangeEnd;
-    const task = tasksById?.get(block.task_id);
-    if (task && (task.status === "done" || task.status === "archived")) {
-      const stop = new Date(task.updated_at);
+    if (block.repeat_until) {
+      const stop = new Date(block.repeat_until);
       if (stop < effectiveEnd) effectiveEnd = stop;
     }
 
@@ -142,14 +138,14 @@ export function expandBlocks(
   );
 }
 
-/** D11: how a block looks, derived from its task's status + completion. */
-export type BlockDisplayState = "active" | "done" | "archived";
+/** How a block looks: muted with ✓ when its task is done or this routine
+ *  occurrence is checked off, otherwise active. */
+export type BlockDisplayState = "active" | "done";
 
 export function blockDisplayState(
   task: Task | undefined,
   occurrenceCompleted: boolean,
 ): BlockDisplayState {
-  if (task?.status === "archived") return "archived";
   if (task?.status === "done" || occurrenceCompleted) return "done";
   return "active";
 }

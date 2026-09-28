@@ -31,7 +31,9 @@ function block(partial: Partial<Block>): Block {
     start_at: "2026-09-08T09:00:00Z",
     end_at: "2026-09-08T10:00:00Z",
     recurrence: "none",
+    repeat_until: null,
     created_at: "2026-09-01T08:00:00Z",
+    updated_at: "2026-09-01T08:00:00Z",
     ...partial,
   };
 }
@@ -69,14 +71,14 @@ describe("buildMarkdown (FR-P1)", () => {
         deadline: "2026-09-11",
         est_minutes: 60,
       }),
-      task({ id: "c", quadrant: 4, title: "Old", status: "archived" }),
+      task({ id: "c", quadrant: 4, title: "Old", status: "done" }),
     ];
     const md = buildMarkdown(tasks, [], [], NOW);
     expect(md).toContain("## Inbox (1)");
     expect(md).toContain("## Q1 · Do (1)");
     expect(md).toContain("- [ ] Urgent — _deadline 2026-09-11 · est. 60m_");
     expect(md).toContain("## Q4 · Delete (1)");
-    expect(md).toContain("- [x] Old — _archived_");
+    expect(md).toContain("- [x] Old\n");
   });
 
   it("includes scheduled times and notes", () => {

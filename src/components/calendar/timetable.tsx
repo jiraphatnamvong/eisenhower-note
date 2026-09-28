@@ -251,16 +251,14 @@ function TimetableBlock({
   const end = block.occurrenceEnd;
   const { top, height } = blockGeometry(start, end);
 
-  // D11: display state derives from the linked task / completion log.
+  // Muted with ✓ when the task is done or this occurrence is checked off.
   const display = blockDisplayState(task, completed);
   const quadrantStyle = task ? quadrantById(task.quadrant) : undefined;
   const fill =
-    display === "archived"
-      ? cn("border border-dashed bg-transparent", quadrantStyle?.hollow)
-      : display === "done"
-        ? "bg-muted text-muted-foreground border"
-        : (quadrantStyle?.tint ??
-          "border-foreground/25 bg-secondary text-foreground");
+    display === "done"
+      ? "bg-muted text-muted-foreground border"
+      : (quadrantStyle?.tint ??
+        "border-foreground/25 bg-secondary text-foreground");
 
   // Blocks are read-rendered: times change via the schedule fields on the
   // task; unlink (✕) is the only removal path (D11/D12).

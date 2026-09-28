@@ -5,6 +5,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createTask, deleteTask, listTasks, updateTask } from "@/lib/data";
 import type { Task, TaskPatch } from "@/lib/data";
 
+import { blockKeys } from "./use-blocks";
+
 export const taskKeys = {
   all: ["tasks"] as const,
 };
@@ -58,7 +60,14 @@ export function useUpdateTask() {
         queryClient.setQueryData(taskKeys.all, context.previous);
       }
     },
-    onSettled: () => queryClient.invalidateQueries({ queryKey: taskKeys.all }),
+    onSettled: (_data, _error, args) => {
+      // Marking a task done makes the database end its series, so its
+      // blocks change too.
+      if (args.patch.status !== undefined) {
+        void queryClient.invalidateQueries({ queryKey: blockKeys.all });
+      }
+      return queryClient.invalidateQueries({ queryKey: taskKeys.all });
+    },
   });
 }
 

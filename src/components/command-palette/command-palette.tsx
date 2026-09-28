@@ -26,6 +26,7 @@ import {
   CommandShortcut,
 } from "@/components/ui/command";
 import { searchNotes, searchTasks } from "@/lib/data";
+import { isRoutine } from "@/lib/routines";
 import { useUIStore } from "@/lib/store/ui";
 
 /** ⌘K / Ctrl-K palette: actions + full-text task & note search (FR-P3, FR-N3). */
@@ -163,7 +164,9 @@ export function CommandPalette() {
                   <span className="truncate">{task.title}</span>
                   <CommandShortcut>
                     {task.status === "done"
-                      ? "done"
+                      ? isRoutine(task)
+                        ? "ended"
+                        : "done"
                       : task.quadrant === 0
                         ? "inbox"
                         : `Q${task.quadrant}`}

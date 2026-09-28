@@ -15,7 +15,6 @@ export async function listTasks(
   const { data, error } = await client
     .from("tasks")
     .select("*")
-    .neq("status", "archived")
     .order("position", { ascending: true })
     .order("created_at", { ascending: true });
   if (error) throw new Error(error.message);
@@ -72,8 +71,8 @@ export async function deleteTask(
 }
 
 /**
- * FR-N3: full-text search over title + notes (ilike; plenty fast at v1
- * scale). Archived tasks are excluded — they have left the user's world.
+ * Search over title + notes (ilike; plenty fast at this scale). Done tasks
+ * are included so they can be found and reopened.
  */
 export async function searchTasks(
   query: string,
@@ -86,14 +85,13 @@ export async function searchTasks(
     .from("tasks")
     .select("*")
     .or(`title.ilike.%${q}%,notes_md.ilike.%${q}%`)
-    .neq("status", "archived")
     .order("updated_at", { ascending: false })
     .limit(20);
   if (error) throw new Error(error.message);
   return (data ?? []) as Task[];
 }
 
-/** All tasks including archived — review analytics + full export (FR-P1). */
+/** Every task in creation order — for the full export. */
 export async function listAllTasks(
   client: SupabaseClient = createClient(),
 ): Promise<Task[]> {

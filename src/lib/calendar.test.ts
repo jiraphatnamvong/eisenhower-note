@@ -19,7 +19,9 @@ function block(partial: Partial<Block>): Block {
     start_at: "2026-09-07T09:00:00", // Monday
     end_at: "2026-09-07T10:00:00",
     recurrence: "none",
+    repeat_until: null,
     created_at: "2026-09-07T08:00:00",
+    updated_at: "2026-09-07T08:00:00",
     ...partial,
   };
 }

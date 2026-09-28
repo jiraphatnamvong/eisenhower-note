@@ -49,7 +49,7 @@ export function DashboardScreen() {
   }).filter((d) => d.due.length > 0);
 
   // Today at a glance: today's timeboxes and routines.
-  const todaysBlocks = expandBlocks(blocks ?? [], dayStart, dayEnd, tasksById)
+  const todaysBlocks = expandBlocks(blocks ?? [], dayStart, dayEnd)
     .filter((b) => isToday(b.occurrenceStart))
     .sort((a, b) => a.occurrenceStart.getTime() - b.occurrenceStart.getTime());
   const routines = openTasks.filter(isRoutine);
