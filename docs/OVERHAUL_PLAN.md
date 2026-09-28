@@ -1,6 +1,6 @@
 # Overhaul Plan
 
-**Written:** 2026-09-28 · **Status:** Phase 1 (steps 0–5) **released as v1.2** on 2026-09-28. Next: Phase 3 (step 6).
+**Written:** 2026-09-28 · **Status:** Phase 1 (steps 0–5) **released as v1.2** on 2026-09-28. Next: Phase 2 (steps 6–7).
 
 What we're changing, in what order, and why. The starting point is
 [`SPEC.md`](SPEC.md) (what the app does today); "problem N" refers to its
@@ -14,8 +14,7 @@ priority into time on the calendar. So, in order:
 
 1. **Trust:** nothing shown is wrong, nothing is lost by accident.
 2. **Simplicity:** fewer states and columns, each with one meaning.
-3. **Feedback:** see each week whether time is going to what matters (Q2).
-4. **Direct scheduling:** book and adjust time right on the calendar.
+3. **Direct scheduling:** book and adjust time right on the calendar.
 
 ---
 
@@ -33,12 +32,12 @@ app shippable. Size is relative: **S** ≈ an afternoon, **M** ≈ a day or two,
 | 3   | Simpler model + safe import (migration 0006) | problems 4, 8           | M      | Removes `type`, tags and `archived` once no code uses them; import can no longer overwrite.                    |
 | 4   | Small fixes                                  | problems 5, 6, 7, 9, 10 | S each | Independent, low risk; can be picked off in any order.                                                         |
 | 5   | Housekeeping + docs; release **v1.2**        | —                       | S      | Removes retired comment tags; `SPEC.md` loses its known-problems list.                                         |
-| 6   | Phase 3: weekly focus line                   | —                       | S      | Small, no schema change, restores the matrix's feedback loop. A cheap win before the big one.                  |
-| 7   | Phase 2a: schedule from the calendar         | —                       | M      | Click an empty time; "Needs a time" list. Biggest daily-use gain for the effort.                               |
-| 8   | Phase 2b: move / resize slots, with undo     | —                       | L      | Most complex (pointer + touch + keyboard). Needs `blocks.updated_at` from step 1.                              |
+| 6   | Phase 2a: schedule from the calendar         | —                       | M      | Click an empty time; "Needs a time" list. Biggest daily-use gain for the effort.                               |
+| 7   | Phase 2b: move / resize slots, with undo     | —                       | L      | Most complex (pointer + touch + keyboard). Needs `blocks.updated_at` from step 1.                              |
 
-Steps 0–5 are **Phase 1** (trust and a simpler model). Phase 3 comes before
-Phase 2 because it's small and independent, and Phase 2 is the largest piece.
+Steps 0–5 are **Phase 1** (trust and a simpler model); steps 6–7 are
+**Phase 2**. A weekly focus line (once "Phase 3") was dropped on 2026-09-28
+by the owner's decision.
 
 ---
 
@@ -79,7 +78,7 @@ Additive only: the running v1.1 app keeps working after it is applied.
 | `unique (id, user_id)` on tasks; `(task_id, user_id)` foreign keys from blocks and check-offs. The migration first checks for mismatched rows and stops with a clear message if any exist | Ownership checked across tables                     |
 | One `for all` policy per table using `(select auth.uid())`, replacing four each                                                                                                           | Simpler, faster RLS                                 |
 | Index `scheduled_blocks (task_id)`                                                                                                                                                        | Sheet list + cascades                               |
-| `scheduled_blocks.updated_at` + trigger                                                                                                                                                   | Needed by step 8                                    |
+| `scheduled_blocks.updated_at` + trigger                                                                                                                                                   | Needed by step 7                                    |
 
 **Tests (PGlite):** marking done ends only open series; reopening doesn't
 clear `repeat_until`; a block can't reference another account's task; the
@@ -145,7 +144,7 @@ few minutes import is unavailable; nothing else is affected.
 Found on the way: live sync had **never** delivered in the browser (the
 realtime channel joined before the session loaded, so RLS hid every change);
 fixed with problem 6. `snapToInterval` now rounds in local time, ready for
-step 8.
+step 7.
 
 | Problem | Fix                                                                                                                                           | Where                                              |
 | ------- | --------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
@@ -201,26 +200,12 @@ step 1 (Import JSON only adds what's missing).
 
 ---
 
-## Phase 3 — Weekly focus line (step 6, S)
-
-One line on the Dashboard, plus a bar of hours per quadrant:
-
-> **This week:** 38% of booked time on Q2 · last week 25%
-
-- Booked time = this week's slot occurrences (Monday–Sunday) of tasks in
-  Q1–Q4; routines and Inbox tasks don't count.
-- A pure function `weeklyQuadrantMinutes(blocks, tasks, weekStart)` in
-  `lib/`, with unit tests (series, done tasks, week edges, time zones).
-- No database change.
-
----
-
 ## Phase 2 — Schedule directly on the calendar
 
 The picker stays (explicit times are clear); the calendar gains direct
 editing.
 
-### Step 7 — Schedule from the calendar (M)
+### Step 6 — Schedule from the calendar (M)
 
 - **Click an empty time** in the Day/Week timetable → the picker opens with
   that date and time filled in and a task chooser: open Q1 and Q2 tasks with
@@ -230,7 +215,7 @@ editing.
 - Keyboard: every empty hour cell is a button with an accessible name
   ("Schedule at Tue 09:00").
 
-### Step 8 — Move and resize, with undo (L)
+### Step 7 — Move and resize, with undo (L)
 
 - **Drag a slot to move it; drag its bottom edge to resize** (15-minute
   snap). Touch: long-press, as on the Matrix. Keyboard: focus a slot, then
@@ -249,7 +234,8 @@ and geometry maths.
 
 ## Not planned
 
-Google sign-in, tags, syncing with external calendars, offline mode, task
+A weekly review or Q2 focus line (dropped 2026-09-28), Google sign-in, tags,
+syncing with external calendars, offline mode, task
 templates, sharing. Each adds upkeep without improving daily use for a
 single user. Revisit only when a real need shows up.
 
