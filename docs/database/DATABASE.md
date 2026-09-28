@@ -761,10 +761,8 @@ Published tables: `tasks`, `scheduled_blocks`, `task_completions`, `notes`.
 Tags aren't published, since nothing displays them yet.
 
 Publishing is only half of it; a page must also subscribe. The app listens to
-`tasks`, `scheduled_blocks` and `task_completions`, and only on the Matrix,
-Triage and Dashboard pages (`src/lib/hooks/use-tasks-realtime.ts`). Nothing
-listens to `notes`, so the Calendar and Notes pages update from other devices
-only when they reload (SPEC problem 6).
+all four tables on every signed-in page (`src/lib/hooks/use-realtime-sync.ts`,
+mounted in the app shell).
 
 ---
 

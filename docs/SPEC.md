@@ -41,8 +41,7 @@ what a user can do, this file changes in the same commit.
 - Share anything with other people. Every account is private.
 
 **It gets some things wrong:** see [Known problems](#12-known-problems).
-The worst: the Calendar and Notes pages don't update live from other
-devices, and the calendar file (.ics) exports repeating slots inaccurately.
+The worst: the calendar file (.ics) exports repeating slots inaccurately.
 
 ---
 
@@ -233,8 +232,6 @@ Reopening doesn't restart them by itself; the **Resume** toast does.
 - Create, move or resize slots here (see §5).
 - See ticked-off routine occurrences as ticked except in the Day/Week
   timetable.
-- Update live from other devices; it catches up on reload or when the window
-  regains focus (problem 6).
 
 ---
 
@@ -271,7 +268,9 @@ Reopening doesn't restart them by itself; the **Resume** toast does.
 - See formatting: the body is plain text, even though it's stored as
   markdown. (Task notes, by contrast, do render markdown.)
 - Link a note to a task.
-- Get live updates from another device (problem 6).
+- See another device's edits to the note you have open: its text is kept
+  as you left it, so a refresh never overwrites your typing. (The list and
+  other notes do update live.)
 
 ---
 
@@ -333,8 +332,8 @@ On the Dashboard's **Export & backup** row. Files are named
   phones, 44px touch targets, no sideways scrolling.
 - Use it **fully by keyboard**, including drag-and-drop. Accessibility is
   checked automatically (axe, WCAG 2.1 AA).
-- **Sync between devices**: on the Matrix, Triage and Dashboard, changes from
-  another device appear within seconds.
+- **Sync between devices**: on every signed-in page, changes from another
+  device appear within seconds.
 - **Light / dark theme**, following the system by default; toggle in the
   header or palette.
 - **Install** it as an app (PWA).
@@ -353,11 +352,10 @@ On the Dashboard's **Export & backup** row. Files are named
 
 Things that work incorrectly today, most serious first. The fixes are in
 [`OVERHAUL_PLAN.md`](OVERHAUL_PLAN.md). Numbers stay fixed so the plan can
-refer to them. Fixed so far: 1 (archived tasks vanishing), 2 (series ends guessed from the last edit), 3 (Remove future blocks hiding history), 4 (import overwriting), 8 (inconsistent tasks allowed) and 5 (next week's slot showing --:--).
+refer to them. Fixed so far: 1 (archived tasks vanishing), 2 (series ends guessed from the last edit), 3 (Remove future blocks hiding history), 4 (import overwriting), 8 (inconsistent tasks allowed), 5 (next week's slot showing --:--) and 6 (Calendar and Notes not updating live).
 
 | #   | Problem                                                                                                                                                                                                                                              |
 | --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 6   | **Calendar and Notes don't update live** from other devices.                                                                                                                                                                                         |
 | 7   | **The calendar file is inaccurate.** Series never end (even for done tasks); UTC times make weekly events shift an hour across daylight-saving changes; the on-screen text says "this week + the next 4" but earlier days of this week are left out. |
 | 9   | **After 23:00 the schedule picker opens with an error**, because the suggested end time is past midnight.                                                                                                                                            |
 | 10  | **The installed app's theme colour** is still the old indigo (`app/manifest.ts`).                                                                                                                                                                    |

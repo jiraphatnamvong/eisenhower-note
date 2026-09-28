@@ -124,10 +124,10 @@ one, and throws on error.
   re-fetched when the window regains focus after that.
 - **Writes are optimistic:** the cache changes first, rolls back if the
   request fails, and is re-fetched when it settles.
-- **Live sync:** `useTasksRealtime` listens for row changes on tasks, blocks
-  and check-offs and invalidates the matching keys, so another device's
-  change shows within a second or two. It runs on the Matrix, Triage and
-  Dashboard only (see SPEC problem 6).
+- **Live sync:** `useRealtimeSync` listens for row changes on tasks, blocks,
+  check-offs and notes and invalidates the matching keys, so another
+  device's change shows within a second or two. It's mounted once in the app
+  shell, and on `/triage` (which has no shell).
 
 ---
 

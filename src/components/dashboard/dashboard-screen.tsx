@@ -6,7 +6,6 @@ import { useMemo } from "react";
 import { expandBlocks } from "@/lib/calendar";
 import { useBlocks } from "@/lib/hooks/use-blocks";
 import { useTasks } from "@/lib/hooks/use-tasks";
-import { useTasksRealtime } from "@/lib/hooks/use-tasks-realtime";
 import { isRoutine } from "@/lib/routines";
 
 import { DeadlineRail } from "./deadline-rail";
@@ -16,8 +15,6 @@ import { TodayBoard } from "./today-board";
 /** Dashboard (/dashboard) — the end-of-day check: a deadline rail from what
  *  slipped to the week ahead, today's timeboxes and routines beside it. */
 export function DashboardScreen() {
-  useTasksRealtime();
-
   const now = new Date();
   const todayStr = format(now, "yyyy-MM-dd");
   const weekStart = startOfWeek(now, { weekStartsOn: 1 });

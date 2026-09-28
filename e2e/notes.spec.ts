@@ -37,6 +37,36 @@ test.describe("notes", () => {
     await expect(page.getByText(/No notes yet/)).toBeVisible();
   });
 
+  test("a note made on another device appears without reloading", async ({
+    page,
+  }) => {
+    await signInAndWipe(page);
+    // A second tab stands in for another device on the same account. Like a
+    // real second device, it's already listening before anything changes.
+    const other = await page.context().newPage();
+    const socket = other.waitForEvent("websocket");
+    await other.goto("/notes");
+    await expect(other.getByText(/No notes yet/)).toBeVisible();
+    await (
+      await socket
+    ).waitForEvent("framereceived", {
+      predicate: (frame) =>
+        String(frame.payload).includes("Subscribed to PostgreSQL"),
+      timeout: 15_000,
+    });
+
+    await page.goto("/notes");
+    await page.getByRole("button", { name: "New note" }).first().click();
+    await page.getByLabel("Note title").fill("From my phone");
+    await expect(page.getByText("Saved")).toBeVisible({ timeout: 10_000 });
+
+    // Live sync, no reload: the empty state gives way to the new note.
+    await expect(other.getByText(/No notes yet/)).toHaveCount(0, {
+      timeout: 10_000,
+    });
+    await other.close();
+  });
+
   test("palette search finds notes (FR-N3)", async ({ page }) => {
     await signInAndWipe(page);
     await page.goto("/notes");
