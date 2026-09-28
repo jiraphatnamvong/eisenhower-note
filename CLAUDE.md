@@ -14,7 +14,8 @@ a user can do, update `docs/SPEC.md` in the same commit. Code comments tagged
 ## Commands
 
 - `npm run dev` — dev server (http://localhost:3000)
-- `npm run test` — Vitest unit tests (`src/**/*.test.ts(x)`)
+- `npm run test` — Vitest: unit tests (`src/**/*.test.ts(x)`) and database
+  tests (`supabase/tests/`, every migration run on in-process PGlite)
 - `npm run lint` · `npx tsc --noEmit -p .` — lint and typecheck
 - `CI=1 npx playwright test` — full e2e on a **production build** (needs port
   3000 free; stop the dev server first). Without `CI=1` it reuses a running
