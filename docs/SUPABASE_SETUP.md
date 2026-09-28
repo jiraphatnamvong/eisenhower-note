@@ -29,8 +29,17 @@ strip.
 
 ## 3. Create the database
 
-Run the migrations **in order**, either pasted into **SQL Editor** or with the
-Supabase CLI (`supabase db push`):
+Run the migrations **in order**, in one of three ways:
+
+- **Dev project: `npm run db:migrate:dev`.** Add the project's connection
+  string to `.env.local` as `DEV_DATABASE_URL`, using **Connect → Session
+  pooler** (IPv4; the "direct" address is IPv6-only and doesn't work from
+  WSL). The script applies only what's missing, records it in
+  `supabase_migrations.schema_migrations`, runs each file in a transaction,
+  and refuses to run against production or a URL for a different project
+  than `NEXT_PUBLIC_SUPABASE_URL`. `-- --list` shows what's pending.
+- Pasted into **SQL Editor**, one file at a time.
+- The Supabase CLI (`supabase db push`), if installed.
 
 1. `supabase/migrations/0001_init.sql`: tasks, blocks, tags, RLS, realtime
 2. `supabase/migrations/0002_routines.sql`: routines + check-offs
