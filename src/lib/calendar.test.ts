@@ -5,6 +5,7 @@ import type { Block } from "@/lib/data";
 import {
   blockGeometry,
   blockTimeRange,
+  defaultScheduleSlot,
   expandBlocks,
   scheduledLabel,
   snapToInterval,
@@ -296,5 +297,42 @@ describe("blockTimeRange", () => {
         new Date("2026-09-07T10:30:00"),
       ),
     ).toBe("9:00–10:30");
+  });
+});
+
+describe("defaultScheduleSlot", () => {
+  const at = (iso: string) => new Date(iso);
+  const hm = (d: Date) =>
+    `${d.getDate()} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+
+  it("suggests the next half hour, lasting the estimate", () => {
+    const { start, end } = defaultScheduleSlot(at("2026-09-28T10:07:00"), 90);
+    expect([hm(start), hm(end)]).toEqual(["28 10:30", "28 12:00"]);
+  });
+
+  it("keeps a time that's already on the half hour, and defaults to an hour", () => {
+    const { start, end } = defaultScheduleSlot(at("2026-09-28T10:30:00"), null);
+    expect([hm(start), hm(end)]).toEqual(["28 10:30", "28 11:30"]);
+  });
+
+  it("moves to tomorrow 09:00 when the slot would run past midnight", () => {
+    // Regression: after 23:00 the picker opened with an end before its start.
+    const { start, end } = defaultScheduleSlot(at("2026-09-28T23:10:00"), null);
+    expect([hm(start), hm(end)]).toEqual(["29 09:00", "29 10:00"]);
+  });
+
+  it("also when a long estimate would cross midnight", () => {
+    const { start, end } = defaultScheduleSlot(at("2026-09-28T21:40:00"), 180);
+    expect([hm(start), hm(end)]).toEqual(["29 09:00", "29 12:00"]);
+  });
+
+  it("treats ending at exactly midnight as crossing it", () => {
+    const { start } = defaultScheduleSlot(at("2026-09-28T22:45:00"), 60);
+    expect(hm(start)).toBe("29 09:00");
+  });
+
+  it("allows a slot that ends just before midnight", () => {
+    const { start, end } = defaultScheduleSlot(at("2026-09-28T22:10:00"), 60);
+    expect([hm(start), hm(end)]).toEqual(["28 22:30", "28 23:30"]);
   });
 });

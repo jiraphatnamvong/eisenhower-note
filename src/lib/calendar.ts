@@ -27,8 +27,14 @@ export function snapToInterval(
   date: Date,
   intervalMin: number = SNAP_MINUTES,
 ): Date {
-  const ms = intervalMin * 60_000;
-  return new Date(Math.round(date.getTime() / ms) * ms);
+  // Round in local minutes of the day, not epoch time: in zones whose offset
+  // isn't a whole number of intervals (Nepal is +5:45) epoch rounding lands
+  // on :15 and :45.
+  const minutes =
+    date.getHours() * 60 + date.getMinutes() + date.getSeconds() / 60;
+  const snapped = startOfDay(date);
+  snapped.setHours(0, Math.round(minutes / intervalMin) * intervalMin);
+  return snapped;
 }
 
 /** Vertical position of a block inside the time axis, clamped into view. */
@@ -305,6 +311,33 @@ export function scheduledLabels(
     labels.set(taskId, `${day} ${d.getHours()}:${minutes}`);
   }
   return labels;
+}
+
+/**
+ * The schedule picker's suggested slot: the next half hour (local time),
+ * lasting the task's estimate or an hour. A slot can't run past midnight, so
+ * when that one would, it suggests tomorrow at 09:00 instead.
+ */
+export function defaultScheduleSlot(
+  now: Date,
+  estMinutes: number | null,
+): { start: Date; end: Date } {
+  const length = (estMinutes ?? 60) * 60_000;
+  // Round up to the next :00 or :30 in local time (a time already on one
+  // stays put).
+  const start = new Date(now);
+  start.setSeconds(0, 0);
+  if (start < now || start.getMinutes() % 30 !== 0) {
+    start.setMinutes(Math.floor(start.getMinutes() / 30) * 30 + 30);
+  }
+  const end = new Date(start.getTime() + length);
+  // The picker has one date field, so the slot must end on the same day
+  // (which also rules out ending at exactly midnight).
+  if (isSameDay(start, end)) return { start, end };
+
+  const tomorrow = addDays(startOfDay(now), 1);
+  tomorrow.setHours(9, 0, 0, 0);
+  return { start: tomorrow, end: new Date(tomorrow.getTime() + length) };
 }
 
 /** A task's deadline (`yyyy-MM-dd`) as local midnight. */

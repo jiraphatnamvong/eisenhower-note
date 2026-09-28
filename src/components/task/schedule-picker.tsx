@@ -21,6 +21,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
+import { defaultScheduleSlot } from "@/lib/calendar";
 import type { Recurrence } from "@/lib/data";
 import { useScheduleTask } from "@/lib/hooks/use-blocks";
 import { useTasks } from "@/lib/hooks/use-tasks";
@@ -72,17 +73,13 @@ function PickerForm({
   const router = useRouter();
   const scheduleTask = useScheduleTask();
 
-  const now = new Date();
-  const nextHalfHour = new Date(
-    Math.ceil(now.getTime() / (30 * 60_000)) * (30 * 60_000),
+  // Computed once, when the picker opens.
+  const [suggested] = useState(() =>
+    defaultScheduleSlot(new Date(), estMinutes),
   );
-  const defaultEnd = new Date(
-    nextHalfHour.getTime() + (estMinutes ?? 60) * 60_000,
-  );
-
-  const [date, setDate] = useState(format(nextHalfHour, "yyyy-MM-dd"));
-  const [time, setTime] = useState(format(nextHalfHour, "HH:mm"));
-  const [endTime, setEndTime] = useState(format(defaultEnd, "HH:mm"));
+  const [date, setDate] = useState(format(suggested.start, "yyyy-MM-dd"));
+  const [time, setTime] = useState(format(suggested.start, "HH:mm"));
+  const [endTime, setEndTime] = useState(format(suggested.end, "HH:mm"));
   const [recurrence, setRecurrence] = useState<Recurrence>(defaultRecurrence);
 
   const start = new Date(`${date}T${time}:00`);

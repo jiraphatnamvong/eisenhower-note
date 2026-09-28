@@ -186,7 +186,8 @@ picker suggests the routine's cadence, but you can pick another.
 - Open the **schedule picker** from a task's time cell on the Matrix page and
   choose **date**, **start**, **end** and **repeats** (does not repeat /
   daily / weekly). It suggests the next half hour, and an end time based on
-  the task's estimate (or 1 hour).
+  the task's estimate (or 1 hour); if that slot would run past midnight, it
+  suggests tomorrow at 09:00 instead.
 - Give one task **as many slots as you like**.
 - **Remove** a slot with ✕ on the calendar or in the task sheet. Removing a
   repeating slot asks first and removes the **whole series**, past
@@ -352,9 +353,8 @@ On the Dashboard's **Export & backup** row. Files are named
 
 Things that work incorrectly today, most serious first. The fixes are in
 [`OVERHAUL_PLAN.md`](OVERHAUL_PLAN.md). Numbers stay fixed so the plan can
-refer to them. Fixed so far: 1 (archived tasks vanishing), 2 (series ends guessed from the last edit), 3 (Remove future blocks hiding history), 4 (import overwriting), 8 (inconsistent tasks allowed), 5 (next week's slot showing --:--), 6 (Calendar, Notes not updating live) and 7 (inaccurate calendar file).
+refer to them. Fixed so far: 1 (archived tasks vanishing), 2 (series ends guessed from the last edit), 3 (Remove future blocks hiding history), 4 (import overwriting), 8 (inconsistent tasks allowed), 5 (next week's slot showing --:--), 6 (Calendar, Notes not updating live), 7 (inaccurate calendar file) and 9 (picker opening with an error after 23:00).
 
-| #   | Problem                                                                                                   |
-| --- | --------------------------------------------------------------------------------------------------------- |
-| 9   | **After 23:00 the schedule picker opens with an error**, because the suggested end time is past midnight. |
-| 10  | **The installed app's theme colour** is still the old indigo (`app/manifest.ts`).                         |
+| #   | Problem                                                                           |
+| --- | --------------------------------------------------------------------------------- |
+| 10  | **The installed app's theme colour** is still the old indigo (`app/manifest.ts`). |
