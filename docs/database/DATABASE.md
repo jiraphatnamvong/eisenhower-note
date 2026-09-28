@@ -5,13 +5,13 @@ for, its columns and rules, sample rows, and the queries the app runs against
 it. Every SQL example here was run against [`schema.sql`](schema.sql), and the
 results shown are the real output.
 
-| File                        | What it is                                                                      |
-| --------------------------- | ------------------------------------------------------------------------------- |
-| [`../SPEC.md`](../SPEC.md)  | What the app _does_ with these tables, what it can't do, and its known problems |
-| [`schema.sql`](schema.sql)  | The whole database in one commented script (migrations 0001–0006 combined)      |
-| `supabase/migrations/*.sql` | The **source of truth**: what actually ran on the real project, in order        |
-| `src/lib/data/*.ts`         | The only app code that reads or writes the database                             |
-| `src/lib/data/types.ts`     | TypeScript shapes that mirror each table                                        |
+| File                        | What it is                                                                 |
+| --------------------------- | -------------------------------------------------------------------------- |
+| [`../SPEC.md`](../SPEC.md)  | What the app _does_ with these tables, and what it can't do                |
+| [`schema.sql`](schema.sql)  | The whole database in one commented script (migrations 0001–0006 combined) |
+| `supabase/migrations/*.sql` | The **source of truth**: what actually ran on the real project, in order   |
+| `src/lib/data/*.ts`         | The only app code that reads or writes the database                        |
+| `src/lib/data/types.ts`     | TypeScript shapes that mirror each table                                   |
 
 > **Don't run `schema.sql` or the examples on the real project.** Use a new,
 > empty Supabase project, or plain Postgres (see
@@ -688,8 +688,8 @@ where b.task_id = 'a0000000-0000-0000-0000-000000000004';
   moment.
 - `task_changed_since`: the task changed after its series ended, and the end
   didn't move. (Before `repeat_until` existed, the app ended a series at the
-  task's `updated_at`, so an edit like this brought occurrences back. That was
-  SPEC known problem 2.)
+  task's `updated_at`, so an edit like this brought occurrences back; fixed in
+  v1.2.)
 
 ---
 
@@ -908,9 +908,8 @@ easier to read.
 
 ## 14. Known weaknesses and how to fix them
 
-The schema is solid for a single-user app. Gaps in the app's _behaviour_ are
-listed in [SPEC known problems](../SPEC.md#12-known-problems) (none at the
-moment), and planned changes in [`OVERHAUL_PLAN.md`](../OVERHAUL_PLAN.md).
+The schema is solid for a single-user app. What the app does with it, and what
+it can't do, is in [`SPEC.md`](../SPEC.md).
 
 ### Fixed in migration 0005
 

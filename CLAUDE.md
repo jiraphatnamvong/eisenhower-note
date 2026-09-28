@@ -4,8 +4,8 @@
 
 Eisenhower matrix + calendar in one app: sort tasks by urgency × importance,
 then commit them to a time slot. Single user, web (desktop + phone).
-Product context: `PRODUCT.md`. What the app can and can't do today, and its
-known problems: `docs/SPEC.md`. Planned changes: `docs/OVERHAUL_PLAN.md`.
+Product context: `PRODUCT.md`. What the app can and can't do today:
+`docs/SPEC.md`.
 Behaviour is pinned by the Playwright suite in `e2e/` — UI changes must not
 change behaviour or the accessible names those tests use. If you change what
 a user can do, update `docs/SPEC.md` in the same commit. Don't use the
@@ -21,8 +21,8 @@ migrations 0001–0004 (see `docs/HISTORY.md`).
 - `npm run db:migrate:dev` — apply pending migrations to the **dev** Supabase
   project (`DEV_DATABASE_URL`); refuses to touch production.
   `npm run db:migrate:prod` is for the owner to run in a terminal (typed
-  confirmation); never run it for them. Release steps: `docs/OVERHAUL_PLAN.md`
-  step 5
+  confirmation); never run it for them. Release steps:
+  `docs/RELEASING.md`
 - `CI=1 npx playwright test` — full e2e on a **production build** (needs port
   3000 free; stop the dev server first). Without `CI=1` it reuses a running
   dev server, which is fine for a single spec file.
@@ -32,7 +32,7 @@ migrations 0001–0004 (see `docs/HISTORY.md`).
 Map and "where do I change…" table: `docs/PROJECT_STRUCTURE.md`. In short:
 routes in `src/app/` stay thin and render a `<Page>Screen` from
 `src/components/<page>/`; shared UI is in `components/{board,task,app-shell}`;
-non-UI code is in `src/lib/` (only `lib/data/` talks to Supabase; `lib/` never
+non-UI code is in `src/lib/` (only `lib/data/` reads and writes app data; `lib/` never
 imports from `components/`). `components/ui/` is shadcn-generated.
 
 ## Design system
@@ -67,4 +67,7 @@ for condensed uppercase labels, `max-sm:min-h-11` for 44px phone targets. UI wor
 ## Conventions
 
 - Conventional Commits (`feat(scope): …`, `fix: …`, `refactor: …`, `chore: …`).
+- Work on a branch. Ask the owner before pushing, opening or merging a pull
+  request, or deleting a branch on GitHub; production migrations are theirs
+  to run (`docs/RELEASING.md`).
 - Husky + lint-staged run Prettier and ESLint on commit.

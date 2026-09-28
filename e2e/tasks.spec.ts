@@ -129,6 +129,65 @@ test.describe("matrix", () => {
     ).toBeVisible();
   });
 
+  test("dragging into another quadrant makes room there before the drop", async ({
+    page,
+    isMobile,
+  }) => {
+    // Regression: rows in the target quadrant didn't move during the drag;
+    // the dragged card only appeared there once dropped.
+    test.skip(Boolean(isMobile), "mouse drag runs on the desktop viewport");
+    await signInAndWipe(page);
+    for (const title of ["Existing A", "Existing B"]) {
+      await addTask(page, title);
+      await card(page, title).click();
+      await page.getByRole("combobox", { name: "Quadrant" }).click();
+      await page.getByRole("option", { name: "2 · Schedule" }).click();
+      await page.getByRole("button", { name: "Save" }).click();
+      await expect(page.getByRole("dialog")).toHaveCount(0);
+    }
+    await addTask(page, "Newcomer");
+
+    const q2 = page.getByRole("region", { name: /Quadrant 2/ });
+    const inbox = page.getByRole("region", { name: /Inbox/ });
+    const rowOrder = (board: typeof q2) =>
+      board
+        .getByRole("button", { name: /^Drag "/ })
+        .evaluateAll((els) => els.map((el) => el.getAttribute("aria-label")));
+    await expect
+      .poll(() => rowOrder(q2))
+      .toEqual(['Drag "Existing A"', 'Drag "Existing B"']);
+
+    const handle = page.getByRole("button", { name: 'Drag "Newcomer"' });
+    const existingB = q2.getByRole("button", { name: 'Drag "Existing B"' });
+    const from = await handle.boundingBox();
+    const bBefore = await existingB.boundingBox();
+    if (!from || !bBefore) throw new Error("bounding boxes missing");
+
+    await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(
+      bBefore.x + bBefore.width / 2,
+      bBefore.y + bBefore.height / 2,
+      { steps: 15 },
+    );
+
+    // Still holding: Q2 already shows the newcomer, the row it's over has
+    // moved down to make room, and the inbox has let it go.
+    await expect
+      .poll(() => rowOrder(q2))
+      .toEqual(['Drag "Existing A"', 'Drag "Newcomer"', 'Drag "Existing B"']);
+    await expect
+      .poll(async () => (await existingB.boundingBox())?.y ?? 0)
+      .toBeGreaterThan(bBefore.y + 10);
+    await expect(inbox.getByRole("button", { name: /^Drag "/ })).toHaveCount(0);
+
+    await page.mouse.up();
+    await page.reload();
+    await expect
+      .poll(() => rowOrder(q2))
+      .toEqual(['Drag "Existing A"', 'Drag "Newcomer"', 'Drag "Existing B"']);
+  });
+
   test("keyboard drag: Space lifts, arrows choose a quadrant, Space drops", async ({
     page,
     isMobile,

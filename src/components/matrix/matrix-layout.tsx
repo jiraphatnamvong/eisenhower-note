@@ -1,7 +1,10 @@
 "use client";
 
 import { useTasks } from "@/lib/hooks/use-tasks";
+import { applyDragPreview } from "@/lib/ordering";
 import { isRoutine } from "@/lib/routines";
+
+import { useDragPreview } from "./drag-preview";
 
 import { QuadrantBoard } from "./quadrant-board";
 import { InboxBoard } from "./inbox-board";
@@ -12,8 +15,11 @@ import { BoardIndex } from "./board-index";
 // reorder within them.
 export function MatrixLayout() {
   const tasksQuery = useTasks();
+  const preview = useDragPreview();
 
-  const tasks = tasksQuery.data ?? [];
+  // During a drag into another board, draw the task where it would land so
+  // the other rows make room for it.
+  const tasks = applyDragPreview(tasksQuery.data ?? [], preview);
   // Sort by position so optimistic reorder patches show immediately (the
   // cached array order only refreshes on the next fetch).
   const active = tasks

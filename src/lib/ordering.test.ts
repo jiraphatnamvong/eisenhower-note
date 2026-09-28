@@ -2,7 +2,12 @@ import { describe, expect, it } from "vitest";
 
 import type { Task } from "@/lib/data/types";
 
-import { POSITION_GAP, computeDropPosition, positionBetween } from "./ordering";
+import {
+  POSITION_GAP,
+  applyDragPreview,
+  computeDropPosition,
+  positionBetween,
+} from "./ordering";
 
 function task(id: string, position: number): Task {
   return { id, position } as Task;
@@ -60,5 +65,41 @@ describe("computeDropPosition", () => {
 
   it("starts a fresh list in an empty quadrant", () => {
     expect(computeDropPosition([], "x", null)).toBe(POSITION_GAP);
+  });
+});
+
+describe("applyDragPreview", () => {
+  const tasks = [
+    { ...task("a", 1024), quadrant: 0 as const },
+    { ...task("b", 1024), quadrant: 2 as const },
+  ];
+
+  it("leaves tasks alone when nothing is being dragged", () => {
+    expect(applyDragPreview(tasks, null)).toBe(tasks);
+  });
+
+  it("shows the dragged task in its preview quadrant and position", () => {
+    const shown = applyDragPreview(tasks, {
+      taskId: "a",
+      quadrant: 2,
+      position: 512,
+    });
+    expect(shown.map((t) => [t.id, t.quadrant, t.position])).toEqual([
+      ["a", 2, 512],
+      ["b", 2, 1024],
+    ]);
+    // The cached tasks themselves are untouched.
+    expect(tasks[0].quadrant).toBe(0);
+  });
+
+  it("previews landing before the row it's over in another list", () => {
+    const target = [
+      { ...task("b", 1024), quadrant: 2 as const },
+      { ...task("c", 2048), quadrant: 2 as const },
+    ];
+    // The dragged row isn't in the target list yet: it goes before "c".
+    expect(computeDropPosition(target, "a", "c")).toBe(1536);
+    // Over the list itself (no row): at the end.
+    expect(computeDropPosition(target, "a", null)).toBe(3072);
   });
 });

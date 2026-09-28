@@ -29,6 +29,10 @@ src/
 │   ├── actions/auth.ts       Server actions (sign in/up/out, password reset)
 │   ├── globals.css           Design tokens (CSS variables) + global styles
 │   ├── manifest.ts           PWA manifest
+│   ├── icon.svg · apple-icon.png · favicon.ico   app icons (scripts/generate-icons.mjs)
+│   ├── opengraph-image.png · twitter-image.png   link-preview image (+ .alt.txt), same script
+│   ├── robots.ts · sitemap.ts   search engines: only the sign-in pages are public
+│   ├── providers.tsx         TanStack Query, theme and toast providers
 │   └── layout.tsx            Fonts, <html>, providers
 ├── proxy.ts                  Refreshes the Supabase session on every request (Next 16's middleware)
 │
@@ -48,14 +52,15 @@ src/
 │   │   └── now-rule.tsx        the ink NOW mark (timetable line, dashboard divider)
 │   ├── task/                 Task UI that opens from any page
 │   │   ├── task-row.tsx        one task row: check · time · title · drag handle
-│   │   ├── task-row-data.tsx   this week's blocks + check-offs, loaded once for all rows
+│   │   ├── task-row-data.tsx   upcoming blocks (from this Monday on) + this week's check-offs, loaded once for all rows
 │   │   ├── time-cell.tsx       the yellow slot / dashed --:-- cell
 │   │   ├── check-cell.tsx      the 44px checkbox cell
 │   │   ├── task-sheet.tsx      edit panel (slide-over)
 │   │   ├── schedule-picker.tsx set start/end time (timeboxing)
 │   │   └── markdown-view.tsx   sanitised markdown with clickable checklists
 │   ├── matrix/               /  — inbox, four quadrant boards, routines
-│   │   ├── matrix-screen.tsx   drag-and-drop context + drop rules
+│   │   ├── matrix-screen.tsx   drag-and-drop context, drop rules, cross-board preview
+│   │   ├── drag-preview.ts     where a card dragged into another board is drawn
 │   │   ├── matrix-layout.tsx   page layout (columns, order on phones)
 │   │   ├── inbox-board.tsx · quadrant-board.tsx · routines-board.tsx
 │   │   ├── quick-add.tsx       the "Add a task…" field
@@ -82,33 +87,59 @@ src/
 │   └── ui/                   shadcn/ui primitives (generated; keep edits minimal)
 │
 └── lib/                      No page UI here
-    ├── data/                 The ONLY code that talks to Supabase
+    ├── data/                 The only code that reads and writes app data
     ├── hooks/                TanStack Query hooks over lib/data + small React hooks
+    │                         (use-realtime-sync.ts: live sync, mounted in the app shell)
     ├── supabase/             Client/server Supabase setup
     ├── auth/                 resolveAuth() for route guards
     ├── store/ui.ts           Zustand UI state (open sheet, calendar view, palette)
+    ├── site.ts               The site's address, name and description (metadata, robots, sitemap)
     ├── quadrants.ts          Quadrant names, hints, and per-quadrant classes
     ├── format.ts             Deadlines, estimates, durations as text
     ├── calendar.ts           Blocks (expand, lanes, geometry) and deadlines (isDueOn, isOverdue)
-    ├── routines.ts · triage.ts · ordering.ts · markdown.ts · export.ts
+    ├── series.ts             Ending and resuming repeating slots (Remove future blocks, Resume)
+    ├── ordering.ts           Drag order (fractional positions) and the drag preview
+    ├── routines.ts · triage.ts · markdown.ts · export.ts · utils.ts (cn)
     └── dnd/                  Keyboard movement for drag-and-drop
+```
+
+Outside `src/`:
+
+```
+supabase/
+├── migrations/               0001…0006, the database's source of truth (applied in order)
+└── tests/                    Every migration run on in-process PGlite: constraints, triggers, RLS
+scripts/
+├── migrate.mjs               npm run db:migrate:dev / :prod
+├── migration-probes.mts      "is this migration already in the database?" checks
+└── generate-icons.mjs        App icons from the brand mark
+e2e/                          Playwright suite (fixtures.ts: accounts, sign-in, wipe)
+docs/                         SPEC, ARCHITECTURE, this file, RELEASING, HISTORY, database/, …
+public/                       Service worker (installability) and the PWA icons
+prototype/                    Pre-implementation mockups from v1.0 (not maintained)
+.env.example                  Dev and production settings, explained
 ```
 
 ## Where do I change…
 
-| I want to…                                | Go to                                                                                                  |
-| ----------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| Add a page                                | `src/app/(app)/<name>/page.tsx` + `components/<name>/<name>-screen.tsx`, then `app-shell/nav-items.ts` |
-| Change a color, font, radius              | `src/app/globals.css` (tokens) — and record it in `DESIGN.md`                                          |
-| Change a quadrant's name, hint, or colors | `src/lib/quadrants.ts` (+ the `--qN` / `--color-qN-wash` tokens in `globals.css`)                      |
-| Change how a task row looks               | `components/task/task-row.tsx` (time cell: `time-cell.tsx`)                                            |
-| Change the task edit panel                | `components/task/task-sheet.tsx`                                                                       |
-| Change how scheduling works               | `components/task/schedule-picker.tsx` + `lib/hooks/use-blocks.ts`                                      |
-| Change drag-and-drop rules                | `components/matrix/matrix-screen.tsx` (drop), `drag-collision.ts` (targeting), `lib/dnd/` (keyboard)   |
-| Change date/duration wording              | `src/lib/format.ts`                                                                                    |
-| Add a field to tasks/notes                | `supabase/migrations/` → `lib/data/types.ts` → `lib/data/<table>.ts` → hooks → UI                      |
-| Add a palette action                      | `components/command-palette/command-palette.tsx`                                                       |
-| Change the header or phone tab bar        | `components/app-shell/`                                                                                |
+| I want to…                                | Go to                                                                                                                                                    |
+| ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Add a page                                | `src/app/(app)/<name>/page.tsx` + `components/<name>/<name>-screen.tsx`, then `app-shell/nav-items.ts`                                                   |
+| Change a color, font, radius              | `src/app/globals.css` (tokens) — and record it in `DESIGN.md`                                                                                            |
+| Change a quadrant's name, hint, or colors | `src/lib/quadrants.ts` (+ the `--qN` / `--color-qN-wash` tokens in `globals.css`)                                                                        |
+| Change how a task row looks               | `components/task/task-row.tsx` (time cell: `time-cell.tsx`)                                                                                              |
+| Change the task edit panel                | `components/task/task-sheet.tsx`                                                                                                                         |
+| Change how scheduling works               | `components/task/schedule-picker.tsx` + `lib/hooks/use-blocks.ts`                                                                                        |
+| Change drag-and-drop rules                | `components/matrix/matrix-screen.tsx` (drop, preview), `drag-collision.ts` (targeting), `lib/dnd/` (keyboard)                                            |
+| Change date/duration wording              | `src/lib/format.ts`                                                                                                                                      |
+| Add a field to tasks/notes                | new `supabase/migrations/000N_….sql` + a test in `supabase/tests/` → `npm run db:migrate:dev` → `lib/data/types.ts` → `lib/data/<table>.ts` → hooks → UI |
+| Change how repeating slots end or resume  | `src/lib/series.ts` (+ the end-series trigger: function in 0005, trigger as recreated in 0006)                                                           |
+| Change live sync                          | `src/lib/hooks/use-realtime-sync.ts`                                                                                                                     |
+| Change the app icons or share image       | `scripts/generate-icons.mjs` (then run it)                                                                                                               |
+| Change the site's name, description, URL  | `src/lib/site.ts` (used by `app/layout.tsx`, `robots.ts`, `sitemap.ts`)                                                                                  |
+| Release a version                         | `docs/RELEASING.md`                                                                                                                                      |
+| Add a palette action                      | `components/command-palette/command-palette.tsx`                                                                                                         |
+| Change the header or phone tab bar        | `components/app-shell/`                                                                                                                                  |
 
 ## Conventions
 
@@ -120,7 +151,10 @@ src/
   `task/`, `app-shell/`, or `lib/`.
 - **`lib/` never imports from `components/`.** Pure logic in `lib/` gets a
   `*.test.ts` next to it.
-- **Only `lib/data/` talks to Supabase.** UI reads through `lib/hooks/`.
+- **Only `lib/data/` reads and writes app data.** UI reads through
+  `lib/hooks/`. The two other places that talk to Supabase are sign-in
+  (`lib/auth/`, `app/actions/auth.ts`, `lib/supabase/`) and live sync
+  (`lib/hooks/use-realtime-sync.ts`).
 - **Styling:** Tailwind classes with the design tokens (`bg-band`,
   `text-signal`, `bg-q1`…). The rules for when to use which color are in
   `DESIGN.md` — e.g. signal yellow only means committed time.

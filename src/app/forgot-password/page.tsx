@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 
 import { ForgotPasswordScreen } from "@/components/auth/forgot-password-screen";
 
-export const metadata = { title: "Reset password — Eisenhower Note" };
+export const metadata = { title: "Reset password" };
 
 export default async function ForgotPasswordPage({
   searchParams,

@@ -1,9 +1,8 @@
 # Eisenhower Note — What It Does
 
-A description of the app **as it is today** (v1.2, released 2026-09-28). It is the only description of behaviour: if the code changes
+A description of the app **as it is today** (v1.3, released 2026-09-28). It is the only description of behaviour: if the code changes
 what a user can do, this file changes in the same commit.
 
-- What we're going to change next → [`OVERHAUL_PLAN.md`](OVERHAUL_PLAN.md)
 - How it's built → [`ARCHITECTURE.md`](ARCHITECTURE.md) · where the code is → [`PROJECT_STRUCTURE.md`](PROJECT_STRUCTURE.md)
 - What's in the database → [`database/DATABASE.md`](database/DATABASE.md)
 
@@ -38,8 +37,6 @@ what a user can do, this file changes in the same commit.
 - Work offline.
 - Sync with Google/Apple/Outlook calendars (export only).
 - Share anything with other people. Every account is private.
-
-**Known problems:** none at the moment (see [§12](#12-known-problems)).
 
 ---
 
@@ -97,8 +94,9 @@ what a user can do, this file changes in the same commit.
   started, a toast offers **Remove future blocks**. Slots are never removed
   without asking; past occurrences always stay on the calendar.
 - After **Reopen**, if the task's repeating slots ended when it was marked
-  done, a toast offers **Resume** to start them again from today at the same
-  time. The time in between stays empty.
+  done, a toast offers **Resume** to start them again at the same time of day (and
+  weekday, for weekly), from the next such slot on. The time in between
+  stays empty.
 
 ### Can't
 
@@ -131,7 +129,8 @@ changed" time (`updated_at`).
   items appear.
 - **Drag** a task onto a row of another board to move it there at that spot,
   onto a board's background to move it to the end, or within a board to
-  reorder. Works with a mouse, with touch (hold 200ms), and with the keyboard
+  reorder. While you drag, the board you're over makes room where the task
+  will land (Esc puts everything back). Works with a mouse, with touch (hold 200ms), and with the keyboard
   on the row's grip handle (Space to lift, ↑/↓ to reorder, ←/→ to change
   board, Space to drop).
 - Get a warning when **Q1 has more than 5** items: "Q1 has N tasks —
@@ -344,27 +343,3 @@ On the Dashboard's **Export & backup** row. Files are named
   connection returns. Nothing is stored for offline use.
 - Share tasks or collaborate. Each account sees only its own data (enforced
   by the database).
-
----
-
-## 12. Known problems
-
-None known. The ten problems listed when this file was written
-(2026-09-28) have been fixed; [`OVERHAUL_PLAN.md`](OVERHAUL_PLAN.md) refers
-to them by number:
-
-| #   | Was                                                               |
-| --- | ----------------------------------------------------------------- |
-| 1   | Archived tasks vanished for good                                  |
-| 2   | A done task's series ended at its "last changed" time             |
-| 3   | Remove future blocks hid past occurrences                         |
-| 4   | Import overwrote edits and wasn't all-or-nothing                  |
-| 5   | A task booked only for next week showed `--:--`                   |
-| 6   | Calendar and Notes didn't update live (live sync never delivered) |
-| 7   | The calendar file ignored series ends and shifted across DST      |
-| 8   | The database allowed inconsistent tasks                           |
-| 9   | After 23:00 the schedule picker opened with an error              |
-| 10  | The installed app still used the old indigo colour and "E" icon   |
-
-When something is found to work incorrectly, add it here with the next
-number.
