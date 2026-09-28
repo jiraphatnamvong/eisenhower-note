@@ -1,8 +1,7 @@
 # History
 
 How the app got to where it is. A record, not a plan: what the app does now
-is in [`SPEC.md`](SPEC.md), what's next is in
-[`OVERHAUL_PLAN.md`](OVERHAUL_PLAN.md).
+is in [`SPEC.md`](SPEC.md).
 
 ## Releases
 
@@ -20,16 +19,19 @@ Live at https://eisenhower-note.vercel.app (Vercel + Supabase). Tags `v1.0`,
 - **Fix:** dragging a card into another quadrant now makes room there while
   you drag (before, the target quadrant's cards stayed put and the card
   only appeared on drop). Esc puts everything back.
-- **Roadmap:** the weekly Q2 focus line (planned as Phase 3) was dropped;
-  Phase 2 (scheduling directly on the calendar) was postponed. See
-  `OVERHAUL_PLAN.md`.
+- **Roadmap retired:** the weekly Q2 focus line (planned as Phase 3) was
+  dropped and Phase 2 (scheduling directly on the calendar: click an empty
+  time to book it, drag slots to move or resize them, with undo) was
+  postponed. With nothing in progress, `OVERHAUL_PLAN.md` was removed; see
+  "Retired documents" below to read it.
 - **Docs:** every document brought up to date; the release checklist moved
   to its own `RELEASING.md`; `.env.example` lays out the dev and production
   settings.
 
 ## v1.2 (2026-09-28)
 
-Phase 1 of `OVERHAUL_PLAN.md`: every known problem in `SPEC.md` fixed.
+The "trust and a simpler model" overhaul (Phase 1 of the roadmap then in
+`OVERHAUL_PLAN.md`): all ten problems then listed in `SPEC.md` fixed.
 
 - **Data you can trust:** a repeating slot stops at a stored end date when
   its task is marked done (editing it later no longer brings occurrences
@@ -106,7 +108,13 @@ carry them. To look one up:
 git show v1.1:docs/REQUIREMENTS.md        # FR-*, NFR-*, US-*, decisions D1–D13
 git show v1.1:docs/ARCHITECTURE.md        # ADR-001…004, wireframes
 git show v1.1:docs/IMPLEMENTATION_PLAN.md # milestone plan
+git show v1.2:docs/OVERHAUL_PLAN.md       # the overhaul plan as released (steps 0–5 in detail)
+# its last version (postponed Phase 2 design, not-planned list, decisions):
+git show "$(git rev-list -n 1 HEAD -- docs/OVERHAUL_PLAN.md)^:docs/OVERHAUL_PLAN.md"
 ```
+
+The migrations 0005 and 0006 mention `OVERHAUL_PLAN.md` in their comments;
+the commands above show what they refer to.
 
 ## Environment notes
 

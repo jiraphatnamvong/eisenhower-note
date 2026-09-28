@@ -111,7 +111,7 @@ scripts/
 ├── migration-probes.mts      "is this migration already in the database?" checks
 └── generate-icons.mjs        App icons from the brand mark
 e2e/                          Playwright suite (fixtures.ts: accounts, sign-in, wipe)
-docs/                         SPEC, OVERHAUL_PLAN, ARCHITECTURE, this file, database/, …
+docs/                         SPEC, ARCHITECTURE, this file, RELEASING, HISTORY, database/, …
 public/                       Service worker (installability) and the PWA icons
 prototype/                    Pre-implementation mockups from v1.0 (not maintained)
 .env.example                  Dev and production settings, explained

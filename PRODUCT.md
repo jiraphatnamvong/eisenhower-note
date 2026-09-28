@@ -36,7 +36,7 @@ None binding (confirmed 2026-09-18): the name "Eisenhower Note", the current Dep
 
 ## Evidence on Hand
 
-`docs/SPEC.md` (what the app can and can't do, known problems), `docs/OVERHAUL_PLAN.md` (what's planned, postponed or ruled out), `docs/ARCHITECTURE.md` (architecture), root `DESIGN.md` (visual design system), `prototype/` (early static mockups), e2e suite as behavioral spec. No user testimonials, metrics, or external proof exist — future work must not fabricate any.
+`docs/SPEC.md` (what the app can and can't do), `docs/HISTORY.md` (what changed when, and what was dropped or postponed), `docs/ARCHITECTURE.md` (architecture), root `DESIGN.md` (visual design system), `prototype/` (early static mockups), e2e suite as behavioral spec. No user testimonials, metrics, or external proof exist — future work must not fabricate any.
 
 ## Product Principles
 

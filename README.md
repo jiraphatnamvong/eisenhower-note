@@ -73,7 +73,6 @@ scripts in `scripts/`. Full map and a "where do I change…" table:
 | Question                                | Read                                                                                                |
 | --------------------------------------- | --------------------------------------------------------------------------------------------------- |
 | What can the app do, and what can't it? | [`docs/SPEC.md`](docs/SPEC.md)                                                                      |
-| What's planned, postponed or ruled out? | [`docs/OVERHAUL_PLAN.md`](docs/OVERHAUL_PLAN.md)                                                    |
 | How is it built?                        | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)                                                      |
 | Where is the code for X?                | [`docs/PROJECT_STRUCTURE.md`](docs/PROJECT_STRUCTURE.md)                                            |
 | What's in the database?                 | [`docs/database/DATABASE.md`](docs/database/DATABASE.md) + [`schema.sql`](docs/database/schema.sql) |

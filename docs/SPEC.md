@@ -3,7 +3,6 @@
 A description of the app **as it is today** (v1.2, released 2026-09-28). It is the only description of behaviour: if the code changes
 what a user can do, this file changes in the same commit.
 
-- What we're going to change next → [`OVERHAUL_PLAN.md`](OVERHAUL_PLAN.md)
 - How it's built → [`ARCHITECTURE.md`](ARCHITECTURE.md) · where the code is → [`PROJECT_STRUCTURE.md`](PROJECT_STRUCTURE.md)
 - What's in the database → [`database/DATABASE.md`](database/DATABASE.md)
 
@@ -38,8 +37,6 @@ what a user can do, this file changes in the same commit.
 - Work offline.
 - Sync with Google/Apple/Outlook calendars (export only).
 - Share anything with other people. Every account is private.
-
-**Known problems:** none at the moment (see [§12](#12-known-problems)).
 
 ---
 
@@ -346,27 +343,3 @@ On the Dashboard's **Export & backup** row. Files are named
   connection returns. Nothing is stored for offline use.
 - Share tasks or collaborate. Each account sees only its own data (enforced
   by the database).
-
----
-
-## 12. Known problems
-
-None known. The ten problems listed when this file was written
-(2026-09-28) have been fixed; [`OVERHAUL_PLAN.md`](OVERHAUL_PLAN.md) refers
-to them by number:
-
-| #   | Was                                                               |
-| --- | ----------------------------------------------------------------- |
-| 1   | Archived tasks vanished for good                                  |
-| 2   | A done task's series ended at its "last changed" time             |
-| 3   | Remove future blocks hid past occurrences                         |
-| 4   | Import overwrote edits and wasn't all-or-nothing                  |
-| 5   | A task booked only for next week showed `--:--`                   |
-| 6   | Calendar and Notes didn't update live (live sync never delivered) |
-| 7   | The calendar file ignored series ends and shifted across DST      |
-| 8   | The database allowed inconsistent tasks                           |
-| 9   | After 23:00 the schedule picker opened with an error              |
-| 10  | The installed app still used the old indigo colour and "E" icon   |
-
-When something is found to work incorrectly, add it here with the next
-number.

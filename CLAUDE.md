@@ -4,8 +4,8 @@
 
 Eisenhower matrix + calendar in one app: sort tasks by urgency × importance,
 then commit them to a time slot. Single user, web (desktop + phone).
-Product context: `PRODUCT.md`. What the app can and can't do today, and its
-known problems: `docs/SPEC.md`. Roadmap (Phase 2 postponed): `docs/OVERHAUL_PLAN.md`.
+Product context: `PRODUCT.md`. What the app can and can't do today:
+`docs/SPEC.md`.
 Behaviour is pinned by the Playwright suite in `e2e/` — UI changes must not
 change behaviour or the accessible names those tests use. If you change what
 a user can do, update `docs/SPEC.md` in the same commit. Don't use the
