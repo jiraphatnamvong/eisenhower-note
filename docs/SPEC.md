@@ -1,6 +1,6 @@
 # Eisenhower Note — What It Does
 
-A description of the app **as it is today** (v1.3, released 2026-09-28). It is the only description of behaviour: if the code changes
+A description of the app **as it is today** (v1.4, released 2026-10-11). It is the only description of behaviour: if the code changes
 what a user can do, this file changes in the same commit.
 
 - How it's built → [`ARCHITECTURE.md`](ARCHITECTURE.md) · where the code is → [`PROJECT_STRUCTURE.md`](PROJECT_STRUCTURE.md)
@@ -332,6 +332,11 @@ On the Dashboard's **Export & backup** row. Files are named
   checked automatically (axe, WCAG 2.1 AA).
 - **Sync between devices**: on every signed-in page, changes from another
   device appear within seconds.
+- **See what is still loading**: while a page's data loads, its boards keep
+  their layout with placeholder rows, and empty messages ("Inbox zero",
+  "No timeboxes", "Nothing due this week") appear only once the data is
+  known to be empty. If loading fails with nothing to show, the Matrix,
+  Notes and Triage say so with a Retry.
 - **Light / dark theme**, following the system by default; toggle in the
   header or palette.
 - **Install** it as an app (PWA).
