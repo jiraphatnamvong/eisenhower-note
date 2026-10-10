@@ -72,9 +72,11 @@ test.describe("dashboard (status radar)", () => {
     await page.getByRole("button", { name: "Save" }).click();
     await expect(page.getByRole("dialog")).toHaveCount(0);
 
-    // A block scheduled today.
+    // A block scheduled today. Pass the date: after ~23:00 the picker's
+    // default slot moves to tomorrow.
     await addTask(page, "Deep work block");
     await scheduleViaPicker(page, "Deep work block", {
+      date: localDate(0),
       start: "10:00",
       end: "11:00",
     });
