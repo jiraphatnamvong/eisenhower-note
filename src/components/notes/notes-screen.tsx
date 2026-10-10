@@ -6,6 +6,7 @@ import { useState } from "react";
 
 import { BoardBand } from "@/components/board/board";
 import { OutlinedPlate } from "@/components/board/plate";
+import { LoadingStatus, SkeletonBar } from "@/components/board/skeleton";
 import { useCreateNote, useNotes } from "@/lib/hooks/use-notes";
 
 import { NoteEditor } from "./note-editor";
@@ -17,7 +18,8 @@ import { NoteEditor } from "./note-editor";
  * falling back to the most recently edited note.
  */
 export function NotesScreen() {
-  const { data: notes } = useNotes();
+  const notesQuery = useNotes();
+  const notes = notesQuery.data;
   const createNote = useCreateNote();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -47,11 +49,20 @@ export function NotesScreen() {
     // One page scroll: the board grows with its note instead of scrolling
     // inside itself.
     <div className="relative flex min-h-0 flex-1 flex-col overflow-y-auto p-3 sm:p-5">
+      <LoadingStatus loading={notesQuery.isPending}>
+        Loading notes…
+      </LoadingStatus>
       <section
         aria-label="Notes"
+        aria-busy={notesQuery.isPending || undefined}
         className="bg-card mx-auto flex w-full max-w-4xl flex-[1_0_auto] flex-col overflow-hidden rounded-[4px] border"
       >
-        {notes && notes.length === 0 ? (
+        {notesQuery.isError ? (
+          <NotesError
+            message={notesQuery.error.message}
+            onRetry={() => notesQuery.refetch()}
+          />
+        ) : notes && notes.length === 0 ? (
           <EmptyNotes onNew={newNote} pending={createNote.isPending} />
         ) : selected ? (
           <NoteEditor
@@ -65,10 +76,72 @@ export function NotesScreen() {
             onDeleted={() => open(null)}
           />
         ) : (
-          <p className="text-muted-foreground m-auto text-sm">Loading notes…</p>
+          <NotesSkeleton />
         )}
       </section>
     </div>
+  );
+}
+
+const NOTES_PLATE = (
+  <OutlinedPlate>
+    <StickyNoteIcon className="size-4" />
+  </OutlinedPlate>
+);
+
+/** The writing board's shape (band, title, a few lines) while notes load. */
+function NotesSkeleton() {
+  return (
+    <>
+      <div className="bg-band text-band-foreground flex min-h-12 items-center gap-3 px-2 sm:px-3">
+        {NOTES_PLATE}
+        <SkeletonBar onBand className="h-3.5 w-32" />
+        <SkeletonBar onBand className="ml-auto h-3 w-10" />
+      </div>
+      <div
+        aria-hidden
+        className="flex flex-1 flex-col px-4 pt-5 pb-8 sm:px-10 sm:pt-8"
+      >
+        <div className="mx-auto flex w-full max-w-[72ch] flex-col">
+          <SkeletonBar className="h-7 w-1/2 sm:h-8" />
+          <div className="bg-border my-4 h-px" />
+          <div className="flex flex-col gap-3 pt-1">
+            {["w-full", "w-11/12", "w-4/5", "w-2/3"].map((w) => (
+              <SkeletonBar key={w} className={`h-3 ${w}`} />
+            ))}
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}
+
+function NotesError({
+  message,
+  onRetry,
+}: {
+  message: string;
+  onRetry: () => void;
+}) {
+  return (
+    <>
+      <BoardBand plate={NOTES_PLATE} title="Notes" titleAs="h2" />
+      <div
+        role="alert"
+        className="flex flex-1 flex-col items-center justify-center gap-4 px-6 py-16 text-center"
+      >
+        <p className="text-muted-foreground text-[15px]">
+          Couldn’t load notes: {message}
+        </p>
+        <button
+          type="button"
+          onClick={onRetry}
+          className="focus-visible:ring-ring min-h-11 rounded-sm text-sm font-semibold underline underline-offset-4 outline-none focus-visible:ring-2"
+        >
+          Retry
+        </button>
+      </div>
+    </>
   );
 }
 
@@ -81,16 +154,7 @@ function EmptyNotes({
 }) {
   return (
     <>
-      <BoardBand
-        plate={
-          <OutlinedPlate>
-            <StickyNoteIcon className="size-4" />
-          </OutlinedPlate>
-        }
-        title="Notes"
-        titleAs="h2"
-        count={0}
-      />
+      <BoardBand plate={NOTES_PLATE} title="Notes" titleAs="h2" count={0} />
       <div className="flex flex-1 flex-col items-center justify-center gap-4 px-6 py-16 text-center">
         <p className="text-muted-foreground text-[15px]">
           No notes yet — capture a thought.

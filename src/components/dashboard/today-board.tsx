@@ -8,6 +8,7 @@ import { useNowMinute } from "@/lib/hooks/use-now-minute";
 import { Board, BoardEmpty } from "@/components/board/board";
 import { NowRule } from "@/components/board/now-rule";
 import { OutlinedPlate, QuadrantPlate } from "@/components/board/plate";
+import { ListRowsSkeleton } from "@/components/board/skeleton";
 import { CheckCell } from "@/components/task/check-cell";
 import {
   blockDisplayState,
@@ -28,10 +29,12 @@ export function TodayBoard({
   blocks,
   routines,
   tasksById,
+  loading = false,
 }: {
   blocks: ExpandedBlock[];
   routines: Task[];
   tasksById: Map<string, Task>;
+  loading?: boolean;
 }) {
   const nowMinute = useNowMinute();
   const toggleRoutineToday = useToggleRoutineToday();
@@ -63,9 +66,11 @@ export function TodayBoard({
           <ClockIcon className="size-4" />
         </OutlinedPlate>
       }
-      count={blocks.length}
+      count={loading ? null : blocks.length}
     >
-      {blocks.length === 0 && routines.length === 0 ? (
+      {loading ? (
+        <ListRowsSkeleton rows={2} lead="time" />
+      ) : blocks.length === 0 && routines.length === 0 ? (
         <BoardEmpty>
           Nothing scheduled today — give a task a time from its{" "}
           <span className="font-condensed font-semibold whitespace-nowrap">

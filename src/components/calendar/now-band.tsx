@@ -13,6 +13,7 @@ import {
   isDueOn,
   isOverdue,
 } from "@/lib/calendar";
+import { SkeletonBar } from "@/components/board/skeleton";
 
 /**
  * The navy band above the timetable. For today it reads like a departure
@@ -24,11 +25,13 @@ export function NowBand({
   blocks,
   deadlineTasks,
   tasksById,
+  loading = false,
 }: {
   day: Date;
   blocks: ExpandedBlock[];
   deadlineTasks: Task[];
   tasksById: Map<string, Task>;
+  loading?: boolean;
 }) {
   const now = useNowMinute();
   const dayBlocks = blocksOn(blocks, day)
@@ -67,7 +70,9 @@ export function NowBand({
             </Field>
           ) : null}
           <Field label="Next">
-            {next ? (
+            {loading ? (
+              <BandBarSkeleton />
+            ) : next ? (
               <Departure
                 block={next}
                 title={tasksById.get(next.task_id)?.title}
@@ -86,26 +91,44 @@ export function NowBand({
         </>
       ) : (
         <Field label={format(day, "EEE d MMM")}>
-          <span className="text-sm">
-            {dayBlocks.length === 0
-              ? "No timeboxes"
-              : `${dayBlocks.length} ${dayBlocks.length === 1 ? "timebox" : "timeboxes"} · ${formatDuration(committed)} committed`}
-          </span>
+          {loading ? (
+            <BandBarSkeleton />
+          ) : (
+            <span className="text-sm">
+              {dayBlocks.length === 0
+                ? "No timeboxes"
+                : `${dayBlocks.length} ${dayBlocks.length === 1 ? "timebox" : "timeboxes"} · ${formatDuration(committed)} committed`}
+            </span>
+          )}
         </Field>
       )}
 
       <span className="caps ml-auto flex items-center gap-4 text-[13px] font-semibold">
-        <span>
-          <span className="tabular-nums">{due.length}</span> due{" "}
-          {today ? "today" : "this day"}
-        </span>
-        {today && overdue.length > 0 && (
+        {loading ? (
+          <SkeletonBar onBand className="h-3 w-20" />
+        ) : (
+          <span>
+            <span className="tabular-nums">{due.length}</span> due{" "}
+            {today ? "today" : "this day"}
+          </span>
+        )}
+        {!loading && today && overdue.length > 0 && (
           <span className="text-band-foreground bg-q1 rounded-[2px] px-1.5 py-0.5">
             <span className="tabular-nums">{overdue.length}</span> overdue
           </span>
         )}
       </span>
     </div>
+  );
+}
+
+/** The departure line before the day's blocks have loaded. */
+function BandBarSkeleton() {
+  return (
+    <span className="flex items-center gap-2">
+      <SkeletonBar onBand className="h-6 w-12" />
+      <SkeletonBar onBand className="h-3 w-28" />
+    </span>
   );
 }
 

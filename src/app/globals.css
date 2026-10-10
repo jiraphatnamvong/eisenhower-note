@@ -235,9 +235,28 @@
   }
 }
 
+/* Loading placeholders: hold back briefly so a fast load never flashes
+   them, then breathe slowly so a slow one reads as working, not frozen. */
+.skeleton {
+  animation:
+    skeleton-appear 200ms ease-out 150ms backwards,
+    skeleton-breathe 1.6s ease-in-out 350ms infinite alternate;
+}
+@keyframes skeleton-appear {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes skeleton-breathe {
+  to {
+    opacity: 0.5;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .task-row-enter,
-  .task-row-depart > * {
+  .task-row-depart > *,
+  .skeleton {
     animation: none;
   }
   .task-row-depart {

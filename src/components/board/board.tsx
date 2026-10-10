@@ -2,6 +2,8 @@ import type { Ref } from "react";
 
 import { cn } from "@/lib/utils";
 
+import { CountSkeleton } from "./skeleton";
+
 /**
  * A departure board: enamel header band (plate · name · hint · count) over
  * rule-divided rows. Used by the inbox, the four quadrants, and routines.
@@ -28,7 +30,8 @@ export function Board({
   title: string;
   titleAs?: "h2" | "h3";
   hint?: string;
-  count: number;
+  /** null while the board's data is still loading. */
+  count: number | null;
   /** Drop-target outline while a row is dragged over the board. */
   highlight?: string | false;
   notice?: React.ReactNode;
@@ -41,6 +44,7 @@ export function Board({
       ref={ref}
       id={id}
       aria-label={label}
+      aria-busy={count === null || undefined}
       className={cn(
         "bg-card relative scroll-mt-14 overflow-hidden rounded-[4px] border outline-offset-2 transition-[outline-color] duration-150",
         highlight ? cn("outline-2", highlight) : "outline-transparent",
@@ -104,7 +108,8 @@ export function BoardBand({
   title: string;
   titleAs?: "h2" | "h3" | "span";
   hint?: string;
-  count?: number;
+  /** null shows a placeholder while the count is loading. */
+  count?: number | null;
   /** Read after the count by screen readers ("3 tasks"). */
   countNoun?: string;
   /** Hide the count from screen readers when it repeats nearby text. */
@@ -119,7 +124,8 @@ export function BoardBand({
           {hint}
         </span>
       )}
-      {count !== undefined && (
+      {count === null && <CountSkeleton className="ml-auto" />}
+      {count !== undefined && count !== null && (
         <span
           aria-hidden={countHidden || undefined}
           className="font-condensed ml-auto text-lg font-semibold tabular-nums"

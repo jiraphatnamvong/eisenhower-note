@@ -9,12 +9,19 @@ import { InboxIcon } from "lucide-react";
 import type { Task } from "@/lib/data";
 import { Board, BoardEmpty, BoardRows } from "@/components/board/board";
 import { OutlinedPlate } from "@/components/board/plate";
+import { TaskRowsSkeleton } from "@/components/board/skeleton";
 import { TaskRow } from "@/components/task/task-row";
 
 import { QuickAdd } from "./quick-add";
 import { useBoardDropTarget } from "./use-board-drop-target";
 
-export function InboxBoard({ tasks }: { tasks: Task[] }) {
+export function InboxBoard({
+  tasks,
+  loading = false,
+}: {
+  tasks: Task[];
+  loading?: boolean;
+}) {
   const { setNodeRef, targeted } = useBoardDropTarget(0);
 
   return (
@@ -30,7 +37,7 @@ export function InboxBoard({ tasks }: { tasks: Task[] }) {
       title="Inbox"
       titleAs="h2"
       hint="unsorted"
-      count={tasks.length}
+      count={loading ? null : tasks.length}
       highlight={targeted && "outline-foreground/60"}
       className="order-1"
     >
@@ -39,7 +46,9 @@ export function InboxBoard({ tasks }: { tasks: Task[] }) {
         items={tasks.map((t) => t.id)}
         strategy={verticalListSortingStrategy}
       >
-        {tasks.length === 0 ? (
+        {loading ? (
+          <TaskRowsSkeleton rows={3} />
+        ) : tasks.length === 0 ? (
           <BoardEmpty>
             Inbox zero — dump a thought above, sort it later.
           </BoardEmpty>

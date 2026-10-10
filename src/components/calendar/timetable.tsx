@@ -40,6 +40,8 @@ interface TimetableProps {
   tasksById: Map<string, Task>;
   /** `${taskId}:${yyyy-MM-dd}` keys for routine check-offs. */
   completions: Set<string>;
+  /** Blocks still loading: hold the "Nothing timeboxed" note back. */
+  loading?: boolean;
 }
 
 /** One day on a 24h axis: the Due row, then the hour grid with the day's
@@ -50,6 +52,7 @@ export function Timetable({
   deadlineTasks,
   tasksById,
   completions,
+  loading = false,
 }: TimetableProps) {
   const deadlines = deadlineTasks.filter((t) => isDueOn(t, day));
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -103,9 +106,10 @@ export function Timetable({
         className="relative min-h-0 flex-1 overflow-y-auto"
         role="region"
         aria-label="Time grid"
+        aria-busy={loading || undefined}
         tabIndex={0}
       >
-        {blocks.length === 0 && (
+        {!loading && blocks.length === 0 && (
           <div className="pointer-events-none sticky top-1/3 z-10 -mb-20 flex h-20 flex-col items-center justify-center gap-2 text-center">
             <span aria-hidden>
               <TimeCellFace scheduled={null} className="bg-card" />
