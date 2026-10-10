@@ -9,6 +9,7 @@ import type { AuthNotice } from "@/lib/auth/resolve-auth";
 import { Button } from "@/components/ui/button";
 import { BoardBand } from "@/components/board/board";
 import { OutlinedPlate, QuadrantPlate } from "@/components/board/plate";
+import { LoadingStatus, SkeletonBar } from "@/components/board/skeleton";
 import { BrandMark } from "@/components/app-shell/brand-mark";
 import type { QuadrantId, Task } from "@/lib/data";
 import { useTasks, useUpdateTask } from "@/lib/hooks/use-tasks";
@@ -103,9 +104,9 @@ export function TriageScreen({ notice }: { notice: AuthNotice }) {
       )}
 
       <main className="flex flex-1 flex-col items-center justify-start px-3 pt-3 pb-8 sm:justify-center sm:px-5 sm:pt-8">
-        {tasksQuery.isLoading ? (
-          <p className="text-muted-foreground text-sm">Loading inbox…</p>
-        ) : tasksQuery.isError ? (
+        {tasksQuery.isPending ? (
+          <TriageSkeleton />
+        ) : tasksQuery.isError && !tasksQuery.data ? (
           <div className="text-center">
             <p className="text-muted-foreground text-sm">
               Couldn’t load tasks: {tasksQuery.error.message}
@@ -213,6 +214,49 @@ function TaskOnBoard({ task, remaining }: { task: Task; remaining: number }) {
         )}
       </div>
     </section>
+  );
+}
+
+/** The sorting desk's shape while the inbox loads: the task board and the
+ *  four platforms, with no task in them yet. */
+function TriageSkeleton() {
+  return (
+    <div className="w-full max-w-2xl">
+      <LoadingStatus loading>Loading inbox…</LoadingStatus>
+      <div aria-hidden className="bg-card overflow-hidden rounded-[4px] border">
+        <BoardBand
+          plate={
+            <OutlinedPlate>
+              <InboxIcon className="size-4" />
+            </OutlinedPlate>
+          }
+          title="Inbox"
+          hint="oldest first"
+          count={null}
+        />
+        <div className="flex flex-col gap-3 px-4 py-5 sm:px-6 sm:py-7">
+          <SkeletonBar className="h-6 w-3/4 sm:h-7" />
+          <SkeletonBar className="h-3 w-1/4" />
+        </div>
+      </div>
+      <div
+        aria-hidden
+        className="bg-border mt-4 grid grid-cols-2 gap-px overflow-hidden rounded-[4px] border"
+      >
+        {QUADRANTS.map((q) => (
+          <div
+            key={q.id}
+            className="bg-card flex min-h-24 flex-col gap-2 p-3 sm:min-h-28 sm:p-4"
+          >
+            <span className="flex items-center gap-2.5">
+              <SkeletonBar className="size-8 rounded-[3px]" />
+              <SkeletonBar className="h-4 w-20" />
+            </span>
+            <SkeletonBar className="h-2.5 w-3/4" />
+          </div>
+        ))}
+      </div>
+    </div>
   );
 }
 

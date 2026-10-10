@@ -4,6 +4,7 @@ import type { Task } from "@/lib/data";
 import { QUADRANTS } from "@/lib/quadrants";
 import { cn } from "@/lib/utils";
 import { QuadrantPlate } from "@/components/board/plate";
+import { SkeletonBar } from "@/components/board/skeleton";
 
 /** Phones and tablets stack the boards; this sticky index jumps between
  *  them and keeps every board's load in view. */
@@ -11,10 +12,12 @@ export function BoardIndex({
   inbox,
   tasks,
   routines,
+  loading = false,
 }: {
   inbox: number;
   tasks: Task[];
   routines: number;
+  loading?: boolean;
 }) {
   const items = [
     { href: "#board-inbox", label: "Inbox", count: inbox, quadrant: null },
@@ -54,9 +57,13 @@ export function BoardIndex({
               <span className={cn(item.quadrant && "sr-only sm:not-sr-only")}>
                 {item.label}
               </span>
-              <span className="text-muted-foreground tabular-nums">
-                {item.count}
-              </span>
+              {loading ? (
+                <SkeletonBar className="h-2 w-3" />
+              ) : (
+                <span className="text-muted-foreground tabular-nums">
+                  {item.count}
+                </span>
+              )}
             </a>
           </li>
         ))}

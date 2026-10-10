@@ -11,6 +11,7 @@ import { overloadWarning, quadrantById } from "@/lib/quadrants";
 
 import { Board, BoardEmpty, BoardRows } from "@/components/board/board";
 import { QuadrantPlate } from "@/components/board/plate";
+import { TaskRowsSkeleton } from "@/components/board/skeleton";
 import { TaskRow } from "@/components/task/task-row";
 
 import { useBoardDropTarget } from "./use-board-drop-target";
@@ -18,9 +19,11 @@ import { useBoardDropTarget } from "./use-board-drop-target";
 export function QuadrantBoard({
   quadrantId,
   tasks,
+  loading = false,
 }: {
   quadrantId: Exclude<QuadrantId, 0>;
   tasks: Task[];
+  loading?: boolean;
 }) {
   const { setNodeRef, targeted } = useBoardDropTarget(quadrantId);
 
@@ -37,9 +40,9 @@ export function QuadrantBoard({
       plate={<QuadrantPlate quadrant={quadrantId} />}
       title={style.label}
       hint={style.hint}
-      count={quadrantTasks.length}
+      count={loading ? null : quadrantTasks.length}
       highlight={targeted && style.outline}
-      showColumns={quadrantTasks.length > 0}
+      showColumns={loading || quadrantTasks.length > 0}
       className="flex flex-col"
       notice={
         warning && (
@@ -60,7 +63,9 @@ export function QuadrantBoard({
         items={quadrantTasks.map((t) => t.id)}
         strategy={verticalListSortingStrategy}
       >
-        {quadrantTasks.length === 0 ? (
+        {loading ? (
+          <TaskRowsSkeleton rows={2} />
+        ) : quadrantTasks.length === 0 ? (
           <BoardEmpty>{style.emptyHint}</BoardEmpty>
         ) : (
           <BoardRows>

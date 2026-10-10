@@ -15,6 +15,7 @@ import {
 import { formatDuration } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { quadrantById } from "@/lib/quadrants";
+import { CountSkeleton, SkeletonBar } from "@/components/board/skeleton";
 
 const VISIBLE_ENTRIES = 3;
 /** A full bar = an 8-hour committed day. */
@@ -31,6 +32,7 @@ export function WeekStrip({
   blocks,
   deadlineTasks,
   tasksById,
+  loading = false,
   onSelect,
 }: {
   days: Date[];
@@ -38,6 +40,7 @@ export function WeekStrip({
   blocks: ExpandedBlock[];
   deadlineTasks: Task[];
   tasksById: Map<string, Task>;
+  loading?: boolean;
   onSelect: (day: Date) => void;
 }) {
   return (
@@ -51,6 +54,7 @@ export function WeekStrip({
             blocks={blocksOn(blocks, day)}
             deadlines={deadlineTasks.filter((t) => isDueOn(t, day))}
             tasksById={tasksById}
+            loading={loading}
             onSelect={() => onSelect(day)}
           />
         ))}
@@ -65,6 +69,7 @@ function DayBoard({
   blocks,
   deadlines,
   tasksById,
+  loading,
   onSelect,
 }: {
   day: Date;
@@ -72,6 +77,7 @@ function DayBoard({
   blocks: ExpandedBlock[];
   deadlines: Task[];
   tasksById: Map<string, Task>;
+  loading: boolean;
   onSelect: () => void;
 }) {
   const today = isToday(day);
@@ -119,13 +125,24 @@ function DayBoard({
             Today
           </span>
         )}
-        <span className="font-condensed ml-auto text-sm font-semibold tabular-nums">
-          {blocks.length}
-        </span>
+        {loading ? (
+          <CountSkeleton className="ml-auto w-4" />
+        ) : (
+          <span className="font-condensed ml-auto text-sm font-semibold tabular-nums">
+            {blocks.length}
+          </span>
+        )}
       </span>
 
       <span className="flex min-h-[4.75rem] flex-col gap-1 px-2.5 py-2">
-        {blocks.length === 0 ? (
+        {loading ? (
+          [0, 1].map((i) => (
+            <span key={i} className="flex items-center gap-1.5">
+              <SkeletonBar className="h-4 w-9 shrink-0" />
+              <SkeletonBar className={cn("h-2.5", i ? "w-2/5" : "w-3/5")} />
+            </span>
+          ))
+        ) : blocks.length === 0 ? (
           <span className="text-muted-foreground text-xs">No timeboxes</span>
         ) : (
           blocks.slice(0, VISIBLE_ENTRIES).map((b) => {
@@ -182,9 +199,13 @@ function DayBoard({
             );
           })}
         </span>
-        <span className="font-condensed text-muted-foreground text-[11px] font-semibold tabular-nums">
-          {formatDuration(totalMinutes)}
-        </span>
+        {loading ? (
+          <SkeletonBar className="h-2.5 w-5" />
+        ) : (
+          <span className="font-condensed text-muted-foreground text-[11px] font-semibold tabular-nums">
+            {formatDuration(totalMinutes)}
+          </span>
+        )}
         {deadlines.length > 0 && (
           <span
             className={cn(

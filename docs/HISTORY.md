@@ -11,8 +11,31 @@ is in [`SPEC.md`](SPEC.md).
 | **v1.1** | 2026-09-26 | Four pages (Matrix, Notes, Calendar, Dashboard), scheduling by picker, routines lane, manual reorder, forgot password, redesign.                           |
 | **v1.2** | 2026-09-28 | Trust and a simpler model: series end dates, End routine instead of Archive, restore-only import, live sync that works, accurate calendar file, new icons. |
 | **v1.3** | 2026-09-28 | Other quadrants make room while you drag a card in; link previews, favicon, robots.txt and sitemap; docs revamped.                                         |
+| **v1.4** | 2026-10-11 | Pages show placeholder rows while their data loads instead of briefly claiming to be empty.                                                                |
 
-Live at https://eisenhower-note.vercel.app (Vercel + Supabase). Tags `v1.0` to `v1.3` are on GitHub (`jiraphatnamvong/eisenhower-note`, private).
+Live at https://eisenhower-note.vercel.app (Vercel + Supabase). Tags `v1.0` to `v1.4` are on GitHub (`jiraphatnamvong/eisenhower-note`, private).
+
+## v1.4 (2026-10-11)
+
+No database changes.
+
+- **Loading states:** the app shell used to appear first and each page
+  showed its empty state (empty hints, 0 counts) until the data arrived, so
+  for a moment it claimed there was nothing there. Now every board keeps
+  its band and shows placeholder rows shaped like real rows while loading,
+  on the Matrix, Calendar, Dashboard, Notes and Triage; empty messages
+  appear only once the data is known to be empty. The placeholders wait
+  150ms (a fast load never flashes them), then fade slowly; still under
+  reduced motion. Screen readers hear "Loading…" once per page.
+- **Fixes along the way:** a failed background refresh no longer replaces
+  what is on screen with an error (Notes used to close the open note);
+  Notes shows an error with Retry instead of "Loading notes…" forever;
+  Triage no longer shows "Inbox zero" while its first load is paused;
+  routines on the Dashboard and Calendar no longer flip from unticked to
+  ticked as their check-offs arrive.
+- **Tests:** a new `e2e/loading.spec.ts` holds the tasks request back and
+  checks no board claims to be empty; the Dashboard timebox test no longer
+  fails after 23:00 (it now schedules on an explicit date).
 
 ## v1.3 (2026-09-28)
 

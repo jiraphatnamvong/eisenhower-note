@@ -463,7 +463,8 @@ Plain and flat; color carries meaning, not the button.
 - **Shadow Strategy:** none (see Elevation).
 - **Border:** 1px Rule Gray; rows divided by 1px rules. While a row is dragged over it, the target board gets a 2px outline in its quadrant color (offset 2px; Inbox uses foreground/60).
 - **Column heads:** a 28px muted strip reading TIME / TASK, shown when the board has rows.
-- **Empty state:** one row-height muted sentence, no illustration.
+- **Empty state:** one row-height muted sentence, no illustration. Shown only once the data has loaded.
+- **Loading state:** the board keeps its band (plate, name, hint) and shows placeholder rows in the real row anatomy instead of its empty sentence: an 18px check square, a TIME-cell slab, a title bar, all flat foreground/9% bars with 2px corners (3px for the check and TIME). The band's count is a short band-white/20 bar. Calendar day boards, the NOW band, the Dashboard boards, the Notes writing board and the Triage desk follow the same rule: same frame, bars where data goes. Bars are hidden from screen readers; each page announces "Loading…" once through a status region and marks the board `aria-busy`.
 
 ### Inputs / Fields
 
@@ -582,6 +583,10 @@ The station entrance: the same board, with the brand where a plate would be.
 - **Enter:** only rows created in the last 10 seconds fade in (200ms, opacity only).
 - Reduced motion removes both.
 
+### Loading motion
+
+- **Breath:** placeholder bars wait 150ms before appearing (so a fast load never flashes them), fade in over 200ms, then breathe between full and 50% opacity on a 1.6s ease-in-out cycle. Reduced motion shows them still.
+
 ## Do's and Don'ts
 
 ### Do:
@@ -609,7 +614,7 @@ The station entrance: the same board, with the brand where a plate would be.
 - **Don't** use red for anything but due/overdue and the Q1 signal.
 - **Don't** float rows or boards on shadows; only the dragged row lifts.
 - **Don't** nest scroll containers inside boards.
-- **Don't** add hover lifts, scale effects, or entrance animations beyond the row depart, the fresh-row fade, and the brief open/close transition of overlays (popovers, menus, sheets, dialogs).
+- **Don't** add hover lifts, scale effects, or entrance animations beyond the row depart, the fresh-row fade, the loading breath, and the brief open/close transition of overlays (popovers, menus, sheets, dialogs).
 - **Don't** return to equal soft cards on gray with an indigo accent.
 - **Don't** mark NOW in yellow or red; NOW is ink.
 - **Don't** paint routines Q4 slate or any quadrant color.

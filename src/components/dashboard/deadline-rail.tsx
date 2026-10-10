@@ -5,6 +5,7 @@ import { CalendarClockIcon, InboxIcon, TriangleAlertIcon } from "lucide-react";
 
 import { Board, BoardEmpty } from "@/components/board/board";
 import { OutlinedPlate, Plate, QuadrantPlate } from "@/components/board/plate";
+import { ListRowsSkeleton } from "@/components/board/skeleton";
 import type { Task } from "@/lib/data";
 import { deadlineDate } from "@/lib/calendar";
 import { daysUntilDeadline } from "@/lib/format";
@@ -15,7 +16,9 @@ import { cn } from "@/lib/utils";
 export function DeadlineRail({
   overdue,
   days,
+  loading = false,
 }: {
+  loading?: boolean;
   overdue: Task[];
   days: {
     day: Date;
@@ -58,9 +61,11 @@ export function DeadlineRail({
           <CalendarClockIcon className="size-4" />
         </OutlinedPlate>
       }
-      count={count}
+      count={loading ? null : count}
     >
-      {stops.length === 0 ? (
+      {loading ? (
+        <ListRowsSkeleton rows={3} />
+      ) : stops.length === 0 ? (
         <BoardEmpty>Nothing due this week.</BoardEmpty>
       ) : (
         <ol className="py-1">

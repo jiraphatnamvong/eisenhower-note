@@ -23,6 +23,7 @@ import { useCompletions } from "@/lib/hooks/use-completions";
 import { useTasks } from "@/lib/hooks/use-tasks";
 import { completionSet } from "@/lib/routines";
 import { useUIStore, type CalendarView } from "@/lib/store/ui";
+import { LoadingStatus } from "@/components/board/skeleton";
 
 import { MonthGrid } from "./month-grid";
 import { NowBand } from "./now-band";
@@ -58,12 +59,19 @@ export function CalendarScreen() {
       ? startOfWeek(startOfMonth(anchor), { weekStartsOn: 1 })
       : weekStart;
 
-  const { data: blocks } = useBlocks(rangeStart, view === "month" ? 42 : 7);
-  const { data: tasks } = useTasks();
+  const blocksQuery = useBlocks(rangeStart, view === "month" ? 42 : 7);
+  const tasksQuery = useTasks();
+  const blocks = blocksQuery.data;
+  const tasks = tasksQuery.data;
 
   const rangeEnd =
     view === "month" ? addDays(rangeStart, 42) : addDays(weekStart, 7);
-  const { data: completions } = useCompletions(rangeStart, rangeEnd);
+  const completionsQuery = useCompletions(rangeStart, rangeEnd);
+  const completions = completionsQuery.data;
+  // A range not fetched yet shows placeholders, not "No timeboxes"; routine
+  // blocks also wait for their check-offs so they don't flip to done.
+  const loading =
+    blocksQuery.isPending || tasksQuery.isPending || completionsQuery.isPending;
 
   const tasksById = new Map((tasks ?? []).map((t) => [t.id, t]));
   const expanded = expandBlocks(blocks ?? [], rangeStart, rangeEnd);
@@ -97,6 +105,7 @@ export function CalendarScreen() {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
+      <LoadingStatus loading={loading}>Loading calendar…</LoadingStatus>
       <div className="bg-card flex shrink-0 flex-wrap items-center gap-2 border-b px-3 py-2.5 sm:px-4">
         <h2 className="font-condensed mr-2 text-lg font-bold tracking-[0.02em]">
           {title}
@@ -179,6 +188,7 @@ export function CalendarScreen() {
               blocks={expanded}
               deadlineTasks={deadlineTasks}
               tasksById={tasksById}
+              loading={loading}
               onSelect={(day) => setAnchor(day.getTime())}
             />
           )}
@@ -187,6 +197,7 @@ export function CalendarScreen() {
             blocks={expanded}
             deadlineTasks={deadlineTasks}
             tasksById={tasksById}
+            loading={loading}
           />
           <Timetable
             day={anchor}
@@ -194,6 +205,7 @@ export function CalendarScreen() {
             deadlineTasks={deadlineTasks}
             tasksById={tasksById}
             completions={completionSet(completions ?? [])}
+            loading={loading}
           />
         </>
       )}
