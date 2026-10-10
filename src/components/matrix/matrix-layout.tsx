@@ -65,7 +65,7 @@ export function MatrixLayout() {
           ))}
         </div>
 
-        {tasksQuery.isError && (
+        {tasksQuery.isError && !tasksQuery.data && (
           <div
             role="alert"
             className="border-destructive/40 bg-destructive/10 order-4 flex items-center justify-between gap-3 rounded-[4px] border px-3 py-2 text-sm xl:col-span-2"

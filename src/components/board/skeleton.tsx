@@ -1,3 +1,7 @@
+"use client";
+
+import { useEffect, useState } from "react";
+
 import { cn } from "@/lib/utils";
 
 // Placeholders shown while a board's data is still loading, so the page
@@ -86,7 +90,9 @@ export function ListRowsSkeleton({
   );
 }
 
-/** Screen-reader-only status: announces loading once per page. */
+/** Screen-reader-only status: announces loading once per page. The region
+ *  mounts empty and fills a frame later; text already present when a live
+ *  region is inserted is not announced. */
 export function LoadingStatus({
   loading,
   children,
@@ -94,9 +100,15 @@ export function LoadingStatus({
   loading: boolean;
   children: React.ReactNode;
 }) {
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => setReady(true));
+    return () => cancelAnimationFrame(frame);
+  }, []);
+
   return (
     <p role="status" className="sr-only">
-      {loading ? children : null}
+      {ready && loading ? children : null}
     </p>
   );
 }

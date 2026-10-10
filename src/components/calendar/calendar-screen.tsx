@@ -63,12 +63,15 @@ export function CalendarScreen() {
   const tasksQuery = useTasks();
   const blocks = blocksQuery.data;
   const tasks = tasksQuery.data;
-  // A week not fetched yet shows placeholders, not "No timeboxes".
-  const loading = blocksQuery.isPending || tasksQuery.isPending;
 
   const rangeEnd =
     view === "month" ? addDays(rangeStart, 42) : addDays(weekStart, 7);
-  const { data: completions } = useCompletions(rangeStart, rangeEnd);
+  const completionsQuery = useCompletions(rangeStart, rangeEnd);
+  const completions = completionsQuery.data;
+  // A range not fetched yet shows placeholders, not "No timeboxes"; routine
+  // blocks also wait for their check-offs so they don't flip to done.
+  const loading =
+    blocksQuery.isPending || tasksQuery.isPending || completionsQuery.isPending;
 
   const tasksById = new Map((tasks ?? []).map((t) => [t.id, t]));
   const expanded = expandBlocks(blocks ?? [], rangeStart, rangeEnd);

@@ -57,7 +57,7 @@ export function NotesScreen() {
         aria-busy={notesQuery.isPending || undefined}
         className="bg-card mx-auto flex w-full max-w-4xl flex-[1_0_auto] flex-col overflow-hidden rounded-[4px] border"
       >
-        {notesQuery.isError ? (
+        {notesQuery.isError && !notes ? (
           <NotesError
             message={notesQuery.error.message}
             onRetry={() => notesQuery.refetch()}

@@ -9,7 +9,7 @@ import type { AuthNotice } from "@/lib/auth/resolve-auth";
 import { Button } from "@/components/ui/button";
 import { BoardBand } from "@/components/board/board";
 import { OutlinedPlate, QuadrantPlate } from "@/components/board/plate";
-import { SkeletonBar } from "@/components/board/skeleton";
+import { LoadingStatus, SkeletonBar } from "@/components/board/skeleton";
 import { BrandMark } from "@/components/app-shell/brand-mark";
 import type { QuadrantId, Task } from "@/lib/data";
 import { useTasks, useUpdateTask } from "@/lib/hooks/use-tasks";
@@ -104,9 +104,9 @@ export function TriageScreen({ notice }: { notice: AuthNotice }) {
       )}
 
       <main className="flex flex-1 flex-col items-center justify-start px-3 pt-3 pb-8 sm:justify-center sm:px-5 sm:pt-8">
-        {tasksQuery.isLoading ? (
+        {tasksQuery.isPending ? (
           <TriageSkeleton />
-        ) : tasksQuery.isError ? (
+        ) : tasksQuery.isError && !tasksQuery.data ? (
           <div className="text-center">
             <p className="text-muted-foreground text-sm">
               Couldn’t load tasks: {tasksQuery.error.message}
@@ -222,9 +222,7 @@ function TaskOnBoard({ task, remaining }: { task: Task; remaining: number }) {
 function TriageSkeleton() {
   return (
     <div className="w-full max-w-2xl">
-      <p role="status" className="sr-only">
-        Loading inbox…
-      </p>
+      <LoadingStatus loading>Loading inbox…</LoadingStatus>
       <div aria-hidden className="bg-card overflow-hidden rounded-[4px] border">
         <BoardBand
           plate={

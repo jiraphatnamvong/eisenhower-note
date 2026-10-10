@@ -40,11 +40,10 @@ export function TodayBoard({
   const toggleRoutineToday = useToggleRoutineToday();
   // A routine's check-off comes from the completion log, never its status.
   const weekStart = startOfWeek(new Date(), { weekStartsOn: 1 });
-  const { data: completions } = useCompletions(
-    weekStart,
-    addDays(weekStart, 7),
-  );
-  const doneSet = completionSet(completions ?? []);
+  const completionsQuery = useCompletions(weekStart, addDays(weekStart, 7));
+  const doneSet = completionSet(completionsQuery.data ?? []);
+  // Routines can't show ticked or unticked until the check-offs land.
+  const pending = loading || completionsQuery.isPending;
   const isDoneToday = (task: Task) =>
     routineDoneToday(task, doneSet, new Date());
   const doneCount = routines.filter(isDoneToday).length;
@@ -66,9 +65,9 @@ export function TodayBoard({
           <ClockIcon className="size-4" />
         </OutlinedPlate>
       }
-      count={loading ? null : blocks.length}
+      count={pending ? null : blocks.length}
     >
-      {loading ? (
+      {pending ? (
         <ListRowsSkeleton rows={2} lead="time" />
       ) : blocks.length === 0 && routines.length === 0 ? (
         <BoardEmpty>
