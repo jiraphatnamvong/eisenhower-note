@@ -69,7 +69,9 @@ for condensed uppercase labels, `max-sm:min-h-11` for 44px phone targets. UI wor
 ## Conventions
 
 - Conventional Commits (`feat(scope): …`, `fix: …`, `refactor: …`, `chore: …`).
-- Work on a branch. Ask the owner before pushing, opening or merging a pull
-  request, or deleting a branch on GitHub; production migrations are theirs
-  to run (`docs/RELEASING.md`).
+- Work on a branch, and push it whenever that makes sense (for example once
+  the checks pass); asking the owner first is fine too. Pushing to `main`
+  deploys the live site through Vercel, so ask before that, and before
+  opening or merging a pull request or deleting a branch on GitHub.
+  Production migrations are theirs to run (`docs/RELEASING.md`).
 - Husky + lint-staged run Prettier and ESLint on commit.
