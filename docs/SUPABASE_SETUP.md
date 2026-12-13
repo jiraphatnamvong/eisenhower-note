@@ -3,6 +3,31 @@
 One-time setup for a new Supabase backend: about 10 minutes. The app needs
 only Supabase; there is no other server.
 
+Day-to-day development and the e2e suite use a **local** Supabase in Docker
+(next section). Sections 1–5 are for the hosted production project.
+
+## 0. Local Supabase (development and e2e)
+
+Needs Docker Desktop running. The Supabase CLI is a dev dependency.
+
+1. `npm run db:start` starts Postgres, Auth, Realtime and Studio in Docker
+   and applies every file in `supabase/migrations/`. The first start pulls
+   the images (about 1–2 GB). Settings: `supabase/config.jsonc` (email
+   confirmation off, Site URL `http://localhost:3000`).
+2. `npx supabase status` prints the API URL and publishable key; put them
+   in `.env.local` as `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321` and
+   `NEXT_PUBLIC_SUPABASE_ANON_KEY` (see `.env.example`).
+3. `npm run dev`, then sign up at http://localhost:3000. Emails (password
+   reset) land in Mailpit at http://127.0.0.1:54324; Studio is at
+   http://127.0.0.1:54323.
+
+- `npm run db:reset` rebuilds the database from the migrations (all local
+  data is lost). Run it after adding or editing a migration.
+- `npm run db:stop` stops the containers (data is kept); the stack uses about
+  2 GB of RAM while it runs.
+- The e2e suite (`playwright.config.ts`) refuses to start unless
+  `NEXT_PUBLIC_SUPABASE_URL` is local.
+
 ## 1. Create the project
 
 1. https://supabase.com → **Start your project** → sign up.
@@ -30,10 +55,12 @@ strip.
 
 ## 3. Create the database
 
-Run the migrations **in order**, in one of three ways:
+Run the migrations **in order**, in one of three ways (locally,
+`npm run db:start` / `npm run db:reset` already does this):
 
-- **`npm run db:migrate:dev`** (dev) or **`npm run db:migrate:prod`**
-  (production). Add the project's connection string to `.env.local` as
+- **`npm run db:migrate:prod`** (production), or **`npm run db:migrate:dev`**
+  for a hosted dev project if you keep one. Add the project's connection
+  string to `.env.local` as
   `DEV_DATABASE_URL` or `PROD_DATABASE_URL`, using **Connect → Session
   pooler** (IPv4; the "direct" address is IPv6-only and doesn't work from
   WSL). The script (`scripts/migrate.mjs`) applies only what's missing,
@@ -66,8 +93,8 @@ nothing to toggle by hand. What each table holds:
 
 - **Confirm email**: on means sign-up sends a confirmation email and the user
   must click it before signing in; off means sign-up signs you straight in.
-  **Keep it off on any project the e2e suite runs against**: the suite signs
-  up its own test accounts and expects to be signed in at once.
+  The local stack has it off, which the e2e suite needs: it signs up its own
+  test accounts and expects to be signed in at once.
 
 **Authentication → URL Configuration**:
 
@@ -89,10 +116,11 @@ domain to the Site URL and Redirect URLs above.
 ## 6. Test accounts
 
 The e2e suite signs in as `e2e-worker-<n>@example.com` (one per parallel
-worker) and wipes that account's data on each run. If an account doesn't
-exist, the suite signs it up. Delete them any time under **Authentication →
-Users**. Supabase rate-limits sign-ups (about 30 per 5 minutes per IP), so
-the suite reuses the accounts rather than creating fresh ones.
+worker) and wipes that account's data on each run, so it only runs against
+the local stack. If an account doesn't exist, the suite signs it up;
+`npm run db:reset` removes them. Auth rate-limits sign-ups (30 per 5 minutes
+per IP, also locally), so the suite reuses the accounts rather than creating
+fresh ones.
 
 ## 7. Google sign-in (not built)
 

@@ -18,9 +18,10 @@ migrations 0001–0004 (see `docs/HISTORY.md`).
 - `npm run test` — Vitest: unit tests (`src/**/*.test.ts(x)`) and database
   tests (`supabase/tests/`, every migration run on in-process PGlite)
 - `npm run lint` · `npx tsc --noEmit -p .` — lint and typecheck
-- `npm run db:migrate:dev` — apply pending migrations to the **dev** Supabase
-  project (`DEV_DATABASE_URL`); refuses to touch production.
-  `npm run db:migrate:prod` is for the owner to run in a terminal (typed
+- `npm run db:start` / `db:stop` / `db:reset` — local Supabase in Docker
+  (Docker Desktop must be running); `db:reset` rebuilds it from
+  `supabase/migrations/`. Setup: `docs/SUPABASE_SETUP.md` §0
+- `npm run db:migrate:prod` is for the owner to run in a terminal (typed
   confirmation); never run it for them. Release steps:
   `docs/RELEASING.md`
 - `CI=1 npx playwright test` — full e2e on a **production build** (needs port
@@ -51,9 +52,10 @@ for condensed uppercase labels, `max-sm:min-h-11` for 44px phone targets. UI wor
 ## Testing gotchas
 
 - e2e tests sign in as `e2e-worker-<n>@example.com` and wipe that account's
-  data. Don't keep anything you care about in those accounts. `.env.local`
-  points at the **dev** Supabase project (`tkjrroiikhdrueftkrqu`); never run
-  e2e against production (`aslteupqdgszguqwdslx`).
+  data. `.env.local` points at the **local** Supabase
+  (`http://127.0.0.1:54321`), and `playwright.config.ts` refuses any other
+  URL; never loosen that guard. Restart a running dev server after changing
+  `.env.local`: it is reused without `CI=1` and keeps its old values.
 - Build test dates with `localDate(days)` from `e2e/fixtures.ts`, never
   `toISOString()`: the browser and the app use local dates, UTC can be a
   different day. Reproduce date bugs with `TZ=Pacific/Honolulu`.

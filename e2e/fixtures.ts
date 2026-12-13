@@ -121,9 +121,24 @@ interface StoredSession {
   [key: string]: unknown;
 }
 
+/**
+ * @supabase/ssr names its cookie after the first label of the project host:
+ * sb-<ref>-auth-token for a hosted project, sb-127-auth-token locally. Only
+ * that project's cookie counts: one left over from another project (an old
+ * storageState file) would otherwise be glued onto it and fail to decode.
+ */
+const SESSION_COOKIE = `sb-${
+  new URL(
+    process.env.NEXT_PUBLIC_SUPABASE_URL || "http://placeholder",
+  ).hostname.split(".")[0]
+}-auth-token`;
+
 function decodeSessionCookie(cookies: { name: string; value: string }[]) {
   const chunks = cookies
-    .filter((c) => /^sb-.+-auth-token(\.\d+)?$/.test(c.name))
+    .filter(
+      (c) =>
+        c.name === SESSION_COOKIE || c.name.startsWith(`${SESSION_COOKIE}.`),
+    )
     .sort((a, b) => a.name.localeCompare(b.name));
   if (chunks.length === 0) return null;
   const joined = chunks.map((c) => c.value).join("");

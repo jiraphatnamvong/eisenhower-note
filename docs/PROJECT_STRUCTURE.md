@@ -122,24 +122,24 @@ prototype/                    Pre-implementation mockups from v1.0 (not maintain
 
 ## Where do I change…
 
-| I want to…                                | Go to                                                                                                                                                    |
-| ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Add a page                                | `src/app/(app)/<name>/page.tsx` + `components/<name>/<name>-screen.tsx`, then `app-shell/nav-items.ts`                                                   |
-| Change a color, font, radius              | `src/app/globals.css` (tokens) — and record it in `DESIGN.md`                                                                                            |
-| Change a quadrant's name, hint, or colors | `src/lib/quadrants.ts` (+ the `--qN` / `--color-qN-wash` tokens in `globals.css`)                                                                        |
-| Change how a task row looks               | `components/task/task-row.tsx` (time cell: `time-cell.tsx`)                                                                                              |
-| Change the task edit panel                | `components/task/task-sheet.tsx`                                                                                                                         |
-| Change how scheduling works               | `components/task/schedule-picker.tsx` + `lib/hooks/use-blocks.ts`                                                                                        |
-| Change drag-and-drop rules                | `components/matrix/matrix-screen.tsx` (drop, preview), `drag-collision.ts` (targeting), `lib/dnd/` (keyboard)                                            |
-| Change date/duration wording              | `src/lib/format.ts`                                                                                                                                      |
-| Add a field to tasks/notes                | new `supabase/migrations/000N_….sql` + a test in `supabase/tests/` → `npm run db:migrate:dev` → `lib/data/types.ts` → `lib/data/<table>.ts` → hooks → UI |
-| Change how repeating slots end or resume  | `src/lib/series.ts` (+ the end-series trigger: function in 0005, trigger as recreated in 0006)                                                           |
-| Change live sync                          | `src/lib/hooks/use-realtime-sync.ts`                                                                                                                     |
-| Change the app icons or share image       | `scripts/generate-icons.mjs` (then run it)                                                                                                               |
-| Change the site's name, description, URL  | `src/lib/site.ts` (used by `app/layout.tsx`, `robots.ts`, `sitemap.ts`)                                                                                  |
-| Release a version                         | `docs/RELEASING.md`                                                                                                                                      |
-| Add a palette action                      | `components/command-palette/command-palette.tsx`                                                                                                         |
-| Change the header or phone tab bar        | `components/app-shell/`                                                                                                                                  |
+| I want to…                                | Go to                                                                                                                                              |
+| ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Add a page                                | `src/app/(app)/<name>/page.tsx` + `components/<name>/<name>-screen.tsx`, then `app-shell/nav-items.ts`                                             |
+| Change a color, font, radius              | `src/app/globals.css` (tokens) — and record it in `DESIGN.md`                                                                                      |
+| Change a quadrant's name, hint, or colors | `src/lib/quadrants.ts` (+ the `--qN` / `--color-qN-wash` tokens in `globals.css`)                                                                  |
+| Change how a task row looks               | `components/task/task-row.tsx` (time cell: `time-cell.tsx`)                                                                                        |
+| Change the task edit panel                | `components/task/task-sheet.tsx`                                                                                                                   |
+| Change how scheduling works               | `components/task/schedule-picker.tsx` + `lib/hooks/use-blocks.ts`                                                                                  |
+| Change drag-and-drop rules                | `components/matrix/matrix-screen.tsx` (drop, preview), `drag-collision.ts` (targeting), `lib/dnd/` (keyboard)                                      |
+| Change date/duration wording              | `src/lib/format.ts`                                                                                                                                |
+| Add a field to tasks/notes                | new `supabase/migrations/000N_….sql` + a test in `supabase/tests/` → `npm run db:reset` → `lib/data/types.ts` → `lib/data/<table>.ts` → hooks → UI |
+| Change how repeating slots end or resume  | `src/lib/series.ts` (+ the end-series trigger: function in 0005, trigger as recreated in 0006)                                                     |
+| Change live sync                          | `src/lib/hooks/use-realtime-sync.ts`                                                                                                               |
+| Change the app icons or share image       | `scripts/generate-icons.mjs` (then run it)                                                                                                         |
+| Change the site's name, description, URL  | `src/lib/site.ts` (used by `app/layout.tsx`, `robots.ts`, `sitemap.ts`)                                                                            |
+| Release a version                         | `docs/RELEASING.md`                                                                                                                                |
+| Add a palette action                      | `components/command-palette/command-palette.tsx`                                                                                                   |
+| Change the header or phone tab bar        | `components/app-shell/`                                                                                                                            |
 
 ## Conventions
 
