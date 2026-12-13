@@ -39,25 +39,26 @@ Zustand · Vitest (+ PGlite for database tests) · Playwright
 
 ```bash
 npm install
-cp .env.example .env.local   # fill in the dev project's key (see the comments)
-npm run db:migrate:dev       # only for a new, empty dev database
+npm run db:start             # local Supabase in Docker (Docker Desktop running)
+cp .env.example .env.local   # paste the key from `npx supabase status`
 npm run dev                  # http://localhost:3000
 ```
 
-Requires Node 22.18 or newer (the repo uses Node 24 via nvm): the test runner and the migration scripts rely on it. Supabase setup, including
-the dev project: [`docs/SUPABASE_SETUP.md`](docs/SUPABASE_SETUP.md).
+Requires Node 22.18 or newer (the repo uses Node 24 via nvm): the test runner and the migration scripts rely on it. Supabase setup, local and
+production: [`docs/SUPABASE_SETUP.md`](docs/SUPABASE_SETUP.md).
 
 ## Scripts
 
-| Command                   | Purpose                                                                                                 |
-| ------------------------- | ------------------------------------------------------------------------------------------------------- |
-| `npm run dev`             | Dev server with hot reload                                                                              |
-| `npm run build` / `start` | Production build / serve                                                                                |
-| `npm run test`            | Unit tests and database tests (migrations run on in-process PGlite)                                     |
-| `npm run test:e2e`        | Browser tests (Playwright, desktop + phone) on a production build; `CI=1` never reuses a running server |
-| `npm run lint` / `format` | ESLint / Prettier                                                                                       |
-| `npm run db:migrate:dev`  | Apply pending migrations to the dev Supabase project                                                    |
-| `npm run db:migrate:prod` | Apply migrations to production: the owner, in a terminal (`docs/RELEASING.md`)                          |
+| Command                        | Purpose                                                                                                 |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------- |
+| `npm run dev`                  | Dev server with hot reload                                                                              |
+| `npm run build` / `start`      | Production build / serve                                                                                |
+| `npm run test`                 | Unit tests and database tests (migrations run on in-process PGlite)                                     |
+| `npm run test:e2e`             | Browser tests (Playwright, desktop + phone) on a production build; `CI=1` never reuses a running server |
+| `npm run lint` / `format`      | ESLint / Prettier                                                                                       |
+| `npm run db:start` / `db:stop` | Start / stop the local Supabase in Docker (migrations applied on start)                                 |
+| `npm run db:reset`             | Rebuild the local database from `supabase/migrations/` (local data is lost)                             |
+| `npm run db:migrate:prod`      | Apply migrations to production: the owner, in a terminal (`docs/RELEASING.md`)                          |
 
 ## Project structure
 

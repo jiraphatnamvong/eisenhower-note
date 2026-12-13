@@ -6,15 +6,15 @@ migration, merges, or pushes without the owner's go.
 
 The live site is https://eisenhower-note.vercel.app (Vercel deploys `main`).
 The production Supabase project is `aslteupqdgszguqwdslx`; development and
-tests use `tkjrroiikhdrueftkrqu` (see `SUPABASE_SETUP.md`).
+tests use the local Supabase in Docker (see `SUPABASE_SETUP.md` §0).
 
 ## Before you start
 
 - The branch has passed `npm run test`, `npx tsc --noEmit -p .`,
   `npm run lint`, and the full e2e suite on a production build against the
-  dev project (`CI=1 npx playwright test`).
-- New migrations have been applied to the dev project with
-  `npm run db:migrate:dev` and have PGlite tests in `supabase/tests/`.
+  local Supabase (`CI=1 npx playwright test`).
+- New migrations apply cleanly with `npm run db:reset` and have PGlite
+  tests in `supabase/tests/`.
 - `docs/SPEC.md` describes the new behaviour, and `docs/HISTORY.md` has the
   release entry.
 

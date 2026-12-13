@@ -107,8 +107,8 @@ auth.users ─┬─< tasks ─┬─< scheduled_blocks    a task's time slots; 
 - **Database tests:** `supabase/tests/` runs every migration on PGlite
   (Postgres in-process, no Docker) behind a small stand-in for Supabase's
   `auth` schema, so constraints, triggers and RLS are tested with
-  `npm run test`. Migrations reach the dev project with
-  `npm run db:migrate:dev` and production with `npm run db:migrate:prod`
+  `npm run test`. Migrations reach the local Supabase with
+  `npm run db:reset` and production with `npm run db:migrate:prod`
   (owner only; `RELEASING.md`). Rules that must hold for every client live in
   the database: a trigger ends a task's repeating slots when it becomes done,
   and `import_backup()` restores a backup in one transaction.
