@@ -96,3 +96,7 @@ scripts in `scripts/`. Full map and a "where do I change…" table:
 
 `prototype/` holds the pre-implementation mockups from v1.0; the current look
 is `DESIGN.md`.
+
+## License
+
+[MIT](LICENSE) © 2026 Jiraphat Namvong
