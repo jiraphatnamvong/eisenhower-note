@@ -1,0 +1,297 @@
+#!/usr/bin/env node
+// Take the README screenshots with a made-up demo account and demo tasks on
+// the LOCAL Supabase. It never touches a hosted project and no real data.
+//
+//   npm run db:start                     local Supabase (Docker)
+//   npm run build && npm run start       the app on http://localhost:3000
+//   npm run screenshots                  writes docs/screenshots/*.png
+//
+// Each run deletes and recreates demo@example.com (its data goes with it),
+// with a fresh random password that is never printed or stored.
+
+import { execSync } from "node:child_process";
+import { randomBytes } from "node:crypto";
+import { mkdirSync } from "node:fs";
+import path from "node:path";
+
+import nextEnv from "@next/env";
+import { chromium, devices } from "@playwright/test";
+
+import { isLocalSupabaseUrl } from "../src/lib/supabase/config.ts";
+
+const root = path.resolve(import.meta.dirname, "..");
+nextEnv.loadEnvConfig(root);
+
+const APP = "http://localhost:3000";
+const OUT = path.join(root, "docs", "screenshots");
+const EMAIL = "demo@example.com";
+const SUPABASE = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
+const ANON = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "";
+
+function fail(message) {
+  console.error(`✗ ${message}`);
+  process.exit(1);
+}
+
+if (!isLocalSupabaseUrl(SUPABASE)) {
+  fail(
+    `NEXT_PUBLIC_SUPABASE_URL is ${SUPABASE || "unset"}, not the local Supabase. Refusing.`,
+  );
+}
+
+// The local stack's admin key, straight from the CLI (never from .env.local).
+const status = execSync("npx supabase status -o env", { cwd: root }).toString();
+const SERVICE = status.match(/^SERVICE_ROLE_KEY="?([^"\r\n]+)/m)?.[1];
+if (!SERVICE)
+  fail("Could not read the local service key. Is `npm run db:start` running?");
+
+async function api(
+  pathname,
+  { method = "GET", key = ANON, token, body, prefer } = {},
+) {
+  const res = await fetch(`${SUPABASE}${pathname}`, {
+    method,
+    headers: {
+      apikey: key,
+      authorization: `Bearer ${token ?? key}`,
+      "content-type": "application/json",
+      ...(prefer ? { prefer } : {}),
+    },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  if (!res.ok) fail(`${method} ${pathname}: ${res.status} ${await res.text()}`);
+  const text = await res.text(); // inserts without return=representation send no body
+  return text ? JSON.parse(text) : null;
+}
+
+// ── Demo account ──────────────────────────────────────────────────────────
+const { users } = await api("/auth/v1/admin/users?per_page=1000", {
+  key: SERVICE,
+});
+for (const user of users.filter((u) => u.email === EMAIL)) {
+  await api(`/auth/v1/admin/users/${user.id}`, {
+    method: "DELETE",
+    key: SERVICE,
+  });
+}
+const password = randomBytes(18).toString("base64url");
+await api("/auth/v1/admin/users", {
+  method: "POST",
+  key: SERVICE,
+  body: { email: EMAIL, password, email_confirm: true },
+});
+const { access_token: token } = await api(
+  "/auth/v1/token?grant_type=password",
+  {
+    method: "POST",
+    body: { email: EMAIL, password },
+  },
+);
+
+// ── Demo data (made up), dated around today in local time ─────────────────
+const now = new Date();
+const pad = (n) => String(n).padStart(2, "0");
+const day = (offset) => {
+  const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset);
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+};
+// The calendar's week starts on Monday.
+const monday = (now.getDay() + 6) % 7; // days since Monday
+const at = (weekday, hour, minute = 0) =>
+  new Date(
+    now.getFullYear(),
+    now.getMonth(),
+    now.getDate() - monday + weekday,
+    hour,
+    minute,
+  ).toISOString();
+
+const taskRows = [
+  {
+    key: "lab",
+    title: "Submit physics lab report",
+    quadrant: 1,
+    deadline: day(0),
+    est_minutes: 60,
+    position: 1,
+  },
+  {
+    key: "bug",
+    title: "Fix sign-up bug before demo",
+    quadrant: 1,
+    status: "in_progress",
+    deadline: day(1),
+    est_minutes: 45,
+    position: 2,
+  },
+  {
+    key: "midterm",
+    title: "Study for algorithms midterm",
+    quadrant: 2,
+    deadline: day(5),
+    est_minutes: 120,
+    position: 1,
+  },
+  {
+    key: "plan",
+    title: "Plan next week",
+    quadrant: 2,
+    est_minutes: 30,
+    position: 2,
+  },
+  {
+    key: "read",
+    title: "Read chapter 5: networking",
+    quadrant: 2,
+    est_minutes: 50,
+    position: 3,
+  },
+  {
+    key: "club",
+    title: "Reply to club emails",
+    quadrant: 3,
+    deadline: day(1),
+    est_minutes: 15,
+    position: 1,
+  },
+  { key: "room", title: "Book a meeting room", quadrant: 3, position: 2 },
+  { key: "icons", title: "Reorganise desktop icons", quadrant: 4, position: 1 },
+  { key: "ink", title: "Buy printer ink", quadrant: 0, position: 1 },
+  { key: "bike", title: "Get bike tyre fixed", quadrant: 0, position: 2 },
+  {
+    key: "run",
+    title: "Morning run",
+    quadrant: 2,
+    repeats: "daily",
+    est_minutes: 30,
+    position: 4,
+  },
+  {
+    key: "cards",
+    title: "Review flashcards",
+    quadrant: 2,
+    repeats: "daily",
+    est_minutes: 15,
+    position: 5,
+  },
+];
+const created = await api("/rest/v1/tasks", {
+  method: "POST",
+  token,
+  prefer: "return=representation",
+  // PostgREST bulk inserts need the same keys on every row.
+  body: taskRows.map((row) => ({
+    status: "open",
+    deadline: null,
+    est_minutes: null,
+    repeats: "none",
+    ...row,
+    key: undefined, // our own label, not a column (JSON drops undefined)
+  })),
+});
+const idByTitle = Object.fromEntries(created.map((t) => [t.title, t.id]));
+const id = Object.fromEntries(
+  taskRows.map((row) => [row.key, idByTitle[row.title]]),
+);
+
+await api("/rest/v1/scheduled_blocks", {
+  method: "POST",
+  token,
+  body: [
+    {
+      task_id: id.run,
+      start_at: at(0, 7),
+      end_at: at(0, 7, 30),
+      recurrence: "daily",
+    },
+    { task_id: id.midterm, start_at: at(1, 9), end_at: at(1, 11) },
+    { task_id: id.midterm, start_at: at(3, 13), end_at: at(3, 15) },
+    { task_id: id.read, start_at: at(2, 10), end_at: at(2, 11) },
+    { task_id: id.bug, start_at: at(4, 14), end_at: at(4, 15, 30) },
+    { task_id: id.lab, start_at: at(monday, 16), end_at: at(monday, 17) },
+    { task_id: id.plan, start_at: at(monday, 19), end_at: at(monday, 19, 30) },
+  ].map((block) => ({ recurrence: "none", ...block })),
+});
+await api("/rest/v1/task_completions", {
+  method: "POST",
+  token,
+  body: [{ task_id: id.cards, occurrence_date: day(0) }],
+});
+await api("/rest/v1/notes", {
+  method: "POST",
+  token,
+  body: [
+    {
+      title: "Midterm topics",
+      // The editor is a plain textarea, so no Markdown syntax here.
+      content_md: [
+        "Algorithms midterm, Friday 9:00",
+        "",
+        "- Sorting: merge sort, quicksort, heaps",
+        "- Graphs: BFS, DFS, Dijkstra",
+        "- Dynamic programming: knapsack, LIS",
+        "",
+        "Practise two past papers before Friday.",
+      ].join("\n"),
+    },
+  ],
+});
+
+// ── Screenshots ───────────────────────────────────────────────────────────
+mkdirSync(OUT, { recursive: true });
+const browser = await chromium.launch();
+
+async function shoot(name, options, route, ready) {
+  const context = await browser.newContext({
+    colorScheme: "light",
+    ...options,
+  });
+  const page = await context.newPage();
+  await page.goto(`${APP}/login`);
+  await page.getByLabel("Email").fill(EMAIL);
+  await page.getByLabel("Password").fill(password);
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await page.waitForURL(`${APP}/`);
+  if (route !== "/") await page.goto(`${APP}${route}`);
+  await ready(page);
+  await page.waitForTimeout(500); // let transitions settle
+  await page.screenshot({ path: path.join(OUT, `${name}.png`) });
+  console.log(`✓ docs/screenshots/${name}.png`);
+  await context.close();
+}
+
+const desktop = {
+  viewport: { width: 1440, height: 900 },
+  deviceScaleFactor: 1,
+};
+const text = (value) => (page) => page.getByText(value).first().waitFor();
+
+await shoot("matrix", desktop, "/", text("Study for algorithms midterm"));
+await shoot(
+  "calendar",
+  desktop,
+  "/calendar",
+  text("Study for algorithms midterm"),
+);
+await shoot(
+  "dashboard",
+  desktop,
+  "/dashboard",
+  text("Submit physics lab report"),
+);
+await shoot(
+  "matrix-dark",
+  { ...desktop, colorScheme: "dark" },
+  "/",
+  text("Study for algorithms midterm"),
+);
+// newContext() rejects the preset's defaultBrowserType.
+const pixel7 = { ...devices["Pixel 7"], defaultBrowserType: undefined };
+await shoot(
+  "mobile",
+  { ...pixel7, viewport: { width: 390, height: 844 } },
+  "/",
+  text("Submit physics lab report"),
+);
+
+await browser.close();

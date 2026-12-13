@@ -6,6 +6,16 @@ calendar.
 
 **Live:** https://eisenhower-note.vercel.app · **Version:** v1.4 (2026-10-11)
 
+![The matrix: an inbox, routines and the four quadrants, each task with its time slot](docs/screenshots/matrix.png)
+
+| Calendar                                                                                     | Dashboard                                                                                               |
+| -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| ![Week view: each day's slots on top, today's timeline below](docs/screenshots/calendar.png) | ![Due and overdue tasks for the week, and today's slots and routines](docs/screenshots/dashboard.png)   |
+| **Dark mode**                                                                                | **Phone**                                                                                               |
+| ![The matrix in dark mode](docs/screenshots/matrix-dark.png)                                 | <img src="docs/screenshots/mobile.png" alt="The matrix on a phone, with bottom navigation" width="240"> |
+
+<sub>Demo account and made-up tasks on a local Supabase; regenerate with `npm run screenshots`.</sub>
+
 ## Features
 
 - **Eisenhower Matrix:** inbox plus 4 quadrants (Do / Schedule / Delegate /
@@ -56,6 +66,7 @@ production: [`docs/SUPABASE_SETUP.md`](docs/SUPABASE_SETUP.md).
 | `npm run test`                 | Unit tests and database tests (migrations run on in-process PGlite)                                     |
 | `npm run test:e2e`             | Browser tests (Playwright, desktop + phone) on a production build; `CI=1` never reuses a running server |
 | `npm run lint` / `format`      | ESLint / Prettier                                                                                       |
+| `npm run screenshots`          | Retake `docs/screenshots/` with a demo account on the local Supabase (app running on port 3000)         |
 | `npm run db:start` / `db:stop` | Start / stop the local Supabase in Docker (migrations applied on start)                                 |
 | `npm run db:reset`             | Rebuild the local database from `supabase/migrations/` (local data is lost)                             |
 | `npm run db:migrate:prod`      | Apply migrations to production: the owner, in a terminal (`docs/RELEASING.md`)                          |
