@@ -26,6 +26,7 @@ src/
 │   ├── review/               /review     → redirects to /dashboard (old v1.0 URL)
 │   ├── login/ forgot-password/ reset-password/   → <LoginScreen /> etc. (signed out)
 │   ├── auth/confirm/route.ts Email-link landing: code → session → /reset-password
+│   ├── api/keep-alive/route.ts   Daily Vercel cron: one query so Supabase isn't paused
 │   ├── actions/auth.ts       Server actions (sign in/up/out, password reset)
 │   ├── globals.css           Design tokens (CSS variables) + global styles
 │   ├── manifest.ts           PWA manifest
@@ -90,7 +91,8 @@ src/
     ├── data/                 The only code that reads and writes app data
     ├── hooks/                TanStack Query hooks over lib/data + small React hooks
     │                         (use-realtime-sync.ts: live sync, mounted in the app shell)
-    ├── supabase/             Client/server Supabase setup
+    ├── supabase/             Client/server Supabase setup (+ anon.ts: no-session client for the cron)
+    ├── cron.ts               Checks the cron request's CRON_SECRET
     ├── auth/                 resolveAuth() for route guards
     ├── store/ui.ts           Zustand UI state (open sheet, calendar view, palette)
     ├── site.ts               The site's address, name and description (metadata, robots, sitemap)
@@ -118,6 +120,7 @@ docs/                         SPEC, ARCHITECTURE, this file, RELEASING, HISTORY,
 public/                       Service worker (installability) and the PWA icons
 prototype/                    Pre-implementation mockups from v1.0 (not maintained)
 .env.example                  Dev and production settings, explained
+vercel.json                   Vercel Cron schedule (daily /api/keep-alive)
 ```
 
 ## Where do I change…

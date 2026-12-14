@@ -16,6 +16,7 @@ How the app is put together, and why. For what it does see
 │                                                                 │
 │  Server side (small): route guard, auth server actions,         │
 │  session refresh (src/proxy.ts), /auth/confirm                  │
+│  daily keep-alive cron (/api/keep-alive, vercel.json)           │
 │                                                                 │
 │  Client side (everything else): one <Page>Screen per route      │
 │     ├── Zustand         UI state: open sheet, picker, view      │
@@ -73,6 +74,7 @@ marked + DOMPurify (task notes) · Vitest · Playwright.
 | `/login`                              | Sign in / sign up                         | public    |
 | `/forgot-password`, `/reset-password` | Password recovery                         | public    |
 | `/auth/confirm`                       | Email-link landing (route handler)        | public    |
+| `/api/keep-alive`                     | Daily Vercel cron ping (route handler)    | cron only |
 
 Signed-in pages share an **app shell** (`components/app-shell/`): header tabs
 on desktop, a bottom tab bar on phones, and four overlays mounted once and
@@ -122,9 +124,18 @@ auth.users ─┬─< tasks ─┬─< scheduled_blocks    a task's time slots; 
 | `completions.ts` | list for a date range · list all · tick · untick                                                                        |
 | `notes.ts`       | list · create · update · delete · search                                                                                |
 | `export.ts`      | export JSON / Markdown / ICS · import JSON via the `import_backup` database function (format builders: `lib/export.ts`) |
+| `health.ts`      | ping the database (one cheap query) for the keep-alive cron                                                             |
 
 Every function takes an optional Supabase client, so tests can pass a fake
 one, and throws on error.
+
+**Keep-alive.** Supabase's Free plan pauses a project after about a week
+with no database activity. Vercel Cron (`vercel.json`) calls
+`/api/keep-alive` once a day at 03:00 UTC (on the Hobby plan, any time in
+that hour). The route answers only `Authorization: Bearer $CRON_SECRET` and
+runs `pingDatabase()` as `anon`, which reads no rows under RLS but still
+counts as activity. Crons run only on the production deployment; Vercel
+doesn't retry a failed run, and failures show in the project's Logs.
 
 ### Caching, writes and sync
 
