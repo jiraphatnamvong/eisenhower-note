@@ -12,8 +12,28 @@ is in [`SPEC.md`](SPEC.md).
 | **v1.2** | 2026-09-28 | Trust and a simpler model: series end dates, End routine instead of Archive, restore-only import, live sync that works, accurate calendar file, new icons. |
 | **v1.3** | 2026-09-28 | Other quadrants make room while you drag a card in; link previews, favicon, robots.txt and sitemap; docs revamped.                                         |
 | **v1.4** | 2026-10-11 | Pages show placeholder rows while their data loads instead of briefly claiming to be empty.                                                                |
+| **v1.5** | 2026-12-14 | Behind the scenes: local Supabase for development and tests, security upgrades, a daily keep-alive so Supabase never pauses, screenshots, MIT license.     |
 
-Live at https://eisenhower-note.vercel.app (Vercel + Supabase). Tags `v1.0` to `v1.4` are on GitHub (`jiraphatnamvong/eisenhower-note`, private).
+Live at https://eisenhower-note.vercel.app (Vercel + Supabase). Tags `v1.0` to `v1.5` are on GitHub (`jiraphatnamvong/eisenhower-note`, public, MIT license).
+
+## v1.5 (2026-12-14)
+
+No database changes and nothing new for users: what the app does is the
+same as v1.4.
+
+- **Local Supabase (#29):** development and the e2e suite run on Supabase in
+  Docker (`npm run db:start`) instead of a hosted project; the e2e suite
+  refuses any URL that isn't local, since it creates and wipes accounts.
+  The hosted dev project is no longer used.
+- **Security upgrades (#30):** Next.js 16.3.4 → 16.4.6 and DOMPurify 3.5.1
+  for the open Dependabot advisories, plus patch updates of indirect
+  packages; `npm audit` reports 0.
+- **Keep-alive (#33):** Supabase's Free plan pauses a project after about a
+  week without database activity. A daily Vercel cron (`vercel.json`, 03:00
+  UTC) calls `/api/keep-alive`, which needs `CRON_SECRET` and runs one cheap
+  query. `robots.txt` now also disallows `/api/`.
+- **README (#31, #32):** screenshots from a made-up demo account
+  (`npm run screenshots`, local Supabase only) and the MIT license.
 
 ## v1.4 (2026-10-11)
 
@@ -151,7 +171,8 @@ the commands above show what they refer to.
 - Node 24 via nvm, zsh. `sudo` resets PATH to the system Node 18, so root
   commands need `sudo -E env "PATH=$PATH" …` (needed once, for Playwright's
   system dependencies).
-- Supabase project `aslteupqdgszguqwdslx`. Email confirmation was turned
-  **off** during development (2026-09-05), which the e2e suite relies on;
-  Site URL and redirect URLs point at the Vercel domain (see
-  `SUPABASE_SETUP.md`).
+- Supabase project `aslteupqdgszguqwdslx` (production). Email confirmation
+  was turned **off** during development (2026-09-05); Site URL and redirect
+  URLs point at the Vercel domain (see `SUPABASE_SETUP.md`). Since v1.5,
+  development and e2e use the local Supabase in Docker, not a hosted
+  project.
