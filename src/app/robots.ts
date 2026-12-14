@@ -17,6 +17,7 @@ export default function robots(): MetadataRoute.Robots {
         "/review",
         "/reset-password",
         "/auth/",
+        "/api/",
       ],
     },
     sitemap: `${SITE_URL}/sitemap.xml`,

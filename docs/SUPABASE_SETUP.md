@@ -113,6 +113,12 @@ Releases, including production migrations, follow
 Set the same two env vars in the Vercel project, and add the production
 domain to the Site URL and Redirect URLs above.
 
+Also set **`CRON_SECRET`** (Production) to a random string of at least 16
+letters and digits. The daily cron in `vercel.json` sends it to
+`/api/keep-alive`, which runs one query so the Free-plan project is never
+paused for inactivity; without it the route refuses every request. Vercel
+reads the value at build time, so redeploy after setting or changing it.
+
 ## 6. Test accounts
 
 The e2e suite signs in as `e2e-worker-<n>@example.com` (one per parallel
