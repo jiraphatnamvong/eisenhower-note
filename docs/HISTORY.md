@@ -168,9 +168,8 @@ the commands above show what they refer to.
 
 ## Environment notes
 
-- Node 24 via nvm, zsh. `sudo` resets PATH to the system Node 18, so root
-  commands need `sudo -E env "PATH=$PATH" …` (needed once, for Playwright's
-  system dependencies).
+- Windows 11 since 2026-09-30 (before that, WSL with Node 24 via nvm), Node
+  22 LTS. Docker Desktop runs the local Supabase.
 - Supabase project `aslteupqdgszguqwdslx` (production). Email confirmation
   was turned **off** during development (2026-09-05); Site URL and redirect
   URLs point at the Vercel domain (see `SUPABASE_SETUP.md`). Since v1.5,

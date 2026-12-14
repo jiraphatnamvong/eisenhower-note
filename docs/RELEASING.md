@@ -38,7 +38,7 @@ Migrations come in two kinds, and the order matters:
 1. **Back up (you).** Live site → Dashboard → Export & backup → **JSON**.
 2. **Connect (you).** Add `PROD_DATABASE_URL=` to `.env.local` (production
    project → Connect → **Session pooler**, with the database password; the
-   direct host is IPv6-only and doesn't work from WSL). The layout is in
+   direct host is IPv6-only, which many networks can't reach). The layout is in
    `.env.example`.
 3. **Preview.** `npm run db:migrate:prod -- --list` shows what has run and
    what will run, and changes nothing. A read-only check of the data the

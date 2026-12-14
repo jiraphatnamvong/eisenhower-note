@@ -62,8 +62,8 @@ Run the migrations **in order**, in one of three ways (locally,
   for a hosted dev project if you keep one. Add the project's connection
   string to `.env.local` as
   `DEV_DATABASE_URL` or `PROD_DATABASE_URL`, using **Connect → Session
-  pooler** (IPv4; the "direct" address is IPv6-only and doesn't work from
-  WSL). The script (`scripts/migrate.mjs`) applies only what's missing,
+  pooler** (IPv4; the "direct" address is IPv6-only, which many networks
+  can't reach). The script (`scripts/migrate.mjs`) applies only what's missing,
   records it in `supabase_migrations.schema_migrations`, and runs each file
   in a transaction. Migrations that were pasted in by hand are recognised
   and recorded instead of re-run. `-- --list` shows the plan without

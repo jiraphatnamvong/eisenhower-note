@@ -54,7 +54,7 @@ cp .env.example .env.local   # paste the key from `npx supabase status`
 npm run dev                  # http://localhost:3000
 ```
 
-Requires Node 22.18 or newer (the repo uses Node 24 via nvm): the test runner and the migration scripts rely on it. Supabase setup, local and
+Requires Node 22.18 or newer: the test runner and the migration scripts rely on it. Supabase setup, local and
 production: [`docs/SUPABASE_SETUP.md`](docs/SUPABASE_SETUP.md).
 
 ## Scripts
@@ -68,6 +68,7 @@ production: [`docs/SUPABASE_SETUP.md`](docs/SUPABASE_SETUP.md).
 | `npm run lint` / `format`      | ESLint / Prettier                                                                                       |
 | `npm run screenshots`          | Retake `docs/screenshots/` with a demo account on the local Supabase (app running on port 3000)         |
 | `npm run db:start` / `db:stop` | Start / stop the local Supabase in Docker (migrations applied on start)                                 |
+| `npm run db:status`            | Local Supabase URLs and keys (paste the publishable key into `.env.local`)                              |
 | `npm run db:reset`             | Rebuild the local database from `supabase/migrations/` (local data is lost)                             |
 | `npm run db:migrate:prod`      | Apply migrations to production: the owner, in a terminal (`docs/RELEASING.md`)                          |
 
