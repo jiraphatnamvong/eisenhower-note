@@ -16,7 +16,12 @@ export function TimeCell({
   return (
     <button
       type="button"
-      aria-label={`Schedule "${title}"`}
+      // The visible time stays in the name (WCAG 2.5.3, label in name).
+      aria-label={
+        scheduled
+          ? `Schedule "${title}", ${plateText(scheduled)}`
+          : `Schedule "${title}"`
+      }
       title={scheduled ? `Scheduled ${scheduled}` : "Give it a time"}
       onClick={onClick}
       className="group/time focus-visible:ring-ring flex w-[4.25rem] shrink-0 items-center outline-none focus-visible:ring-2 focus-visible:ring-inset"
@@ -45,17 +50,29 @@ export function TimeCellFace({
       </span>
     );
   }
-  // "Tue 9:00" / "Oct 6 9:00" → day plate over a zero-padded 24h time.
-  const split = scheduled.lastIndexOf(" ");
-  const day = scheduled.slice(0, split);
-  const time = scheduled.slice(split + 1);
+  const { day, time } = splitScheduled(scheduled);
   return (
     <span className="bg-signal text-signal-foreground flex h-9 w-[4.25rem] flex-col items-center justify-center rounded-[3px] leading-none group-hover/time:brightness-105">
       <span className="caps text-[10px] font-bold">{day}</span>
       {/* Keeps the text "Tue 09:00" for search and assistive tech. */}{" "}
       <span className="font-condensed mt-0.5 text-[16px] font-bold tabular-nums">
-        {time.padStart(5, "0")}
+        {time}
       </span>
     </span>
   );
+}
+
+/** "Tue 9:00" / "Oct 6 9:00" → the day, and a zero-padded 24h time. */
+function splitScheduled(scheduled: string) {
+  const split = scheduled.lastIndexOf(" ");
+  return {
+    day: scheduled.slice(0, split),
+    time: scheduled.slice(split + 1).padStart(5, "0"),
+  };
+}
+
+/** What the plate shows, as text: "Tue 09:00". */
+function plateText(scheduled: string) {
+  const { day, time } = splitScheduled(scheduled);
+  return `${day} ${time}`;
 }
