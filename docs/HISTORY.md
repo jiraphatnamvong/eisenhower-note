@@ -13,8 +13,24 @@ is in [`SPEC.md`](SPEC.md).
 | **v1.3** | 2026-09-28 | Other quadrants make room while you drag a card in; link previews, favicon, robots.txt and sitemap; docs revamped.                                         |
 | **v1.4** | 2026-10-11 | Pages show placeholder rows while their data loads instead of briefly claiming to be empty.                                                                |
 | **v1.5** | 2026-12-14 | Behind the scenes: local Supabase for development and tests, security upgrades, a daily keep-alive so Supabase never pauses, screenshots, MIT license.     |
+| **v1.6** | 2026-12-14 | Every package up to date (Next.js 16.5, React 19.3, ESLint 10) and the docs brought in line with today's setup.                                            |
 
-Live at https://eisenhower-note.vercel.app (Vercel + Supabase). Tags `v1.0` to `v1.5` are on GitHub (`jiraphatnamvong/eisenhower-note`, public, MIT license).
+Live at https://eisenhower-note.vercel.app (Vercel + Supabase). Tags `v1.0` to `v1.6` are on GitHub (`jiraphatnamvong/eisenhower-note`, public, MIT license).
+
+## v1.6 (2026-12-14)
+
+Released the same day as v1.5; no database changes and nothing new for
+users.
+
+- **Packages:** Next.js 16.4.6 → 16.5.1 and React 19.2.8 → 19.3.1; ESLint
+  9 → 10, PGlite 0.3 → 0.6, jest-dom 7 → 8, `cn` 0.2 → 0.5; Supabase,
+  TanStack Query, Tailwind, Playwright 1.66 and the rest to their latest
+  versions in range. `npm audit`: 0. `cn` gives the same output as before
+  on all the app's class names. Not upgraded: TypeScript 7
+  (`eslint-config-next` needs < 6.1) and `@types/node` 26.
+- **Docs:** the WSL-era notes are gone (the repo has been on Windows since
+  2026-09-30); the README says to run `npx playwright install chromium`
+  after a Playwright upgrade, and lists `npm run db:status`.
 
 ## v1.5 (2026-12-14)
 
