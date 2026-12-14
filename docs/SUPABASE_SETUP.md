@@ -81,6 +81,8 @@ Run the migrations **in order**, in one of three ways (locally,
    ownership checks, one access policy per table
 6. `supabase/migrations/0006_simplify.sql`: routine = a task that repeats,
    statuses open / in progress / done, tags removed, `import_backup`
+7. `supabase/migrations/0007_guest_cleanup.sql`: `purge_stale_guests`,
+   which deletes guest demo accounts after 7 days
 
 They also switch on Row Level Security and add `tasks`,
 `scheduled_blocks`, `task_completions` and `notes` to Realtime; there is
@@ -88,6 +90,12 @@ nothing to toggle by hand. What each table holds:
 [`database/DATABASE.md`](database/DATABASE.md).
 
 ## 4. Auth settings
+
+**Authentication → Sign In / Providers → Allow anonymous sign-ins**: on.
+"Try the demo" signs visitors in as anonymous users; with it off, the button
+says "The demo is switched off right now." The local stack has it on
+(`supabase/config.jsonc`). Supabase limits it to 30 an hour per IP address
+(**Authentication → Rate Limits**).
 
 **Authentication → Sign In / Providers → Email**:
 

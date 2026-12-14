@@ -2,7 +2,7 @@
 -- Eisenhower Note — the whole database in one file (learning reference)
 -- =============================================================================
 --
--- This is what you get after running supabase/migrations/0001–0006 in order,
+-- This is what you get after running supabase/migrations/0001–0007 in order,
 -- rewritten as a single script with extra comments. It is for reading and for
 -- practising on a scratch database. The migrations stay the source of truth:
 -- DON'T run this against the real project (every table already exists there).
@@ -25,6 +25,7 @@
 --   5. Row Level Security (who may see and change which rows)
 --   6. Realtime
 --   7. import_backup — restoring a JSON backup
+--   8. purge_stale_guests — deleting guest demo accounts after 7 days
 -- =============================================================================
 
 
@@ -423,3 +424,51 @@ begin
   end if;
 end;
 $$;
+
+
+-- =============================================================================
+-- 8. purge_stale_guests — deleting guest demo accounts after 7 days
+-- =============================================================================
+-- "Try the demo" signs visitors in as anonymous users (auth.users.is_anonymous).
+-- The daily cron calls this to delete those older than 7 days; everything they
+-- own goes with them through the `on delete cascade` foreign keys.
+-- SECURITY DEFINER: runs with the owner's rights (only the owner may delete
+-- from auth.users), so it takes no arguments, never touches a real account,
+-- and pins search_path to '' so a caller can't swap in their own auth.users.
+
+create function public.purge_stale_guests()
+returns integer
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  removed integer;
+begin
+  -- At most 1,000 a call keeps one run short; the daily cron catches up.
+  with stale as (
+    select id from auth.users
+     where is_anonymous
+       and created_at < now() - interval '7 days'
+     order by created_at
+     limit 1000
+  )
+  delete from auth.users u
+   using stale
+   where u.id = stale.id;
+  get diagnostics removed = row_count;
+  return removed;
+end;
+$$;
+
+-- The cron has only the public anon key, so `anon` may call it too: all it
+-- can do is the clean-up the cron does anyway.
+revoke all on function public.purge_stale_guests() from public;
+do $$
+begin
+  if exists (select 1 from pg_roles where rolname = 'anon') then
+    grant execute on function public.purge_stale_guests() to anon;
+  end if;
+end;
+$$;
+grant execute on function public.purge_stale_guests() to authenticated;

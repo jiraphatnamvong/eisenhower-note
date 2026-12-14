@@ -475,7 +475,7 @@ Plain and flat; color carries meaning, not the button.
 
 ### Navigation
 
-- **Header band:** 56px Enamel Navy: brand mark and condensed wordmark, uppercase condensed tabs (band-muted, white when hovered or active; the active tab carries a 3px white underline), search field (white/8 fill), New task, Triage count, live clock, account initial.
+- **Header band:** 56px Enamel Navy: brand mark and condensed wordmark, uppercase condensed tabs (band-muted, white when hovered or active; the active tab carries a 3px white underline), search field (white/8 fill), New task, Triage count, live clock, account initial ("G" for a guest, whose menu reads "Guest demo" and offers Leave demo in place of Sign out).
 - **Phone:** a fixed four-tab bottom bar on the band color with icon over 11px caps; the active tab gets a 3px white top bar. A sticky, horizontally scrolling board index sits under the header below `lg`.
 
 ### TIME Cell (signature)
@@ -575,7 +575,12 @@ The station entrance: the same board, with the brand where a plate would be.
 - **Lede strip:** 13px muted ink on muted/70, one line under the band ("Sign in to your workspace" / "Create your account"), divided by a seam.
 - **Setup notice** (Supabase not configured): a 12px strip on the muted fill under the lede, the same neutral notice as the app shell's. Never yellow.
 - **Form:** 16px padding (20px from `sm`): 14px 600 labels over 44px fields, an optional right-aligned 12px text link beside the label ("Forgot password?"), then a full-width 44px primary button. Errors are 14px 500 Error Red text announced as alerts; a confirmation ("check your email", "password updated") is a neutral muted box with a check icon, never green: green is Q2.
+- **Demo section** (sign in only): under a seam after the form, at the form's padding: "Just looking? Open a sample workspace. No account needed." in 14px muted ink over a full-width 44px outline button in ink, 600, "Try the demo" with a trailing arrow line icon ("Opening the demo…" while it works). Outline, never primary or yellow: signing in stays the board's main action, and the demo commits no time. Its error uses the form's Error Red line.
 - **Footer strip:** a 48px row under a seam with the way across or back in 14px muted ink and a 600 primary text link ("Don’t have an account? Sign up", "Remembered it? Back to sign in"), the link padded to a 44px hit area.
+
+### Demo Strip (guests only)
+
+A notice, not a board: the same neutral muted strip as the setup notice, shown under the header band while a guest explores the demo (a labelled `section`, "Guest demo"). At least 36px tall with the header's side padding: GUEST DEMO in 12px 700 caps ink, then 13px muted ink "Sample data, private to you. It’s deleted 7 days after you started." (the second sentence hidden on phones so the strip stays one line), then a right-aligned 600 primary text button "Leave demo" (44px tall on phones) that signs out. Never yellow or red: it carries no committed time and nothing is due.
 
 ### Task Row motion
 

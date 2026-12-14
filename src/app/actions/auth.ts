@@ -4,6 +4,8 @@ import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
+import { seedDemoWorkspace } from "@/lib/data/demo";
+import { buildDemoBackup, parseDemoClock } from "@/lib/demo";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 
@@ -74,6 +76,53 @@ export async function signup(
     return {
       message: "Account created. Check your email to confirm it, then sign in.",
     };
+  }
+
+  revalidatePath("/", "layout");
+  redirect("/");
+}
+
+/**
+ * "Try the demo": signs the visitor in as a guest (an anonymous Supabase
+ * user, deleted after 7 days by the daily cron) and loads the sample
+ * workspace at their local date and time (hidden `today` / `offset` fields).
+ */
+export async function startDemo(
+  _prevState: AuthFormState,
+  formData: FormData,
+): Promise<AuthFormState> {
+  if (!isSupabaseConfigured()) return NOT_CONFIGURED;
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.signInAnonymously();
+
+  if (error) {
+    if (
+      error.name === "AuthRetryableFetchError" ||
+      error.message === "Failed to fetch"
+    ) {
+      return {
+        error:
+          "Could not reach Supabase. Check your connection and .env.local values.",
+      };
+    }
+    if (error.status === 429) {
+      return {
+        error: "Too many demos started from here. Try again in an hour.",
+      };
+    }
+    if (/anonymous sign-ins are disabled/i.test(error.message)) {
+      return { error: "The demo is switched off right now." };
+    }
+    return { error: error.message };
+  }
+
+  const clock = parseDemoClock(formData.get("today"), formData.get("offset"));
+  try {
+    await seedDemoWorkspace(buildDemoBackup(clock), supabase);
+  } catch (seedError) {
+    // The guest is signed in either way; an empty workspace still works.
+    console.error("demo: sample workspace failed to load", seedError);
   }
 
   revalidatePath("/", "layout");

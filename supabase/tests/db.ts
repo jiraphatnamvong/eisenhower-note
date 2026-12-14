@@ -13,7 +13,10 @@ const MIGRATIONS_DIR = path.resolve(__dirname, "../migrations");
 
 const SUPABASE_STUB = `
   create schema auth;
-  create table auth.users (id uuid primary key, email text);
+  create table auth.users (
+    id uuid primary key, email text,
+    is_anonymous boolean not null default false,
+    created_at timestamptz not null default now());
   create function auth.uid() returns uuid language sql stable as
     $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
   create publication supabase_realtime;
@@ -53,7 +56,7 @@ export async function createDb(
   const db = new PGlite();
   await db.exec(SUPABASE_STUB);
   await db.query(
-    `insert into auth.users values ($1, 'alice@example.com'), ($2, 'bob@example.com')`,
+    `insert into auth.users (id, email) values ($1, 'alice@example.com'), ($2, 'bob@example.com')`,
     [ALICE, BOB],
   );
   for (const file of migrationFiles()) {

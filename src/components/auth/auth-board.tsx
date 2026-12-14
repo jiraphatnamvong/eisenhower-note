@@ -6,13 +6,14 @@ import { SupabaseNotice } from "@/components/app-shell/supabase-notice";
 /**
  * The station entrance: one centered board for the signed-out screens
  * (sign in / sign up, forgot password, choose a new password). Enamel band
- * with the brand mark and the screen's title, a lede strip, the form, and
- * an optional footer strip for the way back.
+ * with the brand mark and the screen's title, a lede strip, the form, an
+ * optional aside section, and an optional footer strip for the way back.
  */
 export function AuthBoard({
   title,
   lede,
   configured,
+  aside,
   footer,
   children,
 }: {
@@ -21,6 +22,8 @@ export function AuthBoard({
   lede: string;
   /** False when Supabase credentials are missing: shows the setup notice. */
   configured: boolean;
+  /** A second section under its own seam, after the form (the demo). */
+  aside?: React.ReactNode;
   footer?: React.ReactNode;
   children: React.ReactNode;
 }) {
@@ -44,6 +47,8 @@ export function AuthBoard({
         )}
 
         <div className="p-4 sm:p-5">{children}</div>
+
+        {aside && <div className="border-t p-4 sm:p-5">{aside}</div>}
 
         {footer && (
           <p className="text-muted-foreground flex min-h-12 flex-wrap items-center justify-center gap-x-1 border-t px-4 text-sm">

@@ -26,8 +26,8 @@ src/
 │   ├── review/               /review     → redirects to /dashboard (old v1.0 URL)
 │   ├── login/ forgot-password/ reset-password/   → <LoginScreen /> etc. (signed out)
 │   ├── auth/confirm/route.ts Email-link landing: code → session → /reset-password
-│   ├── api/keep-alive/route.ts   Daily Vercel cron: one query so Supabase isn't paused
-│   ├── actions/auth.ts       Server actions (sign in/up/out, password reset)
+│   ├── api/keep-alive/route.ts   Daily Vercel cron: one query so Supabase isn't paused, then old guests deleted
+│   ├── actions/auth.ts       Server actions (sign in/up/out, guest demo, password reset)
 │   ├── globals.css           Design tokens (CSS variables) + global styles
 │   ├── manifest.ts           PWA manifest
 │   ├── icon.svg · apple-icon.png · favicon.ico   app icons (scripts/generate-icons.mjs)
@@ -43,9 +43,10 @@ src/
 │   │   ├── app-header.tsx      navy header band: tabs, search, New task, Triage
 │   │   ├── nav-items.ts        the page list (add a page here)
 │   │   ├── supabase-notice.tsx "Supabase not configured / unreachable" strip (shell, triage, auth)
+│   │   ├── demo-strip.tsx      "Guest demo" strip with Leave demo (guests only)
 │   │   ├── brand-mark.tsx · live-clock.tsx · offline-overlay.tsx
 │   ├── auth/                 Signed-out screens on one shared Entrance Board
-│   │   ├── auth-board.tsx      <AuthBoard> (band · lede · form · footer), AuthField, AuthFeedback
+│   │   ├── auth-board.tsx      <AuthBoard> (band · lede · form · aside · footer), AuthField, AuthFeedback
 │   │   └── login-screen.tsx · forgot-password-screen.tsx · reset-password-screen.tsx
 │   ├── board/                Departure Board primitives used by every page
 │   │   ├── board.tsx           <Board> (navy band + rows), <BoardBand>, BoardRows, BoardEmpty
@@ -93,6 +94,7 @@ src/
     │                         (use-realtime-sync.ts: live sync, mounted in the app shell)
     ├── supabase/             Client/server Supabase setup (+ anon.ts: no-session client for the cron)
     ├── cron.ts               Checks the cron request's CRON_SECRET
+    ├── demo.ts               The guest demo's sample workspace (a backup for import_backup)
     ├── auth/                 resolveAuth() for route guards
     ├── store/ui.ts           Zustand UI state (open sheet, calendar view, palette)
     ├── site.ts               The site's address, name and description (metadata, robots, sitemap)
@@ -109,7 +111,7 @@ Outside `src/`:
 
 ```
 supabase/
-├── migrations/               0001…0006, the database's source of truth (applied in order)
+├── migrations/               0001…0007, the database's source of truth (applied in order)
 └── tests/                    Every migration run on in-process PGlite: constraints, triggers, RLS
 scripts/
 ├── migrate.mjs               npm run db:migrate:dev / :prod

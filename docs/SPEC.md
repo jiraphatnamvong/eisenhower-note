@@ -22,6 +22,8 @@ what a user can do, this file changes in the same commit.
   slots, today's routines.
 - Hold markdown notes with checklists on each task, plus standalone notes.
 - Search tasks and notes from a command palette (Ctrl K / ⌘K).
+- Let a visitor **try it without an account**: "Try the demo" opens a private
+  sample workspace (§11).
 - Export everything as JSON (re-importable), Markdown, or a calendar file
   (.ics).
 - Sync between devices, work on phone and desktop, in light or dark theme,
@@ -326,6 +328,17 @@ On the Dashboard's **Export & backup** row. Files are named
 - **Sign up and sign in with email + password**; reset a forgotten password by
   email (new password 6+ characters). Whether sign-up needs email
   confirmation is a Supabase setting.
+- **Try the demo** without an account: the button on the sign-in page signs
+  the visitor in as a **guest** and opens a sample workspace laid out on
+  their own clock: 13 tasks across the Inbox, the four quadrants and two
+  routines, six slots this week (one daily, one weekly), five past
+  check-offs, and a "Welcome to the demo" note listing things to try. The
+  guest can use every part of the workspace. A "Guest demo" strip under
+  the header says the data is private and deleted after 7 days, with
+  **Leave demo** (also in the account menu, in place of Sign out), which
+  signs out and returns to the sign-in page. Each click makes a new, empty
+  guest; Supabase allows 30 an hour from one IP address ("Too many demos
+  started from here").
 - Use it on **desktop and phone**: header tabs on desktop, a bottom tab bar on
   phones, 44px touch targets, no sideways scrolling.
 - Use it **fully by keyboard**, including drag-and-drop. Accessibility is
@@ -344,6 +357,9 @@ On the Dashboard's **Export & backup** row. Files are named
 ### Can't
 
 - Sign in with Google.
+- Keep a guest workspace: it's deleted, with everything in it, 7 days after
+  it was made (by the daily clean-up), and leaving the demo can't be undone.
+  A guest can't turn the demo into a real account.
 - Work offline: a full-screen "offline" notice covers the app until the
   connection returns. Nothing is stored for offline use.
 - Share tasks or collaborate. Each account sees only its own data (enforced

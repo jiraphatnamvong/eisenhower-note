@@ -11,6 +11,7 @@ import type { AuthNotice } from "@/lib/auth/resolve-auth";
 import { useRealtimeSync } from "@/lib/hooks/use-realtime-sync";
 import { cn } from "@/lib/utils";
 
+import { DemoStrip } from "./demo-strip";
 import { SupabaseNotice } from "./supabase-notice";
 import { NAV_ITEMS, useNavActive } from "./nav-items";
 
@@ -21,10 +22,13 @@ import { NAV_ITEMS, useNavActive } from "./nav-items";
  */
 export function AppShell({
   userEmail,
+  isGuest = false,
   notice,
   children,
 }: {
   userEmail: string | null;
+  /** Signed in through "Try the demo". */
+  isGuest?: boolean;
   notice: AuthNotice;
   children: React.ReactNode;
 }) {
@@ -32,7 +36,8 @@ export function AppShell({
   useRealtimeSync();
   return (
     <div className="bg-background text-foreground flex h-dvh flex-col overflow-hidden">
-      <AppHeader userEmail={userEmail} />
+      <AppHeader userEmail={userEmail} isGuest={isGuest} />
+      {isGuest && <DemoStrip className="shrink-0" />}
       {notice && (
         <SupabaseNotice
           notice={notice}

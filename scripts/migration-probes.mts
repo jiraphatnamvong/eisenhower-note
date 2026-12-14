@@ -21,4 +21,5 @@ export const MIGRATION_PROBES: Record<string, string> = {
               where table_schema = 'public' and table_name = 'scheduled_blocks'
                 and column_name = 'repeat_until') as applied`,
   "0006": `select to_regprocedure('public.import_backup(jsonb)') is not null as applied`,
+  "0007": `select to_regprocedure('public.purge_stale_guests()') is not null as applied`,
 };
