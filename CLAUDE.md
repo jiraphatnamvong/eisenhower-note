@@ -63,6 +63,13 @@ for condensed uppercase labels, `max-sm:min-h-11` for 44px phone targets. UI wor
   keyed by `parallelIndex` (never `workerIndex` / `TEST_WORKER_INDEX`, which
   grows on worker restarts). The fixtures refuse to reuse, save, or wipe a
   session that belongs to another slot's account.
+- After upgrading `@playwright/test`, run `npx playwright install chromium`:
+  otherwise every test fails at `browserType.launch` ("Executable doesn't
+  exist"). Don't pipe `playwright test` into `tail`, which hides its exit
+  code; read the summary counts.
+- `wipe failed: 401 … "JWT issued at future"` right after Docker Desktop
+  starts is clock skew between Windows and Docker's VM, not a bug; it passes
+  on retry or once the clocks settle.
 - Parallel mobile runs against `next dev` are slower and flakier than a
   production build; confirm a suspicious failure with `--retries=0 --workers=1`.
 

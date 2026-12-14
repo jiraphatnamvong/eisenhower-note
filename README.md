@@ -54,8 +54,13 @@ cp .env.example .env.local   # paste the key from `npx supabase status`
 npm run dev                  # http://localhost:3000
 ```
 
-Requires Node 22.18 or newer: the test runner and the migration scripts rely on it. Supabase setup, local and
-production: [`docs/SUPABASE_SETUP.md`](docs/SUPABASE_SETUP.md).
+Requires Node 22.18 or newer: the test runner and the migration scripts rely on it.
+Before the first browser test run, and after every Playwright upgrade, run
+`npx playwright install chromium` (each Playwright version needs its own
+browser build).
+
+Supabase setup, local and production:
+[`docs/SUPABASE_SETUP.md`](docs/SUPABASE_SETUP.md).
 
 ## Scripts
 
