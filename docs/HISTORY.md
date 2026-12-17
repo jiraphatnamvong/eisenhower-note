@@ -14,8 +14,27 @@ is in [`SPEC.md`](SPEC.md).
 | **v1.4** | 2026-10-11 | Pages show placeholder rows while their data loads instead of briefly claiming to be empty.                                                                |
 | **v1.5** | 2026-12-14 | Behind the scenes: local Supabase for development and tests, security upgrades, a daily keep-alive so Supabase never pauses, screenshots, MIT license.     |
 | **v1.6** | 2026-12-14 | Every package up to date (Next.js 16.5, React 19.3, ESLint 10) and the docs brought in line with today's setup.                                            |
+| **v1.7** | 2026-12-17 | A public homepage for signed-out visitors and a one-click guest demo (also at /demo): a private sample workspace, no account, deleted after 7 days.        |
 
-Live at https://eisenhower-note.vercel.app (Vercel + Supabase). Tags `v1.0` to `v1.6` are on GitHub (`jiraphatnamvong/eisenhower-note`, public, MIT license).
+Live at https://eisenhower-note.vercel.app (Vercel + Supabase). Tags `v1.0` to `v1.7` are on GitHub (`jiraphatnamvong/eisenhower-note`, public, MIT license).
+
+## v1.7 (2026-12-17)
+
+For visitors who don't have an account yet (PRs #36 and #37).
+
+- **Guest demo:** "Try the demo" (homepage, sign-in page, or the
+  shareable `/demo` link) signs the visitor in as an anonymous Supabase
+  user and loads a sample workspace on their own date and time zone. A
+  "Guest demo" strip offers Create an account and Leave demo. Migration
+  **0007** adds `purge_stale_guests()`; the daily keep-alive cron deletes
+  guests older than 7 days. Production: 0007 applied and anonymous
+  sign-ins switched on before the merge.
+- **Homepage:** signed-out visitors to `/` see a product page (the proxy
+  rewrites to `/welcome`, so the URL stays `/`): a sample Today board you
+  can give a time to, the four quadrants, real app screenshots, features.
+  Signed in, `/` is still the Matrix.
+- **Fixes:** a scheduled time cell's accessible name now includes its
+  visible time (WCAG 2.5.3); the app header fits 320px phones.
 
 ## v1.6 (2026-12-14)
 
