@@ -97,9 +97,16 @@ export function AppHeader({
           </kbd>
         </button>
 
-        <Button variant="band-outline" size="band" onClick={onNewTask}>
+        {/* Below 360px (small phones) the header can't fit the label next
+            to Triage: icon only, same accessible name. */}
+        <Button
+          variant="band-outline"
+          size="band"
+          onClick={onNewTask}
+          className="max-[359px]:min-w-11 max-[359px]:px-0"
+        >
           <PlusIcon aria-hidden />
-          New task
+          <span className="max-[359px]:sr-only">New task</span>
         </Button>
 
         {inboxCount > 0 && (

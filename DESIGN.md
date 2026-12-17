@@ -537,7 +537,7 @@ Plain and flat; color carries meaning, not the button.
 
 ### Navigation
 
-- **Header band:** 56px Enamel Navy: brand mark and condensed wordmark, uppercase condensed tabs (band-muted, white when hovered or active; the active tab carries a 3px white underline), search field (white/8 fill), New task, Triage count, live clock, account initial ("G" for a guest, whose menu reads "Guest demo" and offers Create an account and Leave demo in place of Sign out).
+- **Header band:** 56px Enamel Navy: brand mark and condensed wordmark, uppercase condensed tabs (band-muted, white when hovered or active; the active tab carries a 3px white underline), search field (white/8 fill), New task, Triage count, live clock, account initial ("G" for a guest, whose menu reads "Guest demo" and offers Create an account and Leave demo in place of Sign out) Below 360px wide, New task shows its plus icon only (same accessible name) so the row fits a 320px phone.
 - **Phone:** a fixed four-tab bottom bar on the band color with icon over 11px caps; the active tab gets a 3px white top bar. A sticky, horizontally scrolling board index sits under the header below `lg`.
 
 ### TIME Cell (signature)
