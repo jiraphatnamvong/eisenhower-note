@@ -17,6 +17,7 @@ export function Board({
   titleAs = "h3",
   hint,
   count,
+  end,
   highlight,
   notice,
   showColumns,
@@ -32,6 +33,8 @@ export function Board({
   hint?: string;
   /** null while the board's data is still loading. */
   count: number | null;
+  /** Shown at the band's right end before the count (e.g. a clock). */
+  end?: React.ReactNode;
   /** Drop-target outline while a row is dragged over the board. */
   highlight?: string | false;
   notice?: React.ReactNode;
@@ -58,6 +61,7 @@ export function Board({
         hint={hint}
         count={count}
         countNoun={count === 1 ? "task" : "tasks"}
+        end={end}
       />
       {notice}
       {showColumns && (
@@ -103,6 +107,7 @@ export function BoardBand({
   count,
   countNoun,
   countHidden = false,
+  end,
 }: {
   plate: React.ReactNode;
   title: string;
@@ -114,6 +119,8 @@ export function BoardBand({
   countNoun?: string;
   /** Hide the count from screen readers when it repeats nearby text. */
   countHidden?: boolean;
+  /** Shown at the right end, before the count (e.g. a clock). */
+  end?: React.ReactNode;
 }) {
   return (
     <div className="bg-band text-band-foreground flex min-h-11 items-center gap-3 px-3">
@@ -124,11 +131,15 @@ export function BoardBand({
           {hint}
         </span>
       )}
-      {count === null && <CountSkeleton className="ml-auto" />}
+      {end && <span className="ml-auto">{end}</span>}
+      {count === null && <CountSkeleton className={cn(!end && "ml-auto")} />}
       {count !== undefined && count !== null && (
         <span
           aria-hidden={countHidden || undefined}
-          className="font-condensed ml-auto text-lg font-semibold tabular-nums"
+          className={cn(
+            "font-condensed text-lg font-semibold tabular-nums",
+            !end && "ml-auto",
+          )}
         >
           {count}
           {countNoun && <span className="sr-only"> {countNoun}</span>}

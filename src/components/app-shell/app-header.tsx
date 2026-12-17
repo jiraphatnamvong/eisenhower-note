@@ -13,7 +13,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
 import { useTransition } from "react";
 
-import { signOut } from "@/app/actions/auth";
+import { leaveDemo, signOut } from "@/app/actions/auth";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -97,9 +97,16 @@ export function AppHeader({
           </kbd>
         </button>
 
-        <Button variant="band-outline" size="band" onClick={onNewTask}>
+        {/* Below 360px (small phones) the header can't fit the label next
+            to Triage: icon only, same accessible name. */}
+        <Button
+          variant="band-outline"
+          size="band"
+          onClick={onNewTask}
+          className="max-[359px]:min-w-11 max-[359px]:px-0"
+        >
           <PlusIcon aria-hidden />
-          New task
+          <span className="max-[359px]:sr-only">New task</span>
         </Button>
 
         {inboxCount > 0 && (
@@ -154,18 +161,29 @@ export function AppHeader({
               {resolvedTheme === "dark" ? "Light theme" : "Dark theme"}
             </DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuItem
-              disabled={signingOut}
-              onSelect={() => startSignOut(() => signOut())}
-            >
-              {isGuest
-                ? signingOut
-                  ? "Leaving…"
-                  : "Leave demo"
-                : signingOut
-                  ? "Signing out…"
-                  : "Sign out"}
-            </DropdownMenuItem>
+            {isGuest ? (
+              <>
+                <DropdownMenuItem
+                  disabled={signingOut}
+                  onSelect={() => startSignOut(() => leaveDemo("sign-up"))}
+                >
+                  Create an account
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  disabled={signingOut}
+                  onSelect={() => startSignOut(() => leaveDemo("home"))}
+                >
+                  {signingOut ? "Leaving…" : "Leave demo"}
+                </DropdownMenuItem>
+              </>
+            ) : (
+              <DropdownMenuItem
+                disabled={signingOut}
+                onSelect={() => startSignOut(() => signOut())}
+              >
+                {signingOut ? "Signing out…" : "Sign out"}
+              </DropdownMenuItem>
+            )}
           </DropdownMenuContent>
         </DropdownMenu>
       </div>

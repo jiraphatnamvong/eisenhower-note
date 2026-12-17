@@ -2,14 +2,16 @@ import type { MetadataRoute } from "next";
 
 import { SITE_URL } from "@/lib/site";
 
-// Only the sign-in pages are public; everything else is a signed-in user's
-// own data (and redirects crawlers to /login anyway).
+// Public: the homepage ("/", served from /welcome to signed-out visitors)
+// and the sign-in pages. Everything else is a signed-in user's own data.
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: {
       userAgent: "*",
-      allow: ["/login", "/forgot-password"],
+      allow: ["/$", "/login", "/forgot-password"],
       disallow: [
+        "/welcome",
+        "/demo",
         "/notes",
         "/calendar",
         "/dashboard",

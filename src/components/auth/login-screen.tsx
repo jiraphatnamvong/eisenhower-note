@@ -1,15 +1,9 @@
 "use client";
 
-import { ArrowRightIcon } from "lucide-react";
 import Link from "next/link";
-import { startTransition, useActionState, useState } from "react";
+import { useActionState, useState } from "react";
 
-import {
-  login,
-  signup,
-  startDemo,
-  type AuthFormState,
-} from "@/app/actions/auth";
+import { login, signup, type AuthFormState } from "@/app/actions/auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -19,30 +13,23 @@ import {
   AuthField,
   authLinkClass,
 } from "./auth-board";
+import { DemoButton } from "./demo-button";
 
 const initialState: AuthFormState = {};
 
 /** /login — sign in, or switch in place to create an account. */
-export function LoginScreen({ configured }: { configured: boolean }) {
-  const [mode, setMode] = useState<"sign-in" | "sign-up">("sign-in");
+export function LoginScreen({
+  configured,
+  initialMode = "sign-in",
+}: {
+  configured: boolean;
+  /** `/login?mode=sign-up` opens on "Create your account". */
+  initialMode?: "sign-in" | "sign-up";
+}) {
+  const [mode, setMode] = useState(initialMode);
   const action = mode === "sign-in" ? login : signup;
   const [state, formAction, pending] = useActionState(action, initialState);
-  const [demoState, demoAction, demoPending] = useActionState(
-    startDemo,
-    initialState,
-  );
-
-  // The sample workspace is laid out on the visitor's own clock.
-  function openDemo() {
-    const now = new Date();
-    const fields = new FormData();
-    fields.set(
-      "today",
-      `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`,
-    );
-    fields.set("offset", String(now.getTimezoneOffset()));
-    startTransition(() => demoAction(fields));
-  }
+  const [demoPending, setDemoPending] = useState(false);
 
   return (
     <AuthBoard
@@ -56,17 +43,11 @@ export function LoginScreen({ configured }: { configured: boolean }) {
           <p className="text-muted-foreground text-sm">
             Just looking? Open a sample workspace. No account needed.
           </p>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={openDemo}
-            disabled={demoPending || pending}
-            className="min-h-11 w-full font-semibold"
-          >
-            {demoPending ? "Opening the demo…" : "Try the demo"}
-            {!demoPending && <ArrowRightIcon data-icon="inline-end" />}
-          </Button>
-          <AuthFeedback error={demoState.error} />
+          <DemoButton
+            className="w-full"
+            disabled={pending}
+            onPendingChange={setDemoPending}
+          />
         </div>
       }
       footer={

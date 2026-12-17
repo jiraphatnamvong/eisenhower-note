@@ -24,7 +24,9 @@ src/
 │   │   └── notes/            /notes      → <NotesScreen />
 │   ├── triage/               /triage     → <TriageScreen /> (full screen, no shell)
 │   ├── review/               /review     → redirects to /dashboard (old v1.0 URL)
+│   ├── welcome/              homepage → <HomeScreen /> (proxy.ts shows it at "/" when signed out)
 │   ├── login/ forgot-password/ reset-password/   → <LoginScreen /> etc. (signed out)
+│   ├── demo/                 /demo → <DemoLaunch /> (starts the guest demo on arrival)
 │   ├── auth/confirm/route.ts Email-link landing: code → session → /reset-password
 │   ├── api/keep-alive/route.ts   Daily Vercel cron: one query so Supabase isn't paused, then old guests deleted
 │   ├── actions/auth.ts       Server actions (sign in/up/out, guest demo, password reset)
@@ -32,10 +34,10 @@ src/
 │   ├── manifest.ts           PWA manifest
 │   ├── icon.svg · apple-icon.png · favicon.ico   app icons (scripts/generate-icons.mjs)
 │   ├── opengraph-image.png · twitter-image.png   link-preview image (+ .alt.txt), same script
-│   ├── robots.ts · sitemap.ts   search engines: only the sign-in pages are public
+│   ├── robots.ts · sitemap.ts   search engines: only the homepage and sign-in pages are public
 │   ├── providers.tsx         TanStack Query, theme and toast providers
 │   └── layout.tsx            Fonts, <html>, providers
-├── proxy.ts                  Refreshes the Supabase session on every request (Next 16's middleware)
+├── proxy.ts                  Refreshes the Supabase session on every request (Next 16's middleware); signed-out "/" → homepage
 │
 ├── components/
 │   ├── app-shell/            Chrome around every signed-in page
@@ -43,11 +45,16 @@ src/
 │   │   ├── app-header.tsx      navy header band: tabs, search, New task, Triage
 │   │   ├── nav-items.ts        the page list (add a page here)
 │   │   ├── supabase-notice.tsx "Supabase not configured / unreachable" strip (shell, triage, auth)
-│   │   ├── demo-strip.tsx      "Guest demo" strip with Leave demo (guests only)
+│   │   ├── demo-strip.tsx      "Guest demo" strip: Create an account · Leave demo (guests only)
 │   │   ├── brand-mark.tsx · live-clock.tsx · offline-overlay.tsx
 │   ├── auth/                 Signed-out screens on one shared Entrance Board
 │   │   ├── auth-board.tsx      <AuthBoard> (band · lede · form · aside · footer), AuthField, AuthFeedback
+│   │   ├── demo-button.tsx     "Try the demo" (homepage + sign-in page) + useStartDemo()
+│   │   ├── demo-launch.tsx     /demo: opens the demo on arrival, Try again on failure
 │   │   └── login-screen.tsx · forgot-password-screen.tsx · reset-password-screen.tsx
+│   ├── home/                 The public homepage
+│   │   ├── home-screen.tsx     sections: offer + Today board, quadrants, screenshots, features, close
+│   │   └── today-board.tsx     sample "Today" board; press --:-- to give the last task a time
 │   ├── board/                Departure Board primitives used by every page
 │   │   ├── board.tsx           <Board> (navy band + rows), <BoardBand>, BoardRows, BoardEmpty
 │   │   ├── plate.tsx           <QuadrantPlate> (numeral on its signal color), <OutlinedPlate>, <Plate>
@@ -129,6 +136,7 @@ vercel.json                   Vercel Cron schedule (daily /api/keep-alive)
 
 | I want to…                                | Go to                                                                                                                                              |
 | ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Change the public homepage                | `components/home/` (screenshots come from `docs/screenshots/`, so re-shooting them updates the page)                                               |
 | Add a page                                | `src/app/(app)/<name>/page.tsx` + `components/<name>/<name>-screen.tsx`, then `app-shell/nav-items.ts`                                             |
 | Change a color, font, radius              | `src/app/globals.css` (tokens) — and record it in `DESIGN.md`                                                                                      |
 | Change a quadrant's name, hint, or colors | `src/lib/quadrants.ts` (+ the `--qN` / `--color-qN-wash` tokens in `globals.css`)                                                                  |

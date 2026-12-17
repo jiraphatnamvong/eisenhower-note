@@ -66,12 +66,14 @@ marked + DOMPurify (task notes) · Vitest · Playwright.
 | Route                                 | Screen                                    | Access    |
 | ------------------------------------- | ----------------------------------------- | --------- |
 | `/`                                   | Matrix: inbox, quadrants, routines        | signed in |
+| `/` (signed out) → `/welcome`         | Homepage (rewritten by the proxy)         | public    |
 | `/notes`                              | Notes                                     | signed in |
 | `/calendar`                           | Calendar: day / week / month              | signed in |
 | `/dashboard`                          | Dashboard                                 | signed in |
 | `/triage`                             | Full-screen triage, without the app shell | signed in |
 | `/review`                             | Redirects to `/dashboard` (old link)      | —         |
 | `/login`                              | Sign in / sign up                         | public    |
+| `/demo`                               | Shareable link: starts the guest demo     | public    |
 | `/forgot-password`, `/reset-password` | Password recovery                         | public    |
 | `/auth/confirm`                       | Email-link landing (route handler)        | public    |
 | `/api/keep-alive`                     | Daily cron: ping + old guests deleted     | cron only |
@@ -140,14 +142,17 @@ there is logged but doesn't fail the run. Crons run only on the production
 deployment; Vercel doesn't retry a failed run, and failures show in the
 project's Logs.
 
-**Guest demo.** "Try the demo" on `/login` calls the `startDemo` server
-action: `signInAnonymously()` makes an anonymous Supabase user (a real
+**Guest demo.** "Try the demo" (homepage and `/login`, one shared
+`components/auth/demo-button.tsx`) calls the `startDemo` server action. A
+visitor who is already signed in is sent to `/` instead. Otherwise `signInAnonymously()` makes an anonymous Supabase user (a real
 `authenticated` session whose JWT says `is_anonymous`), and the sample
 workspace from `lib/demo.ts` is loaded with `import_backup`, at the
 visitor's local date and UTC offset (sent from the browser; anything odd
 falls back to UTC). RLS needs no change: a guest is just another user.
 `resolveAuth()` reports `isGuest`, which the app shell turns into the demo
-strip. Guests are deleted by `purge_stale_guests()` (migration 0007), a
+strip. Its two exits are the `leaveDemo` action: sign out, then the
+homepage or `/login?mode=sign-up` (only those two; anything else falls
+back to the homepage). Guests are deleted by `purge_stale_guests()` (migration 0007), a
 `security definer` function that removes anonymous users older than 7 days,
 1,000 a call; their rows go with them through the `on delete cascade` keys.
 It's granted to `anon` so the cron can call it with the public key: anyone
@@ -175,7 +180,10 @@ limited by Supabase's 30 anonymous sign-ins an hour per IP; a CAPTCHA
 ## 5. Auth
 
 1. `src/proxy.ts` runs on every request and refreshes the Supabase session
-   cookie. (Next 16 renamed `middleware.ts` to `proxy.ts`.)
+   cookie. (Next 16 renamed `middleware.ts` to `proxy.ts`.) Its one routing
+   decision: a request for `/` with definitely no session is rewritten to
+   `/welcome`, the homepage, so the address bar keeps `/`. An auth error
+   that may be a network problem leaves the request alone.
 2. The signed-in layout calls `resolveAuth()`: signed in → render the shell;
    no session → redirect to `/login`; Supabase not configured or unreachable
    → render the shell with a notice instead of crashing.

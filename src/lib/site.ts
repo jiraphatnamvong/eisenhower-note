@@ -12,3 +12,13 @@ export const SITE_DESCRIPTION =
 
 /** Short line under the name (share image, manifest). */
 export const SITE_TAGLINE = "Decide what matters. Commit time to it.";
+
+/** Shown as "Built by …" on the homepage. Change the name freely. */
+export const SITE_AUTHOR = {
+  name: "jiraphatnamvong",
+  url: "https://github.com/jiraphatnamvong",
+};
+
+/** The public source code. */
+export const SITE_REPO_URL =
+  "https://github.com/jiraphatnamvong/eisenhower-note";

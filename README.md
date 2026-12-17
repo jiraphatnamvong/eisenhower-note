@@ -6,8 +6,9 @@ calendar.
 
 **Live:** https://eisenhower-note.vercel.app · **Version:** v1.6 (2026-12-14)
 
-**Try it without an account:** open the live site and press **Try the
-demo**. You get a private sample workspace (tasks, slots, routines and a
+**Try it without an account:** open
+https://eisenhower-note.vercel.app/demo, or press **Try the demo** on the
+homepage. You get a private sample workspace (tasks, slots, routines and a
 note), deleted after 7 days.
 
 ![The matrix: an inbox, routines and the four quadrants, each task with its time slot](docs/screenshots/matrix.png)
@@ -37,7 +38,8 @@ note), deleted after 7 days.
   routines, export and backup.
 - **Notes:** markdown notes with checklists on every task, plus a Notes page;
   everything searchable from the command palette (Ctrl K / ⌘K).
-- **Guest demo:** one click on the sign-in page opens a private sample
+- **Homepage and guest demo:** signed-out visitors get a homepage that
+  explains the app; one click there or on the sign-in page opens a private sample
   workspace as a guest, no sign-up; a daily clean-up deletes it after 7 days.
 - **Platform:** email + password sign-in with password reset, live sync
   between devices, dark mode, installable app, JSON / Markdown / calendar

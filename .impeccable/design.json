@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-09-26T02:04:00+00:00",
+  "generatedAt": "2026-12-17T12:00:00+00:00",
   "title": "Design System: Eisenhower Note",
   "extensions": {
     "colorMeta": {
@@ -397,6 +397,26 @@
       "note-body": {
         "displayName": "Note body",
         "purpose": "The note's markdown body as plain text, 16px relaxed in a 72ch measure; the one body size above 15px."
+      },
+      "display-hero": {
+        "displayName": "Hero",
+        "purpose": "Homepage only: the one h1. 2.75rem, 3.75rem from sm, 4.25rem from lg; leading 1.02, 0.005em, Archivo Narrow 700."
+      },
+      "display-section": {
+        "displayName": "Section Head",
+        "purpose": "Homepage only: each section's h2. 2rem, 2.5rem from sm, leading tight."
+      },
+      "display-close": {
+        "displayName": "Closing Head",
+        "purpose": "Homepage only: the h2 on the closing navy band. 2.25rem, 3rem from sm."
+      },
+      "lede": {
+        "displayName": "Lede",
+        "purpose": "Homepage only: 17px relaxed muted paragraph under the hero and section heads."
+      },
+      "note-sm": {
+        "displayName": "Small Note",
+        "purpose": "Homepage demo note, the Today board's live line, and the footer credit; 13px muted."
       }
     },
     "shadows": [
@@ -431,6 +451,11 @@
         "name": "triage-task-enter",
         "value": "200ms cubic-bezier(0.16, 1, 0.3, 1)",
         "purpose": "The fresh-row fade reused once per incoming Triage task (opacity only)."
+      },
+      {
+        "name": "today-board-commit",
+        "value": "200ms cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "The fresh-row fade reused once on the homepage Today board when the wish row's new yellow plate appears (opacity only)."
       }
     ],
     "breakpoints": [
@@ -598,6 +623,22 @@
       "description": "The Notes band's popover: a flat framed board listing every note by last edit, current row checked on the muted fill, edited-at stamp and plain-text first-line preview.",
       "html": "<ul class=\"ds-ns\"><li><button type=\"button\" class=\"ds-ns-row\" aria-current=\"true\"><span class=\"ds-ns-ck\"><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20 6 9 17l-5-5\"/></svg></span><span class=\"ds-ns-c\"><span class=\"ds-ns-l\"><span class=\"ds-ns-t\">How to deploy</span><span class=\"ds-ns-d\">08:58</span></span><span class=\"ds-ns-p\">npm run build</span></span></button></li><li><button type=\"button\" class=\"ds-ns-row\"><span class=\"ds-ns-ck\"></span><span class=\"ds-ns-c\"><span class=\"ds-ns-l\"><span class=\"ds-ns-t\">Groceries</span><span class=\"ds-ns-d\">Sep 24</span></span><span class=\"ds-ns-p\">oat milk</span></span></button></li><li><button type=\"button\" class=\"ds-ns-row\"><span class=\"ds-ns-ck\"></span><span class=\"ds-ns-c\"><span class=\"ds-ns-l\"><span class=\"ds-ns-t\">Wi-Fi &amp; door codes</span><span class=\"ds-ns-d\">Sep 19</span></span><span class=\"ds-ns-p\">Office Wi-Fi: Harbor-5G</span></span></button></li></ul>",
       "css": ".ds-ns { list-style: none; margin: 0; padding: 0; width: 24rem; max-height: 60vh; overflow-y: auto; background: var(--card); color: var(--foreground); border: 1px solid var(--border); border-radius: 4px; box-shadow: none; } .ds-ns li + li { border-top: 1px solid var(--border); } .ds-ns-row { display: flex; align-items: flex-start; gap: 8px; width: 100%; min-height: 48px; padding: 8px 12px 8px 8px; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; transition: background 0.15s; } .ds-ns-row:hover { background: color-mix(in oklab, var(--muted) 60%, transparent); } .ds-ns-row[aria-current] { background: var(--muted); } .ds-ns-row:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--ring); } .ds-ns-ck { display: grid; place-items: center; width: 16px; flex-shrink: 0; padding-top: 4px; } .ds-ns-c { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; } .ds-ns-l { display: flex; align-items: baseline; gap: 8px; } .ds-ns-t { font-size: 15px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .ds-ns-row[aria-current] .ds-ns-t { font-weight: 600; } .ds-ns-d { margin-left: auto; flex-shrink: 0; font-family: var(--font-condensed), 'Archivo Narrow', sans-serif; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--muted-foreground); } .ds-ns-p { font-size: 13px; color: var(--muted-foreground); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }"
+    },
+    {
+      "name": "Today Board",
+      "kind": "custom",
+      "refersTo": "today-time-plate",
+      "description": "Homepage signature: a sample single-day board with a live clock in the band's end slot, time-only yellow plates led by the quadrant plate, and one dashed --:-- wish row that commits 17:30 when pressed.",
+      "html": "<div class=\"ds-today\"><section class=\"ds-tb2\" aria-label=\"Today, a sample board\"><div class=\"ds-tb2-band\"><span class=\"ds-tb2-op\"><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M21 7.5V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.5\"/><path d=\"M16 2v4\"/><path d=\"M8 2v4\"/><path d=\"M3 10h5\"/><path d=\"M17.5 17.5 16 16.3V14\"/><circle cx=\"16\" cy=\"16\" r=\"6\"/></svg></span><h2 class=\"ds-tb2-t\">Today</h2><span class=\"ds-tb2-h\">Thu 17 Dec</span><time class=\"ds-tb2-clock\">19:20</time><span class=\"ds-tb2-c\">5</span></div><div class=\"ds-tb2-cols\"><span style=\"width:44px\"></span><span style=\"width:4.25rem;text-align:center\">Time</span><span style=\"padding:0 12px\">Task</span></div><ol class=\"ds-tb2-rows\"><li><span class=\"ds-tb2-q\"><i style=\"background:var(--q1)\">1</i></span><span class=\"ds-tb2-time\">08:30</span><span class=\"ds-tb2-x\"><b style=\"font-weight:600\">Pay the electricity bill</b><small><em>Due today · </em>est. 10m</small></span></li><li><span class=\"ds-tb2-q\"><i style=\"background:var(--q3)\">3</i></span><span class=\"ds-tb2-time\">12:30</span><span class=\"ds-tb2-x\"><b>Order printer ink for the office</b><small>est. 10m</small></span></li><li><span class=\"ds-tb2-q\"><i style=\"background:var(--q2)\">2</i></span><span class=\"ds-tb2-time\">18:00</span><span class=\"ds-tb2-x\"><b>Plan next week’s meals</b><small>est. 30m</small></span></li><li><span class=\"ds-tb2-q\"><i style=\"background:var(--q2)\">2</i></span><button type=\"button\" class=\"ds-tb2-wish\" aria-label=\"Give &quot;Book a dentist appointment&quot; a time\">--:--</button><span class=\"ds-tb2-x\"><b>Book a dentist appointment</b><small>No time yet, so it’s still a wish</small></span></li></ol></section><p class=\"ds-tb2-live\" aria-live=\"polite\">Try it: press the dashed time to give the last task a slot.</p></div>",
+      "css": ".ds-today { max-width: 560px; } .ds-tb2 { background: var(--card); color: var(--foreground); border: 1px solid var(--border); border-radius: 4px; overflow: hidden; } .ds-tb2-band { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; background: var(--band); color: var(--band-foreground); } .ds-tb2-op { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 3px; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.4); } .ds-tb2-t { margin: 0; font: 700 15px/1 var(--font-archivo-narrow), \"Archivo Narrow\", Archivo, sans-serif; letter-spacing: 0.04em; text-transform: uppercase; } .ds-tb2-h { color: var(--band-muted); font: 400 12px var(--font-archivo), Archivo, sans-serif; } .ds-tb2-clock { margin-left: auto; padding-right: 12px; border-right: 1px solid rgb(255 255 255 / 0.25); font: 600 18px/1 var(--font-archivo-narrow), \"Archivo Narrow\", Archivo, sans-serif; font-variant-numeric: tabular-nums; } .ds-tb2-c { font: 600 18px/1 var(--font-archivo-narrow), \"Archivo Narrow\", Archivo, sans-serif; font-variant-numeric: tabular-nums; } .ds-tb2-cols { display: flex; align-items: center; height: 28px; background: color-mix(in oklch, var(--muted) 70%, transparent); border-bottom: 1px solid var(--border); color: var(--muted-foreground); font: 600 10.5px/1 var(--font-archivo-narrow), \"Archivo Narrow\", Archivo, sans-serif; letter-spacing: 0.04em; text-transform: uppercase; } .ds-tb2-rows { list-style: none; margin: 0; padding: 0; } .ds-tb2-rows li { display: flex; align-items: center; min-height: 48px; } .ds-tb2-rows li + li { border-top: 1px solid var(--border); } .ds-tb2-q { display: grid; place-items: center; width: 44px; flex-shrink: 0; } .ds-tb2-q i { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 2px; color: #fff; font: normal 700 12px/1 var(--font-archivo-narrow), \"Archivo Narrow\", Archivo, sans-serif; font-variant-numeric: tabular-nums; } .ds-tb2-time { display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 4.25rem; height: 36px; border-radius: 3px; background: var(--signal); color: var(--signal-foreground); font: 700 17px/1 var(--font-archivo-narrow), \"Archivo Narrow\", Archivo, sans-serif; font-variant-numeric: tabular-nums; animation: ds-tb2-in 200ms cubic-bezier(0.16, 1, 0.3, 1) backwards; } @keyframes ds-tb2-in { from { opacity: 0; } } .ds-tb2-wish { display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 4.25rem; height: 36px; border: 1px dashed var(--input); border-radius: 3px; background: transparent; color: var(--muted-foreground); font: 600 15px/1 var(--font-archivo-narrow), \"Archivo Narrow\", Archivo, sans-serif; font-variant-numeric: tabular-nums; cursor: pointer; transition: color 150ms, border-color 150ms; } .ds-tb2-wish:hover { border-color: color-mix(in oklch, var(--foreground) 50%, transparent); color: var(--foreground); } .ds-tb2-wish:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--ring); } .ds-tb2-x { flex: 1; min-width: 0; padding: 8px 12px; } .ds-tb2-x b { display: block; font: 500 15px/1.375 var(--font-archivo), Archivo, sans-serif; } .ds-tb2-x small { display: block; color: var(--muted-foreground); font: 400 12px var(--font-archivo), Archivo, sans-serif; } .ds-tb2-x em { font-style: normal; font-weight: 600; color: var(--q1); } .ds-tb2-live { margin: 8px 0 0; color: var(--muted-foreground); font: 400 13px var(--font-archivo), Archivo, sans-serif; } @media (prefers-reduced-motion: reduce) { .ds-tb2-time { animation: none; } }"
+    },
+    {
+      "name": "Closing Band",
+      "kind": "custom",
+      "refersTo": "closing-band",
+      "description": "Homepage close: full-bleed Enamel Navy, the closing head, Try the demo inverted to Band White, Create an account as band-outline. Never yellow.",
+      "html": "<section class=\"ds-close\"><div><h2 class=\"ds-close-h\">Your next task deserves a time.</h2><p class=\"ds-close-p\">Open the demo and give it one. No sign-up needed.</p></div><div class=\"ds-close-a\"><button type=\"button\" class=\"ds-demo-inv\">Try the demo<svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/></svg></button><a href=\"#\" class=\"ds-close-out\">Create an account</a></div></section>",
+      "css": ".ds-close { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px; padding: 56px 20px; background: var(--band); color: var(--band-foreground); } .ds-close-h { margin: 0; font: 700 2.25rem/1.25 var(--font-archivo-narrow), \"Archivo Narrow\", Archivo, sans-serif; text-wrap: balance; } .ds-close-p { margin: 8px 0 0; color: var(--band-muted); font: 400 15px var(--font-archivo), Archivo, sans-serif; } .ds-close-a { display: flex; flex-wrap: wrap; gap: 12px; } .ds-demo-inv, .ds-close-out { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 20px; border-radius: 0.25rem; font: 600 15px/1 var(--font-archivo), Archivo, sans-serif; text-decoration: none; cursor: pointer; transition: background 150ms, border-color 150ms; } .ds-demo-inv { border: 0; background: var(--band-foreground); color: var(--band); } .ds-demo-inv:hover { background: color-mix(in oklch, var(--band-foreground) 90%, transparent); } .ds-demo-inv:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--band), 0 0 0 4px var(--band-foreground); } .ds-demo-inv:active { transform: translateY(1px); } .ds-close-out { border: 1px solid rgb(255 255 255 / 0.25); background: transparent; color: var(--band-foreground); } .ds-close-out:hover { border-color: rgb(255 255 255 / 0.5); background: rgb(255 255 255 / 0.08); } .ds-close-out:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--band-foreground); }"
     }
   ],
   "narrative": {
@@ -650,7 +691,7 @@
       },
       {
         "name": "The Condensed Voice Rule",
-        "body": "Bands, tabs, column heads, plates, and times speak in Archivo Narrow with tracking no wider than 0.04em; task text speaks in Archivo. Every time and count uses tabular figures.",
+        "body": "Bands, tabs, column heads, plates, and times speak in Archivo Narrow with tracking no wider than 0.04em; task text speaks in Archivo. Every time and count uses tabular figures. In code the caps voice is the `caps` utility (Archivo Narrow, 0.04em, uppercase), paired with a size and weight.",
         "section": "typography"
       },
       {
@@ -690,20 +731,23 @@
       "**Do** bind keyboard shortcuts to bare keys only: ignore auto-repeat, Cmd/Ctrl/Alt combinations, and keystrokes in editable fields.",
       "**Do** build popovers as flat framed boards: 4px corners, 1px Rule Gray frame, seams between rows, no shadow.",
       "**Do** give borderless fields a visible focus through their seam: Rule Gray at rest, Focus Blue while focused.",
-      "**Do** let long-form fields grow with their content so the page scrolls, not the field or the board."
+      "**Do** let long-form fields grow with their content so the page scrolls, not the field or the board.",
+      "**Do** show the app on the homepage through its own boards: real captures framed by a Board Band, sample boards in the real row anatomy.",
+      "**Do** keep the homepage display ramp (hero, section, closing heads, 17px lede) on the homepage; app screens keep their own scale."
     ],
     "donts": [
       "**Don't** use Signal Yellow on tabs, clocks, focus rings, generic primary buttons, or focus and \"today\" highlight tints; it means committed time.",
       "**Don't** use red for anything but due/overdue and the Q1 signal.",
       "**Don't** float rows or boards on shadows; only the dragged row lifts.",
       "**Don't** nest scroll containers inside boards.",
-      "**Don't** add hover lifts, scale effects, or entrance animations beyond the row depart, the fresh-row fade, and the brief open/close transition of overlays (popovers, menus, sheets, dialogs).",
+      "**Don't** add hover lifts, scale effects, or entrance animations beyond the row depart, the fresh-row fade, the loading breath, and the brief open/close transition of overlays (popovers, menus, sheets, dialogs).",
       "**Don't** return to equal soft cards on gray with an indigo accent.",
       "**Don't** mark NOW in yellow or red; NOW is ink.",
       "**Don't** paint routines Q4 slate or any quadrant color.",
       "**Don't** set q1 as the text color on a q1 wash; it fails AA on the tint.",
       "**Don't** use translucent fills on cells inside a seamed `gap-px` board; the Rule Gray backing shows through. Mix opaque into Board White.",
-      "**Don't** give popovers or menus a drop shadow or soft floating-card treatment."
+      "**Don't** give popovers or menus a drop shadow or soft floating-card treatment.",
+      "**Don't** paint Try the demo or any homepage call to action yellow; it commits no time."
     ]
   }
 }

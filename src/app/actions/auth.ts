@@ -94,6 +94,14 @@ export async function startDemo(
   if (!isSupabaseConfigured()) return NOT_CONFIGURED;
 
   const supabase = await createClient();
+
+  // Someone already signed in keeps their own session: a guest sign-in
+  // would replace it.
+  const {
+    data: { user },
+  } = await supabase.auth.getUser().catch(() => ({ data: { user: null } }));
+  if (user) redirect("/");
+
   const { error } = await supabase.auth.signInAnonymously();
 
   if (error) {
@@ -201,10 +209,25 @@ export async function updatePassword(
 }
 
 export async function signOut() {
+  await endSession();
+  redirect("/login");
+}
+
+/**
+ * A guest leaves the demo: the guest session ends (its sample data is
+ * deleted with the guest by the daily clean-up) and they go to the
+ * homepage, or to "Create your account" to sign up for real.
+ */
+export async function leaveDemo(then: "home" | "sign-up" = "home") {
+  await endSession();
+  // Server actions take any input: only the two known places count.
+  redirect(then === "sign-up" ? "/login?mode=sign-up" : "/");
+}
+
+async function endSession() {
   if (isSupabaseConfigured()) {
     const supabase = await createClient();
     await supabase.auth.signOut().catch(() => undefined);
   }
   revalidatePath("/", "layout");
-  redirect("/login");
 }
