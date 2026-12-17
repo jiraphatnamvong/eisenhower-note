@@ -366,7 +366,7 @@ mkdirSync(path.join(OUT, "home"), { recursive: true });
 const phone = {
   ...pixel7,
   viewport: { width: 390, height: 844 },
-  deviceScaleFactor: 2,
+  deviceScaleFactor: 3, // most phones are 3x screens
 };
 const pages = [
   ["matrix", "/", "Study for algorithms midterm"],
@@ -382,7 +382,8 @@ for (const colorScheme of ["light", "dark"]) {
     };
     await shoot(
       `home/${name}${suffix}`,
-      { ...desktop, colorScheme },
+      // 2x: the homepage shows these up to 78rem wide on high-DPI screens.
+      { ...desktop, deviceScaleFactor: 2, colorScheme },
       route,
       ready,
       760,

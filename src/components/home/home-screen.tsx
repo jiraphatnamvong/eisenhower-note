@@ -387,6 +387,7 @@ function Screen({
         src={shots.light}
         alt={alt}
         sizes={desktopSizes}
+        quality={90}
         placeholder="blur"
         className={cn(desktop, "hidden sm:block sm:dark:hidden")}
       />
@@ -394,6 +395,7 @@ function Screen({
         src={shots.dark}
         alt={alt}
         sizes={desktopSizes}
+        quality={90}
         placeholder="blur"
         className={cn(desktop, "hidden sm:dark:block")}
       />
@@ -401,6 +403,7 @@ function Screen({
         src={shots.phone}
         alt={alt}
         sizes="100vw"
+        quality={90}
         placeholder="blur"
         className="hidden h-auto w-full max-sm:block max-sm:dark:hidden"
       />
@@ -408,6 +411,7 @@ function Screen({
         src={shots.phoneDark}
         alt={alt}
         sizes="100vw"
+        quality={90}
         placeholder="blur"
         className="hidden h-auto w-full max-sm:dark:block"
       />
