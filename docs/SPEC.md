@@ -192,7 +192,9 @@ picker suggests the routine's cadence, but you can pick another.
 - **Remove** a slot with ✕ on the calendar or in the task sheet. Removing a
   repeating slot asks first and removes the **whole series**, past
   occurrences included. The task stays.
-- **Save** takes you to that day on the Calendar.
+- **Save** keeps you on the Matrix: the picker closes and the task's time
+  cell shows the new slot as a yellow plate. The Calendar stays where you
+  left it.
 
 ### Can't
 

@@ -1,7 +1,6 @@
 "use client";
 
 import { format } from "date-fns";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -69,8 +68,6 @@ function PickerForm({
   defaultRecurrence: Recurrence;
 }) {
   const closeSchedulePicker = useUIStore((s) => s.closeSchedulePicker);
-  const setCalendarAnchor = useUIStore((s) => s.setCalendarAnchor);
-  const router = useRouter();
   const scheduleTask = useScheduleTask();
 
   // Computed once, when the picker opens.
@@ -94,14 +91,9 @@ function PickerForm({
     if (!timesValid) return;
     scheduleTask.mutate(
       { taskId, start, durationMin, recurrence },
-      {
-        onSuccess: () => {
-          closeSchedulePicker();
-          // Show the new block: focus the calendar on the scheduled day.
-          setCalendarAnchor(start.getTime());
-          router.push("/calendar");
-        },
-      },
+      // Stay on this page: the task's time cell now shows the slot as a
+      // plate, and the Calendar keeps the day the user left it on.
+      { onSuccess: closeSchedulePicker },
     );
   }
 

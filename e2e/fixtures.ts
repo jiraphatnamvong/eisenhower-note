@@ -305,12 +305,16 @@ export async function addTask(page: Page, title: string) {
   ).toBeVisible({ timeout: 15_000 });
 }
 
-/** Schedule a task via the picker dialog (the universal timeboxing path). */
+/**
+ * Schedule a task via the picker dialog (the universal timeboxing path).
+ * Saving keeps you on the Matrix; open the Calendar yourself to see the block.
+ */
 export async function scheduleViaPicker(
   page: Page,
   title: string,
   {
-    date,
+    // Today, not the picker's suggestion (tomorrow late at night).
+    date = localDate(),
     start = "10:00",
     end,
   }: { date?: string; start?: string; end?: string } = {},
@@ -322,11 +326,23 @@ export async function scheduleViaPicker(
   await page.getByRole("button", { name: `Schedule "${title}"` }).click();
   const dialog = page.getByRole("dialog");
   await expect(dialog).toBeVisible();
-  if (date) await dialog.getByLabel("Date").fill(date);
+  await dialog.getByLabel("Date").fill(date);
   await dialog.getByLabel("Start").fill(start);
   await dialog.getByLabel("End").fill(endTime);
   await dialog.getByRole("button", { name: "Save" }).click();
-  // Saving navigates to the calendar page showing the new block.
+  // Saved: the picker closes and the time cell turns into a plate.
+  await expect(dialog).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: `Schedule "${title}", ` }),
+  ).toBeVisible();
+}
+
+/** Calendar lives in the sidebar on desktop and the bottom tabs on mobile. */
+export async function goToCalendar(page: Page) {
+  await page
+    .getByRole("link", { name: "Calendar", exact: true })
+    .first()
+    .click();
   await expect(page).toHaveURL(/\/calendar/);
 }
 
