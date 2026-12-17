@@ -96,6 +96,31 @@ typography:
     fontSize: "16px"
     fontWeight: 400
     lineHeight: 1.625
+  display-hero:
+    fontFamily: "Archivo Narrow, Archivo, sans-serif"
+    fontSize: "2.75rem"
+    fontWeight: 700
+    lineHeight: 1.02
+    letterSpacing: "0.005em"
+  display-section:
+    fontFamily: "Archivo Narrow, Archivo, sans-serif"
+    fontSize: "2rem"
+    fontWeight: 700
+    lineHeight: 1.25
+  display-close:
+    fontFamily: "Archivo Narrow, Archivo, sans-serif"
+    fontSize: "2.25rem"
+    fontWeight: 700
+    lineHeight: 1.25
+  lede:
+    fontFamily: "Archivo, sans-serif"
+    fontSize: "17px"
+    fontWeight: 400
+    lineHeight: 1.625
+  note-sm:
+    fontFamily: "Archivo, sans-serif"
+    fontSize: "13px"
+    fontWeight: 400
 rounded:
   plate-sm: "2px"
   plate: "3px"
@@ -293,6 +318,28 @@ components:
     textColor: "{colors.foreground}"
     typography: "{typography.note-body}"
     width: "72ch"
+  button-demo:
+    backgroundColor: "{colors.primary}"
+    textColor: "{colors.primary-foreground}"
+    rounded: "{rounded.board}"
+    height: "44px"
+    padding: "0 20px"
+  button-demo-inverse:
+    backgroundColor: "{colors.band-foreground}"
+    textColor: "{colors.band}"
+    rounded: "{rounded.board}"
+    height: "44px"
+    padding: "0 20px"
+  today-time-plate:
+    backgroundColor: "{colors.signal}"
+    textColor: "{colors.signal-foreground}"
+    rounded: "{rounded.plate}"
+    width: "4.25rem"
+    height: "36px"
+  closing-band:
+    backgroundColor: "{colors.band}"
+    textColor: "{colors.band-foreground}"
+    typography: "{typography.display-close}"
 ---
 
 # Design System: Eisenhower Note
@@ -328,7 +375,7 @@ A cool navy-and-white signage palette with one reserved yellow and four quadrant
 
 ### Secondary
 
-- **Signal Yellow** (`signal`, text on it `signal-foreground`): the committed-time plate in a row's TIME cell, the header's Triage count button, and the schedule picker's Save. On the Calendar the same meaning carries to every active block's start-time plate (day boards, timetable blocks, the NOW band's Next / On now departure); settled (done or archived) blocks drop to a muted plate. Nothing else: text selection uses the focus blue (`ring`, 28% mix), not yellow.
+- **Signal Yellow** (`signal`, text on it `signal-foreground`): the committed-time plate in a row's TIME cell, the header's Triage count button, and the schedule picker's Save. On the Calendar the same meaning carries to every active block's start-time plate (day boards, timetable blocks, the NOW band's Next / On now departure); settled (done or archived) blocks drop to a muted plate. On the homepage the sample Today board's time plates are committed-time plates too. Nothing else: text selection uses the focus blue (`ring`, 28% mix), not yellow.
 
 ### Tertiary (quadrant signals)
 
@@ -396,7 +443,18 @@ On the Triage choice board each quadrant cell takes a lighter **Wash** on hover:
 - **Task headline** (600, 1.5rem, 1.75rem from `sm`, line-height 1.25, Archivo, `text-wrap: pretty`): the single task under decision on the Triage board, over a 14px muted remarks line (due in q1 600 when due today or overdue, tabular estimate).
 - **Choice name** (700, 1.125rem, 0.04em, uppercase, Narrow): DO / SCHEDULE / DELEGATE / DELETE on the Triage choice cells, beside a 32px plate with a 19px numeral and over a 13px muted hint. The Inbox Zero headline is the same voice at 1.875rem.
 - **Note title** (600, 1.75rem, line-height 1.25, Archivo): the open note's title field on the Writing Board; placeholder "Untitled note" in muted ink at 70%.
-- **Note body** (400, 16px, line-height 1.625, Archivo): the note's markdown body, set as plain text in a measure capped at 72ch. The one place body text runs above 15px: it is for reading and writing paragraphs, not scanning rows.
+- **Note body** (400, 16px, line-height 1.625, Archivo): the note's markdown body, set as plain text in a measure capped at 72ch. The one place inside the app where body text runs above 15px: it is for reading and writing paragraphs, not scanning rows.
+
+### Homepage display ramp
+
+The public homepage (signed-out `/`) speaks louder than the app, in the same condensed voice. These steps live on the homepage only; app screens never use them.
+
+- **Hero** (700, 2.75rem, 3.75rem from `sm`, 4.25rem from `lg`; line-height 1.02, 0.005em, Narrow, balanced): the one h1, "Decide what matters. Commit time to it."
+- **Section head** (700, 2rem, 2.5rem from `sm`, line-height 1.25, Narrow, balanced): each section's h2.
+- **Closing head** (700, 2.25rem, 3rem from `sm`, line-height 1.25, Narrow, balanced): the h2 on the closing navy band, over a 15px band-muted line.
+- **Lede** (400, 17px, line-height 1.625, Archivo, muted ink, `text-wrap: pretty`): the paragraph under the hero and each section head, capped at 34rem (hero) or 40rem.
+- **Small note** (400, 13px, Archivo, muted ink): the demo note under the hero buttons, the Today board's live line, and the footer credit.
+- Section body copy (quadrant descriptions, timetable entries) stays at 15px relaxed; quadrant names use the Choice name voice (700, 1.125rem caps) with a 13px 600 muted hint on the same line; timetable terms are 700 13px caps.
 
 ### Named Rules
 
@@ -421,6 +479,8 @@ The Dashboard is a centered column up to 80rem (12px padding and gaps on phones,
 Triage is full-screen, outside the app shell: a full-width 56px Enamel Navy band (content capped at 64rem, 12px padding, 20px from `sm`), then one centered column up to 42rem: the task board, 16px gap, the choice board. On phones the column starts 12px under the band; from `sm` it centers vertically. The choice board is a 2x2 in matrix order at every width (1 Do / 2 Schedule; 3 Delegate / 4 Delete), cells at least 96px tall with 12px padding (112px and 16px from `sm`). The Inbox Zero board narrows to 28rem.
 
 The signed-out screens (sign in / sign up, forgot password, choose a new password) are one Entrance Board on Platform White, outside the app shell: 24rem wide, centered from `sm` (20px padding), and on phones pinned 40px from the top with 12px side padding so the keyboard never covers the form.
+
+The public homepage is one page scroll in a centered column up to 80rem (12px side padding, 20px from `sm`), sections alternating Platform White and full-bleed Board White bands closed by 1px rules above and below (`border-y`), each 56px tall in vertical padding (80px from `lg`). The first viewport is a 12-column split from `lg`: copy on 5 columns, the sample Today board on 7, 48px apart, vertically centered; below `lg` the board stacks under the copy. The "Everything" section splits 4 / 8 from `lg`, heading beside the list. The closing band is full-bleed Enamel Navy, heading and buttons side by side from `lg`, stacked below.
 
 Row anatomy is fixed-width cells: 44px check cell, 4.25rem TIME cell, flexible title/remarks cell (min height 48px, 12px horizontal padding), 40px drag handle. Board bands are at least 44px tall; the app header is 56px. Touch targets are 44px minimum: controls that are compact on desktop grow on phones with `max-sm:min-h-11`, and a 36px band control keeps its size and gets a 4px invisible `::after` pad instead.
 
@@ -454,6 +514,7 @@ Plain and flat; color carries meaning, not the button.
 - **Band outline** (`variant="band-outline" size="band"`): on a navy band, "New task" and "New note" are a 36px, 1px white/25 outline with 600 white text that strengthens to white/50 with a white/8 fill on hover.
 - **Band ghost** (`variant="band-ghost" size="band-icon"`): a bare 44px band-muted icon button that turns band-white with a white/8 fill on hover (the note's delete).
 - **Hover / Focus:** hover darkens to 90%; focus shows a ring (band-white on a band), with a 1px press nudge on active.
+- **Try the demo** (`DemoButton`, shared by the sign-in page and the homepage): 44px minimum, 600, with a trailing arrow line icon ("Opening the demo…" while it works), errors below it in Error Red. On sign in it is the outline button; on the homepage it is the primary (Deep Navy Ink, 20px padding, 15px), and on the closing navy band it inverts to a Band White fill with Enamel Navy text and a band-white focus ring offset on the band. Never yellow: the demo commits no time.
 - **Outline / Ghost:** bordered or bare with a muted fill on hover, for Cancel and secondary actions. "Mark done" and "Done today" are outline buttons in ink with a check icon: green is Q2, never "success".
 
 ### Cards / Containers (Boards)
@@ -462,6 +523,7 @@ Plain and flat; color carries meaning, not the button.
 - **Background:** Board White, with an Enamel Navy band on top: plate, name, hint (band-muted, hidden on phones), and a right-aligned tabular count.
 - **Shadow Strategy:** none (see Elevation).
 - **Border:** 1px Rule Gray; rows divided by 1px rules. While a row is dragged over it, the target board gets a 2px outline in its quadrant color (offset 2px; Inbox uses foreground/60).
+- **Band end slot:** an optional item placed at the band's right end, before the count (the homepage Today board's clock); when present it takes the right alignment and the count follows it.
 - **Column heads:** a 28px muted strip reading TIME / TASK, shown when the board has rows.
 - **Empty state:** one row-height muted sentence, no illustration. Shown only once the data has loaded.
 - **Loading state:** the board keeps its band (plate, name, hint) and shows placeholder rows in the real row anatomy instead of its empty sentence: an 18px check square, a TIME-cell slab, a title bar, all flat foreground/9% bars with 2px corners (3px for the check and TIME). The band's count is a short band-white/20 bar. Calendar day boards, the NOW band, the Dashboard boards, the Notes writing board and the Triage desk follow the same rule: same frame, bars where data goes. Bars are hidden from screen readers; each page announces "Loading…" once through a status region and marks the board `aria-busy`.
@@ -582,6 +644,26 @@ The station entrance: the same board, with the brand where a plate would be.
 
 A notice, not a board: the same neutral muted strip as the setup notice, shown under the header band while a guest explores the demo (a labelled `section`, "Guest demo"). At least 36px tall with the header's side padding: GUEST DEMO in 12px 700 caps ink, then 13px muted ink "Sample data, private to you. It’s deleted 7 days after you started." (the second sentence hidden on phones so the strip stays one line), then a right-aligned 600 primary text button "Leave demo" (44px tall on phones) that signs out. Never yellow or red: it carries no committed time and nothing is due.
 
+### Homepage (signed-out `/`)
+
+A product page built from the app's own boards: no illustrations, no floating screenshots, no invented testimonials.
+
+- **Header band:** 56px Enamel Navy, content capped at 80rem: the brand mark and condensed wordmark as a home link (44px tall), right-aligned Sign in as a band-outline button (44px on phones).
+- **Hero:** the Hero head, the Lede, then Try the demo (primary) beside Create an account (outline, 44px, 600 15px, 20px padding), 12px apart, and a Small note under them.
+- **Quadrant list:** one seamed board, not four cards: a 4px-cornered 1px Rule Gray frame over a `gap-px` grid (two columns from `sm`), each cell Board White with 20px padding (24px from `sm`): a 32px quadrant plate, then the name and hint, then the body line.
+- **Screen frames:** each real-app capture is a figure framed as a board: a 4px-cornered Rule Gray frame, a Board Band (outlined plate with a line icon, the page name as an h3 in band-title caps, a hint), then the capture edge to edge. The captures are made by `npm run screenshots`, cropped below the app's own header so the frame's band is the only band, and cut on a row seam. Four versions per page, desktop and phone in light and dark; only the one matching the breakpoint (`sm`) and theme shows.
+- **Timetable list:** a definition list with a 1px rule above, below and between entries, 14px vertical padding: the term in 13px caps on a 9rem column from `sm`, the description beside it.
+- **Closing band:** full-bleed Enamel Navy: the Closing head, a band-muted 15px line, Try the demo inverted, and Create an account as a band-outline button at 44px, 20px padding.
+- **Footer:** one 13px muted line, 24px vertical padding: the credit and source links in 600 ink (underlined on hover, 44px tall on phones) separated by middots.
+
+### Today Board (homepage signature)
+
+A sample board for one day, in the Departure Board's own anatomy, where the visitor makes the app's one core move. Sample data only; nothing is saved.
+
+- **Band:** outlined plate with a calendar-clock line icon, TODAY as the board's h2, the date as the hint ("Thu 17 Dec", hidden on phones), then in the band's end slot the live HH:MM clock (600 1.125rem tabular Narrow, the Band count voice) closed by a 1px white/25 seam and 12px padding before the tabular count.
+- **Rows:** 48px minimum, 1px seams. The quadrant plate leads (20px, in the 44px check column), then the TIME cell, then the title in its ink weight over a 12px remark. Because the board is a single day the plates carry time only: 4.25rem by 36px Signal Yellow, 17px 700 tabular figures, no day label. "Due today" is 600 Do Red text on the plain board.
+- **The wish row:** one row has no time: the dashed `--:--` TIME cell, as a button, over the remark "No time yet, so it's still a wish". Pressing it commits 17:30: the rows re-sort by time, the new yellow plate enters with the fresh-row fade (200ms, opacity only), and the remark becomes "Now it has a time". A 13px muted line under the board, a polite live region, invites the press and then announces "… now leaves at 17:30."
+
 ### Task Row motion
 
 - **Depart (the one authored motion):** on completion the title strikes through, the row slides 1.5rem right and fades (160ms, `cubic-bezier(0.7, 0, 0.84, 0)`), then its grid track collapses to zero (160ms after a 140ms hold, `cubic-bezier(0.16, 1, 0.3, 1)`) so the rows below close up.
@@ -612,6 +694,8 @@ A notice, not a board: the same neutral muted strip as the setup notice, shown u
 - **Do** build popovers as flat framed boards: 4px corners, 1px Rule Gray frame, seams between rows, no shadow.
 - **Do** give borderless fields a visible focus through their seam: Rule Gray at rest, Focus Blue while focused.
 - **Do** let long-form fields grow with their content so the page scrolls, not the field or the board.
+- **Do** show the app on the homepage through its own boards: real captures framed by a Board Band, sample boards in the real row anatomy.
+- **Do** keep the homepage display ramp (hero, section, closing heads, 17px lede) on the homepage; app screens keep their own scale.
 
 ### Don't:
 
@@ -626,3 +710,4 @@ A notice, not a board: the same neutral muted strip as the setup notice, shown u
 - **Don't** set q1 as the text color on a q1 wash; it fails AA on the tint.
 - **Don't** use translucent fills on cells inside a seamed `gap-px` board; the Rule Gray backing shows through. Mix opaque into Board White.
 - **Don't** give popovers or menus a drop shadow or soft floating-card treatment.
+- **Don't** paint Try the demo or any homepage call to action yellow; it commits no time.
