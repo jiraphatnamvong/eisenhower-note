@@ -1,6 +1,7 @@
 import {
   addTask,
   expect,
+  goToCalendar,
   localDate,
   scheduleViaPicker,
   signInAndWipe,
@@ -12,11 +13,7 @@ test.skip(!SUPABASE_READY, "requires real Supabase credentials in .env.local");
 
 /** Open the calendar page and switch to the week grid. */
 async function openWeekView(page: import("@playwright/test").Page) {
-  await page
-    .getByRole("link", { name: "Calendar", exact: true })
-    .first()
-    .click();
-  await expect(page).toHaveURL(/\/calendar/);
+  await goToCalendar(page);
   await page.getByRole("radio", { name: "Week view" }).click();
 }
 
@@ -40,6 +37,28 @@ test.describe("calendar", () => {
     await expect(page.getByText("Mon", { exact: true })).toBeVisible();
   });
 
+  test("saving a time stays on the Matrix and shows the plate", async ({
+    page,
+  }) => {
+    await signInAndWipe(page);
+    await addTask(page, "Pay rent");
+
+    await page.getByRole("button", { name: 'Schedule "Pay rent"' }).click();
+    const dialog = page.getByRole("dialog");
+    await dialog.getByLabel("Date").fill(localDate(1));
+    await dialog.getByLabel("Start").fill("10:00");
+    await dialog.getByLabel("End").fill("11:00");
+    await dialog.getByRole("button", { name: "Save" }).click();
+
+    // The task row on the Matrix now carries the yellow plate…
+    await expect(dialog).toHaveCount(0);
+    await expect(
+      page.getByRole("button", { name: /^Schedule "Pay rent", .+ 10:00$/ }),
+    ).toBeVisible();
+    // …and Save didn't take us anywhere.
+    expect(new URL(page.url()).pathname).toBe("/");
+  });
+
   test("scheduling a task with start/end times timeboxes it", async ({
     page,
   }) => {
@@ -50,17 +69,15 @@ test.describe("calendar", () => {
       start: "10:00",
       end: "11:00",
     });
+    // The row on the Matrix shows the plate…
+    await expect(page.getByText(/[A-Z][a-z]{2} 10:00/)).toBeVisible();
 
-    // Block appears on the grid with its time range; card gets the badge.
+    // …and the block appears on the calendar with its time range.
+    await goToCalendar(page);
     await expect(
       page.getByRole("button", { name: "Scheduled block: Write Q3 report" }),
     ).toBeVisible();
     await expect(page.getByText("10:00–11:00")).toBeVisible();
-    await page
-      .getByRole("link", { name: "Matrix", exact: true })
-      .first()
-      .click();
-    await expect(page.getByText(/[A-Z][a-z]{2} 10:00/)).toBeVisible();
   });
 
   test("unlink removes the block but keeps the task", async ({ page }) => {
@@ -71,6 +88,7 @@ test.describe("calendar", () => {
       start: "14:00",
       end: "15:00",
     });
+    await goToCalendar(page);
     await expect(
       page.getByRole("button", { name: "Scheduled block: Plan offsite" }),
     ).toBeVisible();
@@ -137,8 +155,8 @@ test.describe("calendar", () => {
       end: "12:00",
     });
 
-    // Saving lands on the calendar page showing the new block (day view on
-    // phones).
+    // The calendar shows the new block (day view on phones).
+    await goToCalendar(page);
     await expect(
       page.getByRole("button", { name: "Scheduled block: Renew passport" }),
     ).toBeVisible();
@@ -156,13 +174,8 @@ test.describe("calendar: lanes and block states", () => {
     await addTask(page, "Team standup");
 
     await scheduleViaPicker(page, "Morning run", { start: "09:00" });
-    await page
-      .getByRole("link", { name: "Matrix", exact: true })
-      .first()
-      .click();
     await scheduleViaPicker(page, "Team standup", { start: "09:00" });
-    // Back on the calendar after saving; switch to the week grid.
-    await page.getByRole("radio", { name: "Week view" }).click();
+    await openWeekView(page);
     await expect(
       page.getByRole("button", { name: "Scheduled block: Team standup" }),
     ).toBeVisible();
@@ -191,10 +204,6 @@ test.describe("calendar: lanes and block states", () => {
     await scheduleViaPicker(page, "Write Q3 report", { date: nextWeek });
 
     // Mark done — the block must NOT disappear.
-    await page
-      .getByRole("link", { name: "Matrix", exact: true })
-      .first()
-      .click();
     await page.getByRole("button", { name: /^Write Q3 report/ }).click();
     await page.getByRole("button", { name: "Mark done" }).click();
 
@@ -215,6 +224,7 @@ test.describe("calendar: lanes and block states", () => {
     await signInAndWipe(page);
     await addTask(page, "Plan offsite");
     await scheduleViaPicker(page, "Plan offsite", { start: "14:00" });
+    await goToCalendar(page);
 
     // Clicking a block opens its task sheet.
     await page
