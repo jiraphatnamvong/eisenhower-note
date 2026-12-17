@@ -6,8 +6,9 @@ calendar.
 
 **Live:** https://eisenhower-note.vercel.app · **Version:** v1.6 (2026-12-14)
 
-**Try it without an account:** open the live site's homepage and press
-**Try the demo**. You get a private sample workspace (tasks, slots, routines and a
+**Try it without an account:** open
+https://eisenhower-note.vercel.app/demo, or press **Try the demo** on the
+homepage. You get a private sample workspace (tasks, slots, routines and a
 note), deleted after 7 days.
 
 ![The matrix: an inbox, routines and the four quadrants, each task with its time slot](docs/screenshots/matrix.png)

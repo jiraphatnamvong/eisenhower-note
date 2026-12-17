@@ -73,6 +73,7 @@ marked + DOMPurify (task notes) · Vitest · Playwright.
 | `/triage`                             | Full-screen triage, without the app shell | signed in |
 | `/review`                             | Redirects to `/dashboard` (old link)      | —         |
 | `/login`                              | Sign in / sign up                         | public    |
+| `/demo`                               | Shareable link: starts the guest demo     | public    |
 | `/forgot-password`, `/reset-password` | Password recovery                         | public    |
 | `/auth/confirm`                       | Email-link landing (route handler)        | public    |
 | `/api/keep-alive`                     | Daily cron: ping + old guests deleted     | cron only |

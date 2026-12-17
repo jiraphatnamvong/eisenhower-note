@@ -26,6 +26,7 @@ src/
 │   ├── review/               /review     → redirects to /dashboard (old v1.0 URL)
 │   ├── welcome/              homepage → <HomeScreen /> (proxy.ts shows it at "/" when signed out)
 │   ├── login/ forgot-password/ reset-password/   → <LoginScreen /> etc. (signed out)
+│   ├── demo/                 /demo → <DemoLaunch /> (starts the guest demo on arrival)
 │   ├── auth/confirm/route.ts Email-link landing: code → session → /reset-password
 │   ├── api/keep-alive/route.ts   Daily Vercel cron: one query so Supabase isn't paused, then old guests deleted
 │   ├── actions/auth.ts       Server actions (sign in/up/out, guest demo, password reset)
@@ -48,7 +49,8 @@ src/
 │   │   ├── brand-mark.tsx · live-clock.tsx · offline-overlay.tsx
 │   ├── auth/                 Signed-out screens on one shared Entrance Board
 │   │   ├── auth-board.tsx      <AuthBoard> (band · lede · form · aside · footer), AuthField, AuthFeedback
-│   │   ├── demo-button.tsx     "Try the demo" (homepage + sign-in page)
+│   │   ├── demo-button.tsx     "Try the demo" (homepage + sign-in page) + useStartDemo()
+│   │   ├── demo-launch.tsx     /demo: opens the demo on arrival, Try again on failure
 │   │   └── login-screen.tsx · forgot-password-screen.tsx · reset-password-screen.tsx
 │   ├── home/                 The public homepage
 │   │   ├── home-screen.tsx     sections: offer + Today board, quadrants, screenshots, features, close

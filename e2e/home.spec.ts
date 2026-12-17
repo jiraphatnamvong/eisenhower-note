@@ -52,3 +52,38 @@ test.describe("homepage (signed out)", () => {
     ).toHaveCount(0);
   });
 });
+
+test.describe("/demo link", () => {
+  test("opens the sample workspace, and keeps it on a second visit", async ({
+    page,
+  }) => {
+    await page.goto("/demo");
+    await expect(page).toHaveURL(/\/$/);
+    await expect(
+      page.getByRole("region", { name: "Guest demo" }),
+    ).toBeVisible();
+    await expect(page.getByText("Finish lab report 4")).toBeVisible();
+
+    // Already a guest: /demo goes back to the same workspace, no new guest.
+    await page.goto("/demo");
+    await expect(page).toHaveURL(/\/$/);
+    await expect(
+      page.getByRole("region", { name: "Guest demo" }),
+    ).toBeVisible();
+  });
+
+  test("shows the error and Try again when the server can't be reached", async ({
+    page,
+  }) => {
+    await page.route("**/demo", (route) =>
+      route.request().method() === "POST" ? route.abort() : route.continue(),
+    );
+    await page.goto("/demo");
+    await expect(page.getByText("Could not reach the server.")).toBeVisible();
+    await page.unroute("**/demo");
+    await page.getByRole("button", { name: "Try again" }).click();
+    await expect(
+      page.getByRole("region", { name: "Guest demo" }),
+    ).toBeVisible();
+  });
+});

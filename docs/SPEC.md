@@ -345,7 +345,9 @@ On the Dashboard's **Export & backup** row. Files are named
   signs out and returns to the sign-in page. Each click makes a new, empty
   guest; Supabase allows 30 an hour from one IP address ("Too many demos
   started from here"). Someone already signed in who presses it just goes
-  to their own Matrix.
+  to their own Matrix. **`/demo`** is a shareable link that does the same
+  on arrival (showing "Opening the demo…", or the error with Try again);
+  link previews and search engines don't start it.
 - Use it on **desktop and phone**: header tabs on desktop, a bottom tab bar on
   phones, 44px touch targets, no sideways scrolling.
 - Use it **fully by keyboard**, including drag-and-drop. Accessibility is

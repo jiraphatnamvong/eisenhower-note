@@ -11,6 +11,7 @@ export default function robots(): MetadataRoute.Robots {
       allow: ["/$", "/login", "/forgot-password"],
       disallow: [
         "/welcome",
+        "/demo",
         "/notes",
         "/calendar",
         "/dashboard",
