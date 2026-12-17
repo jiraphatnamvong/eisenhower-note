@@ -22,7 +22,8 @@ what a user can do, this file changes in the same commit.
   slots, today's routines.
 - Hold markdown notes with checklists on each task, plus standalone notes.
 - Search tasks and notes from a command palette (Ctrl K / ⌘K).
-- Let a visitor **try it without an account**: "Try the demo" opens a private
+- Show signed-out visitors a **homepage** at `/` that explains the app, and
+  let them **try it without an account**: "Try the demo" opens a private
   sample workspace (§11).
 - Export everything as JSON (re-importable), Markdown, or a calendar file
   (.ics).
@@ -325,11 +326,16 @@ On the Dashboard's **Export & backup** row. Files are named
 
 ### Can
 
+- **See a homepage when signed out**: `/` explains the app (a sample "Today"
+  board where pressing the dashed `--:--` gives the last task a time, the
+  four quadrants, screenshots of the real pages) and links to Try the demo,
+  Create an account (`/login?mode=sign-up`) and Sign in. Signed in, `/` is
+  the Matrix. Other app pages still send signed-out visitors to `/login`.
 - **Sign up and sign in with email + password**; reset a forgotten password by
   email (new password 6+ characters). Whether sign-up needs email
   confirmation is a Supabase setting.
-- **Try the demo** without an account: the button on the sign-in page signs
-  the visitor in as a **guest** and opens a sample workspace laid out on
+- **Try the demo** without an account: the button on the homepage and the
+  sign-in page signs the visitor in as a **guest** and opens a sample workspace laid out on
   their own clock: 13 tasks across the Inbox, the four quadrants and two
   routines, six slots this week (one daily, one weekly), five past
   check-offs, and a "Welcome to the demo" note listing things to try. The
@@ -338,7 +344,8 @@ On the Dashboard's **Export & backup** row. Files are named
   **Leave demo** (also in the account menu, in place of Sign out), which
   signs out and returns to the sign-in page. Each click makes a new, empty
   guest; Supabase allows 30 an hour from one IP address ("Too many demos
-  started from here").
+  started from here"). Someone already signed in who presses it just goes
+  to their own Matrix.
 - Use it on **desktop and phone**: header tabs on desktop, a bottom tab bar on
   phones, 44px touch targets, no sideways scrolling.
 - Use it **fully by keyboard**, including drag-and-drop. Accessibility is

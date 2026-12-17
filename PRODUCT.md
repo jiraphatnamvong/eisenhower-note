@@ -8,7 +8,9 @@ web
 
 ## Users
 
-Primary user: the product's owner — one person using this as a **personal tool** (confirmed 2026-09-18). Design decisions optimize for the **overwhelmed knowledge worker** profile: desktop at work, phone on the go; needs to see what to drop and protect focus time. The three doc personas (knowledge worker, student, freelancer) remain reference, but there is no general public audience to satisfy at this stage.
+Primary user: the product's owner — one person using this as a **personal tool** (confirmed 2026-09-18). Design decisions optimize for the **overwhelmed knowledge worker** profile: desktop at work, phone on the go; needs to see what to drop and protect focus time. The three doc personas (knowledge worker, student, freelancer) remain reference, but the app itself serves no general public audience at this stage.
+
+Secondary audience (since 2026-12): **visitors to the public homepage** — everyday people (and recruiters) deciding whether the app is worth a try. They get a plain product page in everyday words, no engineering details, and a one-click guest demo instead of a sign-up wall.
 
 ## Product Purpose
 

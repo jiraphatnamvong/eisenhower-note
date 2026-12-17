@@ -94,6 +94,14 @@ export async function startDemo(
   if (!isSupabaseConfigured()) return NOT_CONFIGURED;
 
   const supabase = await createClient();
+
+  // Someone already signed in keeps their own session: a guest sign-in
+  // would replace it.
+  const {
+    data: { user },
+  } = await supabase.auth.getUser().catch(() => ({ data: { user: null } }));
+  if (user) redirect("/");
+
   const { error } = await supabase.auth.signInAnonymously();
 
   if (error) {

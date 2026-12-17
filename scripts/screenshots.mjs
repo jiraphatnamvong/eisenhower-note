@@ -6,6 +6,10 @@
 //   npm run build && npm run start       the app on http://localhost:3000
 //   npm run screenshots                  writes docs/screenshots/*.png
 //
+// docs/screenshots/home/ holds the homepage's copies: the page below the
+// app header (the homepage frames each in its own band), light and dark,
+// desktop and phone.
+//
 // Each run deletes and recreates demo@example.com (its data goes with it),
 // with a fresh random password that is never printed or stored.
 
@@ -241,7 +245,67 @@ await api("/rest/v1/notes", {
 mkdirSync(OUT, { recursive: true });
 const browser = await chromium.launch();
 
-async function shoot(name, options, route, ready) {
+/** The page area under the header: <main> from its top down to its last
+ *  visible content, at most `maxHeight` tall. A cut ends on a seam, after a
+ *  whole board or row, never through one. */
+async function mainArea(page, maxHeight) {
+  const { top, height, width } = await page.evaluate((maxHeight) => {
+    const main = document.querySelector("main");
+    const top = main.getBoundingClientRect().top + window.scrollY;
+    const bottomOf = (el) => el.getBoundingClientRect().bottom + window.scrollY;
+    let bottom = top;
+    // Leaves only: grid cells and scroll panes stretch to fill the screen.
+    for (const el of main.querySelectorAll("*")) {
+      const r = el.getBoundingClientRect();
+      if (el.children.length === 0 && r.width > 0 && r.height > 0)
+        bottom = Math.max(bottom, bottomOf(el));
+    }
+    const margin = 16;
+    if (bottom + margin - top <= maxHeight)
+      return {
+        top,
+        height: Math.ceil(bottom - top) + margin,
+        width: innerWidth,
+      };
+    // Too tall: end at the lowest board, row or list item that fits.
+    let seam = top;
+    for (const el of main.querySelectorAll("section, li, .divide-y > *")) {
+      const b = bottomOf(el);
+      if (
+        el.getBoundingClientRect().height > 0 &&
+        b + margin - top <= maxHeight
+      )
+        seam = Math.max(seam, b);
+    }
+    const end = seam > top ? seam + margin : top + maxHeight;
+    return { top, height: Math.ceil(end - top), width: innerWidth };
+  }, maxHeight);
+  return { x: 0, y: top, width, height };
+}
+
+/** The calendar's timeline opens scrolled to now, which can cut a slot in
+ *  half: scroll it so the first slot starts with its title in view. */
+async function showFirstSlot(page) {
+  await page.evaluate(() => {
+    const main = document.querySelector("main");
+    for (const pane of main.querySelectorAll("*")) {
+      const style = getComputedStyle(pane);
+      if (!/(auto|scroll)/.test(style.overflowY)) continue;
+      if (pane.scrollHeight <= pane.clientHeight + 1) continue;
+      const paneTop = pane.getBoundingClientRect().top;
+      let first = Infinity;
+      for (const el of pane.querySelectorAll("*")) {
+        if (el.children.length) continue;
+        if (!/^\d{1,2}:\d\d–\d{1,2}:\d\d$/.test(el.textContent.trim()))
+          continue;
+        first = Math.min(first, el.getBoundingClientRect().top - paneTop);
+      }
+      if (first < Infinity) pane.scrollTop += first - 56;
+    }
+  });
+}
+
+async function shoot(name, options, route, ready, crop) {
   const context = await browser.newContext({
     colorScheme: "light",
     ...options,
@@ -255,7 +319,10 @@ async function shoot(name, options, route, ready) {
   if (route !== "/") await page.goto(`${APP}${route}`);
   await ready(page);
   await page.waitForTimeout(500); // let transitions settle
-  await page.screenshot({ path: path.join(OUT, `${name}.png`) });
+  await page.screenshot({
+    path: path.join(OUT, `${name}.png`),
+    ...(crop && { clip: await mainArea(page, crop) }),
+  });
   console.log(`✓ docs/screenshots/${name}.png`);
   await context.close();
 }
@@ -293,5 +360,41 @@ await shoot(
   "/",
   text("Submit physics lab report"),
 );
+
+// The homepage's copies, cropped below the header.
+mkdirSync(path.join(OUT, "home"), { recursive: true });
+const phone = {
+  ...pixel7,
+  viewport: { width: 390, height: 844 },
+  deviceScaleFactor: 2,
+};
+const pages = [
+  ["matrix", "/", "Study for algorithms midterm"],
+  ["calendar", "/calendar", "Study for algorithms midterm"],
+  ["dashboard", "/dashboard", "Submit physics lab report"],
+];
+for (const colorScheme of ["light", "dark"]) {
+  const suffix = colorScheme === "dark" ? "-dark" : "";
+  for (const [name, route, waitFor] of pages) {
+    const ready = async (page) => {
+      await text(waitFor)(page);
+      if (route === "/calendar") await showFirstSlot(page);
+    };
+    await shoot(
+      `home/${name}${suffix}`,
+      { ...desktop, colorScheme },
+      route,
+      ready,
+      760,
+    );
+    await shoot(
+      `home/${name}-phone${suffix}`,
+      { ...phone, colorScheme },
+      route,
+      ready,
+      560,
+    );
+  }
+}
 
 await browser.close();

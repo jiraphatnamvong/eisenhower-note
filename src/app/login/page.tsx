@@ -7,7 +7,12 @@ import { LoginScreen } from "@/components/auth/login-screen";
 
 export const metadata = { title: "Sign in" };
 
-export default async function LoginPage() {
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ mode?: string }>;
+}) {
+  const { mode } = await searchParams;
   if (isSupabaseConfigured()) {
     const supabase = await createClient();
     const {
@@ -16,5 +21,10 @@ export default async function LoginPage() {
     if (user) redirect("/");
   }
 
-  return <LoginScreen configured={isSupabaseConfigured()} />;
+  return (
+    <LoginScreen
+      configured={isSupabaseConfigured()}
+      initialMode={mode === "sign-up" ? "sign-up" : "sign-in"}
+    />
+  );
 }

@@ -19,12 +19,29 @@ function uniqueEmail() {
 const PASSWORD = "e2e-test-password-123";
 
 test.describe("auth", () => {
-  test("unauthenticated visit to / redirects to /login", async ({ page }) => {
+  test("signed-out visit to / shows the homepage; Sign in → /login", async ({
+    page,
+  }) => {
     await page.goto("/");
+    await expect(page).toHaveURL(/\/$/);
+    await expect(
+      page.getByRole("heading", {
+        level: 1,
+        name: "Decide what matters. Commit time to it.",
+      }),
+    ).toBeVisible();
+    await page.getByRole("link", { name: "Sign in" }).click();
     await expect(page).toHaveURL(/\/login/);
     await expect(
       page.getByRole("heading", { name: "Eisenhower Note" }),
     ).toBeVisible();
+  });
+
+  test("signed-out visit to another page still redirects to /login", async ({
+    page,
+  }) => {
+    await page.goto("/calendar");
+    await expect(page).toHaveURL(/\/login/);
   });
 
   test("sign up → workspace, sign out → login, sign in → workspace", async ({
