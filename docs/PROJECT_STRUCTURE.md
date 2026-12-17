@@ -45,7 +45,7 @@ src/
 │   │   ├── app-header.tsx      navy header band: tabs, search, New task, Triage
 │   │   ├── nav-items.ts        the page list (add a page here)
 │   │   ├── supabase-notice.tsx "Supabase not configured / unreachable" strip (shell, triage, auth)
-│   │   ├── demo-strip.tsx      "Guest demo" strip with Leave demo (guests only)
+│   │   ├── demo-strip.tsx      "Guest demo" strip: Create an account · Leave demo (guests only)
 │   │   ├── brand-mark.tsx · live-clock.tsx · offline-overlay.tsx
 │   ├── auth/                 Signed-out screens on one shared Entrance Board
 │   │   ├── auth-board.tsx      <AuthBoard> (band · lede · form · aside · footer), AuthField, AuthFeedback

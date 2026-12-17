@@ -340,9 +340,12 @@ On the Dashboard's **Export & backup** row. Files are named
   routines, six slots this week (one daily, one weekly), five past
   check-offs, and a "Welcome to the demo" note listing things to try. The
   guest can use every part of the workspace. A "Guest demo" strip under
-  the header says the data is private and deleted after 7 days, with
-  **Leave demo** (also in the account menu, in place of Sign out), which
-  signs out and returns to the sign-in page. Each click makes a new, empty
+  the header says the data is private and deleted after 7 days, with two
+  ways out (also in the account menu, in place of Sign out): **Create an
+  account** ends the guest session and opens "Create your account" (the
+  sample data stays behind), and **Leave demo** ends it and returns to the
+  homepage. Coming back to the site while still a guest reopens the same
+  workspace. Each click makes a new, empty
   guest; Supabase allows 30 an hour from one IP address ("Too many demos
   started from here"). Someone already signed in who presses it just goes
   to their own Matrix. **`/demo`** is a shareable link that does the same

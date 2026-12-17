@@ -537,7 +537,7 @@ Plain and flat; color carries meaning, not the button.
 
 ### Navigation
 
-- **Header band:** 56px Enamel Navy: brand mark and condensed wordmark, uppercase condensed tabs (band-muted, white when hovered or active; the active tab carries a 3px white underline), search field (white/8 fill), New task, Triage count, live clock, account initial ("G" for a guest, whose menu reads "Guest demo" and offers Leave demo in place of Sign out).
+- **Header band:** 56px Enamel Navy: brand mark and condensed wordmark, uppercase condensed tabs (band-muted, white when hovered or active; the active tab carries a 3px white underline), search field (white/8 fill), New task, Triage count, live clock, account initial ("G" for a guest, whose menu reads "Guest demo" and offers Create an account and Leave demo in place of Sign out).
 - **Phone:** a fixed four-tab bottom bar on the band color with icon over 11px caps; the active tab gets a 3px white top bar. A sticky, horizontally scrolling board index sits under the header below `lg`.
 
 ### TIME Cell (signature)
@@ -643,7 +643,7 @@ The station entrance: the same board, with the brand where a plate would be.
 
 ### Demo Strip (guests only)
 
-A notice, not a board: the same neutral muted strip as the setup notice, shown under the header band while a guest explores the demo (a labelled `section`, "Guest demo"). At least 36px tall with the header's side padding: GUEST DEMO in 12px 700 caps ink, then 13px muted ink "Sample data, private to you. It’s deleted 7 days after you started." (the second sentence hidden on phones so the strip stays one line), then a right-aligned 600 primary text button "Leave demo" (44px tall on phones) that signs out. Never yellow or red: it carries no committed time and nothing is due.
+A notice, not a board: the same neutral muted strip as the setup notice, shown under the header band while a guest explores the demo (a labelled `section`, "Guest demo"). At least 36px tall with the header's side padding: GUEST DEMO in 12px 700 caps ink, then 13px muted ink "Sample data, private to you. It’s deleted 7 days after you started." (hidden on phones so the strip stays one line: label and buttons only), then, right-aligned, two 600 primary text buttons separated by a muted middle dot: "Create an account" (ends the guest session, opens sign-up; "Opening…" while it works) and "Leave demo" (ends it, opens the homepage; "Leaving…"), each 44px tall on phones. Never yellow or red: it carries no committed time and nothing is due.
 
 ### Homepage (signed-out `/`)
 

@@ -150,7 +150,9 @@ workspace from `lib/demo.ts` is loaded with `import_backup`, at the
 visitor's local date and UTC offset (sent from the browser; anything odd
 falls back to UTC). RLS needs no change: a guest is just another user.
 `resolveAuth()` reports `isGuest`, which the app shell turns into the demo
-strip. Guests are deleted by `purge_stale_guests()` (migration 0007), a
+strip. Its two exits are the `leaveDemo` action: sign out, then the
+homepage or `/login?mode=sign-up` (only those two; anything else falls
+back to the homepage). Guests are deleted by `purge_stale_guests()` (migration 0007), a
 `security definer` function that removes anonymous users older than 7 days,
 1,000 a call; their rows go with them through the `on delete cascade` keys.
 It's granted to `anon` so the cron can call it with the public key: anyone

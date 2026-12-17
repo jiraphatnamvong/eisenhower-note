@@ -138,7 +138,7 @@ Things to try:
 - Tick Morning run off for today in the Routines lane.
 - Search tasks and notes with Ctrl K (⌘K on a Mac).
 
-When you're done, choose Leave demo in the strip at the top.`;
+Like it? Choose Create an account in the strip at the top to start your own (this sample data stays behind). Or choose Leave demo to go back to the homepage.`;
 
 /** yyyy-mm-dd plus `days`, in calendar terms (no time zone involved). */
 export function shiftDate(date: string, days: number): string {

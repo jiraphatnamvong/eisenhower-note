@@ -13,7 +13,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
 import { useTransition } from "react";
 
-import { signOut } from "@/app/actions/auth";
+import { leaveDemo, signOut } from "@/app/actions/auth";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -154,18 +154,29 @@ export function AppHeader({
               {resolvedTheme === "dark" ? "Light theme" : "Dark theme"}
             </DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuItem
-              disabled={signingOut}
-              onSelect={() => startSignOut(() => signOut())}
-            >
-              {isGuest
-                ? signingOut
-                  ? "Leaving…"
-                  : "Leave demo"
-                : signingOut
-                  ? "Signing out…"
-                  : "Sign out"}
-            </DropdownMenuItem>
+            {isGuest ? (
+              <>
+                <DropdownMenuItem
+                  disabled={signingOut}
+                  onSelect={() => startSignOut(() => leaveDemo("sign-up"))}
+                >
+                  Create an account
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  disabled={signingOut}
+                  onSelect={() => startSignOut(() => leaveDemo("home"))}
+                >
+                  {signingOut ? "Leaving…" : "Leave demo"}
+                </DropdownMenuItem>
+              </>
+            ) : (
+              <DropdownMenuItem
+                disabled={signingOut}
+                onSelect={() => startSignOut(() => signOut())}
+              >
+                {signingOut ? "Signing out…" : "Sign out"}
+              </DropdownMenuItem>
+            )}
           </DropdownMenuContent>
         </DropdownMenu>
       </div>

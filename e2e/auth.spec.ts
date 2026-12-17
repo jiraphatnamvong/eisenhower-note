@@ -80,7 +80,7 @@ test.describe("auth", () => {
     await expect(page).toHaveURL(/\/$/);
   });
 
-  test("Try the demo → sample workspace, Leave demo → login", async ({
+  test("Try the demo → sample workspace, Leave demo → homepage", async ({
     page,
   }) => {
     await page.goto("/login");
@@ -101,10 +101,29 @@ test.describe("auth", () => {
     await expect(
       page.getByRole("menuitem", { name: "Leave demo" }),
     ).toBeVisible();
+    await expect(
+      page.getByRole("menuitem", { name: "Create an account" }),
+    ).toBeVisible();
     await page.keyboard.press("Escape");
 
     await strip.getByRole("button", { name: "Leave demo" }).click();
-    await expect(page).toHaveURL(/\/login/);
+    await expect(
+      page.getByRole("heading", {
+        level: 1,
+        name: "Decide what matters. Commit time to it.",
+      }),
+    ).toBeVisible();
+    await expect(page).toHaveURL(/\/$/);
+  });
+
+  test("a guest can go on to create an account", async ({ page }) => {
+    await page.goto("/demo");
+    const strip = page.getByRole("region", { name: "Guest demo" });
+    await strip.getByRole("button", { name: "Create an account" }).click();
+    await expect(page).toHaveURL(/\/login\?mode=sign-up/);
+    await expect(
+      page.getByRole("button", { name: "Create account" }),
+    ).toBeVisible();
   });
 
   test("wrong password shows an error", async ({ page }) => {
