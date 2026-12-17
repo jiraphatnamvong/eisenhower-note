@@ -15,6 +15,7 @@ export default async function AppLayout({
   return (
     <AppShell
       userEmail={auth.kind === "authed" ? auth.userEmail : null}
+      isGuest={auth.kind === "authed" && auth.isGuest}
       notice={auth.kind === "notice" ? auth.notice : null}
     >
       {children}

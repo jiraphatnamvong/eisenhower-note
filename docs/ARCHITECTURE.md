@@ -74,7 +74,7 @@ marked + DOMPurify (task notes) · Vitest · Playwright.
 | `/login`                              | Sign in / sign up                         | public    |
 | `/forgot-password`, `/reset-password` | Password recovery                         | public    |
 | `/auth/confirm`                       | Email-link landing (route handler)        | public    |
-| `/api/keep-alive`                     | Daily Vercel cron ping (route handler)    | cron only |
+| `/api/keep-alive`                     | Daily cron: ping + old guests deleted     | cron only |
 
 Signed-in pages share an **app shell** (`components/app-shell/`): header tabs
 on desktop, a bottom tab bar on phones, and four overlays mounted once and
@@ -125,6 +125,7 @@ auth.users ─┬─< tasks ─┬─< scheduled_blocks    a task's time slots; 
 | `notes.ts`       | list · create · update · delete · search                                                                                |
 | `export.ts`      | export JSON / Markdown / ICS · import JSON via the `import_backup` database function (format builders: `lib/export.ts`) |
 | `health.ts`      | ping the database (one cheap query) for the keep-alive cron                                                             |
+| `demo.ts`        | load the guest demo's sample workspace (via `import_backup`; builder: `lib/demo.ts`) · delete guests past 7 days        |
 
 Every function takes an optional Supabase client, so tests can pass a fake
 one, and throws on error.
@@ -134,8 +135,25 @@ with no database activity. Vercel Cron (`vercel.json`) calls
 `/api/keep-alive` once a day at 03:00 UTC (on the Hobby plan, any time in
 that hour). The route answers only `Authorization: Bearer $CRON_SECRET` and
 runs `pingDatabase()` as `anon`, which reads no rows under RLS but still
-counts as activity. Crons run only on the production deployment; Vercel
-doesn't retry a failed run, and failures show in the project's Logs.
+counts as activity. It then calls `purge_stale_guests()` (below); a failure
+there is logged but doesn't fail the run. Crons run only on the production
+deployment; Vercel doesn't retry a failed run, and failures show in the
+project's Logs.
+
+**Guest demo.** "Try the demo" on `/login` calls the `startDemo` server
+action: `signInAnonymously()` makes an anonymous Supabase user (a real
+`authenticated` session whose JWT says `is_anonymous`), and the sample
+workspace from `lib/demo.ts` is loaded with `import_backup`, at the
+visitor's local date and UTC offset (sent from the browser; anything odd
+falls back to UTC). RLS needs no change: a guest is just another user.
+`resolveAuth()` reports `isGuest`, which the app shell turns into the demo
+strip. Guests are deleted by `purge_stale_guests()` (migration 0007), a
+`security definer` function that removes anonymous users older than 7 days,
+1,000 a call; their rows go with them through the `on delete cascade` keys.
+It's granted to `anon` so the cron can call it with the public key: anyone
+can, but it takes no arguments and does only what the cron would. Abuse is
+limited by Supabase's 30 anonymous sign-ins an hour per IP; a CAPTCHA
+(Turnstile) is the next step if that's ever not enough.
 
 ### Caching, writes and sync
 

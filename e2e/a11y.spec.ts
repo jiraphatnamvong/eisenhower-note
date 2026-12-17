@@ -35,6 +35,16 @@ test.describe("accessibility", () => {
       ).toBeVisible();
       await expectNoSeriousViolations(page, "login");
     });
+
+    test("guest demo workspace", async ({ page }) => {
+      await page.goto("/login");
+      await page.getByRole("button", { name: "Try the demo" }).click();
+      await expect(
+        page.getByRole("region", { name: "Guest demo" }),
+      ).toBeVisible();
+      await expect(page.getByText("Finish lab report 4")).toBeVisible();
+      await expectNoSeriousViolations(page, "guest demo");
+    });
   });
 
   test("workspace", async ({ page }) => {

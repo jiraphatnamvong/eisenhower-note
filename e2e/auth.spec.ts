@@ -63,6 +63,33 @@ test.describe("auth", () => {
     await expect(page).toHaveURL(/\/$/);
   });
 
+  test("Try the demo → sample workspace, Leave demo → login", async ({
+    page,
+  }) => {
+    await page.goto("/login");
+    await page.getByRole("button", { name: "Try the demo" }).click();
+
+    await expect(page).toHaveURL(/\/$/);
+    const strip = page.getByRole("region", { name: "Guest demo" });
+    await expect(strip).toBeVisible();
+    // The sample workspace is there: Inbox tasks waiting for triage, a
+    // scheduled task in Do, and the welcome note.
+    await expect(
+      page.getByText("Reply to the robotics club about Friday"),
+    ).toBeVisible();
+    await expect(page.getByRole("link", { name: /Triage\s*2/ })).toBeVisible();
+    await expect(page.getByText("Finish lab report 4")).toBeVisible();
+
+    await page.getByRole("button", { name: "Account menu" }).click();
+    await expect(
+      page.getByRole("menuitem", { name: "Leave demo" }),
+    ).toBeVisible();
+    await page.keyboard.press("Escape");
+
+    await strip.getByRole("button", { name: "Leave demo" }).click();
+    await expect(page).toHaveURL(/\/login/);
+  });
+
   test("wrong password shows an error", async ({ page }) => {
     await page.goto("/login");
     await page.getByLabel("Email").fill(uniqueEmail());

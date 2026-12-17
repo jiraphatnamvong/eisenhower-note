@@ -8,7 +8,7 @@ results shown are the real output.
 | File                        | What it is                                                                 |
 | --------------------------- | -------------------------------------------------------------------------- |
 | [`../SPEC.md`](../SPEC.md)  | What the app _does_ with these tables, and what it can't do                |
-| [`schema.sql`](schema.sql)  | The whole database in one commented script (migrations 0001–0006 combined) |
+| [`schema.sql`](schema.sql)  | The whole database in one commented script (migrations 0001–0007 combined) |
 | `supabase/migrations/*.sql` | The **source of truth**: what actually ran on the real project, in order   |
 | `src/lib/data/*.ts`         | The only app code that reads or writes the database                        |
 | `src/lib/data/types.ts`     | TypeScript shapes that mirror each table                                   |
@@ -874,6 +874,38 @@ The existing task kept its title; the old copy in the file was skipped. The
 app turns the counts into "Added 1 task and 1 slot. 2 items were already here
 or had no matching task."
 
+### The guest demo uses it too
+
+"Try the demo" ([SPEC §11](../SPEC.md#11-accounts-devices-sync)) signs a
+visitor in as an **anonymous** Supabase user: a real row in `auth.users`
+with `is_anonymous = true` and no email. The sample workspace is a backup
+built in `src/lib/demo.ts` and loaded with `import_backup`, so nothing about
+the tables or RLS changes: a guest is just another user.
+
+Guests are deleted 7 days after they start by `purge_stale_guests()`
+(migration 0007), which the daily cron calls. Unlike `import_backup` it is
+**`security definer`**: it runs with the rights of its owner, not the
+caller's, because only the owner may delete from `auth.users`. That makes it
+powerful, so it is written to be harmless whoever calls it: it takes no
+arguments, it only deletes anonymous users older than 7 days (never a real
+account), at most 1,000 a call, and `set search_path = ''` stops a caller
+from slipping in their own `auth.users`. Their tasks, slots, ticks and notes
+go too, through `on delete cascade`.
+
+```sql
+insert into auth.users (id, is_anonymous, created_at) values
+  ('c0000000-0000-0000-0000-000000000001', true, now() - interval '8 days'),  -- guest, 8 days old
+  ('c0000000-0000-0000-0000-000000000002', true, now() - interval '1 day');   -- guest, 1 day old
+
+select public.purge_stale_guests() as removed;
+```
+
+| removed |
+| ------- |
+| 1       |
+
+Alice and Bob (real accounts) and yesterday's guest are still there.
+
 ---
 
 ## 13. Try to break it
@@ -997,7 +1029,10 @@ plain Postgres (a local install, Docker `postgres:16`, or
 ```sql
 -- Minimal stand-in for Supabase
 create schema auth;
-create table auth.users (id uuid primary key, email text);
+create table auth.users (
+  id uuid primary key, email text,
+  is_anonymous boolean not null default false,
+  created_at timestamptz not null default now());
 create function auth.uid() returns uuid language sql stable as
   $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
 create publication supabase_realtime;
@@ -1007,7 +1042,7 @@ grant execute on function auth.uid() to authenticated;
 alter default privileges in schema public grant all on tables to authenticated;
 alter default privileges in schema public grant execute on functions to authenticated;
 
-insert into auth.users values
+insert into auth.users (id, email) values
   ('aaaaaaaa-0000-0000-0000-000000000001', 'alice@example.com'),
   ('bbbbbbbb-0000-0000-0000-000000000002', 'bob@example.com');
 ```

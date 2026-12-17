@@ -34,7 +34,13 @@ import { BrandMark } from "./brand-mark";
 import { LiveClock } from "./live-clock";
 
 /** The enamel header band: wordmark, page tabs, search, triage, clock. */
-export function AppHeader({ userEmail }: { userEmail: string | null }) {
+export function AppHeader({
+  userEmail,
+  isGuest = false,
+}: {
+  userEmail: string | null;
+  isGuest?: boolean;
+}) {
   const requestQuickAddFocus = useUIStore((s) => s.requestQuickAddFocus);
   const setPaletteOpen = useUIStore((s) => s.setPaletteOpen);
   const [signingOut, startSignOut] = useTransition();
@@ -46,7 +52,7 @@ export function AppHeader({ userEmail }: { userEmail: string | null }) {
   // is needed for the theme label.
   const { resolvedTheme, setTheme } = useTheme();
 
-  const initial = (userEmail?.[0] ?? "?").toUpperCase();
+  const initial = isGuest ? "G" : (userEmail?.[0] ?? "?").toUpperCase();
   const shortcut = usePaletteShortcutLabel();
 
   // Capture lives on the matrix page — go there first when elsewhere.
@@ -126,7 +132,7 @@ export function AppHeader({ userEmail }: { userEmail: string | null }) {
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-56">
             <DropdownMenuLabel className="text-muted-foreground truncate font-normal">
-              {userEmail ?? "Not signed in"}
+              {isGuest ? "Guest demo" : (userEmail ?? "Not signed in")}
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
             <DropdownMenuItem asChild>
@@ -152,7 +158,13 @@ export function AppHeader({ userEmail }: { userEmail: string | null }) {
               disabled={signingOut}
               onSelect={() => startSignOut(() => signOut())}
             >
-              {signingOut ? "Signing out…" : "Sign out"}
+              {isGuest
+                ? signingOut
+                  ? "Leaving…"
+                  : "Leave demo"
+                : signingOut
+                  ? "Signing out…"
+                  : "Sign out"}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

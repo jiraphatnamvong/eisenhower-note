@@ -5,7 +5,12 @@ import { createClient } from "@/lib/supabase/server";
 export type AuthNotice = "not-configured" | "connection-error" | null;
 
 export type AuthResolution =
-  | { kind: "authed"; userEmail: string | null }
+  | {
+      kind: "authed";
+      userEmail: string | null;
+      /** Signed in through "Try the demo" (an anonymous user). */
+      isGuest: boolean;
+    }
   | { kind: "notice"; notice: Exclude<AuthNotice, null> }
   | { kind: "redirect" };
 
@@ -23,6 +28,7 @@ export async function resolveAuth(): Promise<AuthResolution> {
 
   let signedIn = false;
   let userEmail: string | null = null;
+  let isGuest = false;
   let errorName: string | null = null;
   try {
     const {
@@ -31,12 +37,13 @@ export async function resolveAuth(): Promise<AuthResolution> {
     } = await supabase.auth.getUser();
     signedIn = user !== null;
     userEmail = user?.email ?? null;
+    isGuest = user?.is_anonymous === true;
     errorName = error?.name ?? null;
   } catch {
     errorName = "AuthRetryableFetchError";
   }
 
-  if (signedIn) return { kind: "authed", userEmail };
+  if (signedIn) return { kind: "authed", userEmail, isGuest };
   if (!errorName || errorName === "AuthSessionMissingError") {
     return { kind: "redirect" };
   }
