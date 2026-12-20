@@ -1,6 +1,6 @@
 # Eisenhower Note — What It Does
 
-A description of the app **as it is today** (v1.8, released 2026-12-20). It is the only description of behaviour: if the code changes
+A description of the app **as it is today** (v1.9, released 2026-12-20). It is the only description of behaviour: if the code changes
 what a user can do, this file changes in the same commit.
 
 - How it's built → [`ARCHITECTURE.md`](ARCHITECTURE.md) · where the code is → [`PROJECT_STRUCTURE.md`](PROJECT_STRUCTURE.md)

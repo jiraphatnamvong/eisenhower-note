@@ -16,8 +16,33 @@ is in [`SPEC.md`](SPEC.md).
 | **v1.6** | 2026-12-14 | Every package up to date (Next.js 16.5, React 19.3, ESLint 10) and the docs brought in line with today's setup.                                            |
 | **v1.7** | 2026-12-17 | A public homepage for signed-out visitors and a one-click guest demo (also at /demo): a private sample workspace, no account, deleted after 7 days.        |
 | **v1.8** | 2026-12-20 | Clear addresses: "/" is always the homepage, the workspace is /matrix, sign-up and each note get their own link; an expired session no longer gets stuck.  |
+| **v1.9** | 2026-12-20 | Math in notes ($…$) with a Notes-page Preview, Thai text in its own font, panels that slide in properly, and a MISSED plate for slots that passed.         |
 
-Live at https://eisenhower-note.vercel.app (Vercel + Supabase). Tags `v1.0` to `v1.8` are on GitHub (`jiraphatnamvong/eisenhower-note`, public, MIT license).
+Live at https://eisenhower-note.vercel.app (Vercel + Supabase). Tags `v1.0` to `v1.9` are on GitHub (`jiraphatnamvong/eisenhower-note`, public, MIT license).
+
+## v1.9 (2026-12-20)
+
+No database changes (PRs #44 to #47). Planned from a research pass on fonts,
+note content, panels, and task and time UX.
+
+- **Math in notes (#47):** LaTeX in task notes and on the Notes page:
+  `$…$` inline, `$$…$$` or a ` ```math ` block for display, set by
+  KaTeX (loaded only for notes with math). Prices stay text ("$5 and $10").
+  The Notes page gets an **Edit / Preview** toggle (it showed plain text
+  before); rendered markdown gets ruled tables, code blocks, quotes, and
+  links that open in a new tab.
+- **Thai (#46):** Noto Sans Thai sits behind Archivo in every font stack, so
+  Thai no longer falls back to whatever font each device has; in the caps
+  voice it narrows to match Archivo Narrow. The note title and triage title
+  get room for tone marks.
+- **Panels (#45):** the task editor and the schedule picker slide in from
+  their edge (right on desktop, bottom on phones) instead of fading in,
+  keep their content while closing, wear a navy band header, and return
+  focus to what opened them. The editor was only 75% wide on phones, which
+  cut off the deadline's year.
+- **Fixes (#44):** a checklist click could tick the wrong line when a code
+  block in the note held `- [ ]`; a slot that passed unworked stayed on the
+  yellow "committed" plate, and now shows a grey **MISSED** plate.
 
 ## v1.8 (2026-12-20)
 
