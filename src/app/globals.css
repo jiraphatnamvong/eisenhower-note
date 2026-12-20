@@ -262,4 +262,14 @@
   .task-row-depart {
     transition: none;
   }
+  /* Panels appear in place with a short fade instead of sliding. */
+  [data-slot="sheet-content"] {
+    --tw-enter-translate-x: 0 !important;
+    --tw-enter-translate-y: 0 !important;
+    --tw-exit-translate-x: 0 !important;
+    --tw-exit-translate-y: 0 !important;
+    --tw-enter-opacity: 0;
+    --tw-exit-opacity: 0;
+    --tw-duration: 150ms !important;
+  }
 }

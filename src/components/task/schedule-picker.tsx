@@ -16,6 +16,7 @@ import {
 import {
   Sheet,
   SheetContent,
+  SheetDescription,
   SheetFooter,
   SheetHeader,
   SheetTitle,
@@ -32,6 +33,10 @@ export function SchedulePicker() {
   const closeSchedulePicker = useUIStore((s) => s.closeSchedulePicker);
   const { data: tasks } = useTasks();
   const task = tasks?.find((t) => t.id === taskId);
+  // Keep the last task's form while the panel slides away.
+  const [lastTask, setLastTask] = useState(task);
+  if (task && task !== lastTask) setLastTask(task);
+  const shown = task ?? lastTask;
 
   return (
     <Sheet
@@ -40,15 +45,17 @@ export function SchedulePicker() {
         if (!open) closeSchedulePicker();
       }}
     >
-      <SheetContent side="bottom" className="rounded-t-2xl">
-        {task && (
+      {/* Phones: a bottom sheet as tall as its four fields. From sm: the
+          same right-hand panel as the task editor. */}
+      <SheetContent side="adaptive">
+        {shown && (
           <PickerForm
-            key={task.id}
-            taskId={task.id}
-            title={task.title}
-            estMinutes={task.est_minutes}
+            key={shown.id}
+            taskId={shown.id}
+            title={shown.title}
+            estMinutes={shown.est_minutes}
             // A routine pre-selects its own cadence; still overridable.
-            defaultRecurrence={task.repeats}
+            defaultRecurrence={shown.repeats}
           />
         )}
       </SheetContent>
@@ -100,9 +107,14 @@ function PickerForm({
   return (
     <>
       <SheetHeader>
-        <SheetTitle className="truncate">Schedule “{title}”</SheetTitle>
+        <SheetTitle>Schedule</SheetTitle>
       </SheetHeader>
-      <div className="space-y-4 px-4">
+      {/* The task being timed, in full, on a muted lede strip under the
+          band (like the entrance board's lede). */}
+      <SheetDescription className="bg-muted/70 text-foreground -mt-4 line-clamp-2 border-b px-4 py-2.5 text-[13px] font-medium">
+        {title}
+      </SheetDescription>
+      <div className="space-y-4 overflow-y-auto overscroll-contain px-4">
         <div className="space-y-1.5">
           <Label htmlFor="schedule-date">Date</Label>
           <Input
