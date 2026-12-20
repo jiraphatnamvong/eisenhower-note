@@ -621,6 +621,17 @@ One wide board for the open note; its band is the only chrome.
 - **Body:** the note fields (see Inputs), title over seam over body.
 - **Empty state:** a band with the outlined plate, NOTES in band-title caps and a tabular 0, then centered on the board: "No notes yet — capture a thought." in 15px muted ink over a 44px primary New note button with a plus icon. No illustration.
 
+### Panel (task editor, schedule picker)
+
+The two overlays that hold a task: one shape, one edge per device.
+
+- **Placement:** from `sm` up, a right-hand panel 28rem wide at full height with a 1px seam on its open edge. On phones, a bottom sheet across the full width with 4px top corners: the task editor stands 2.5rem short of the top (a long form that brings up the keyboard), the schedule picker is only as tall as its fields.
+- **Header:** a 48px Enamel Navy band, the title in band-title caps (`EDIT TASK` with its status in a band-muted outlined chip; `SCHEDULE`), and a band-ink ✕ (44px on phones) at the right. The picker names its task on a muted lede strip under the band, up to two lines.
+- **Body and footer:** the body scrolls on its own (scroll contained); the actions stay pinned at the foot, clear of the home indicator.
+- **Scrim:** flat navy ink at 32%, no blur.
+- **Motion:** the panel slides the full distance from its edge and does not fade: 300ms decelerating in (`cubic-bezier(0.05, 0.7, 0.1, 1)`), 200ms accelerating out (`cubic-bezier(0.3, 0, 0.8, 0.15)`); the scrim fades in step. It keeps its content until it is gone. Reduced motion: no slide, a 150ms fade.
+- **Focus:** moves into the panel on open and returns to whatever opened it on close.
+
 ### Note Switcher
 
 The band's signature: every note, one click away.
