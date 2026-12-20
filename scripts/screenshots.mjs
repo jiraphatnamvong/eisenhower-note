@@ -315,8 +315,8 @@ async function shoot(name, options, route, ready, crop) {
   await page.getByLabel("Email").fill(EMAIL);
   await page.getByLabel("Password").fill(password);
   await page.getByRole("button", { name: "Sign in" }).click();
-  await page.waitForURL(`${APP}/`);
-  if (route !== "/") await page.goto(`${APP}${route}`);
+  await page.waitForURL(`${APP}/matrix`);
+  if (route !== "/matrix") await page.goto(`${APP}${route}`);
   await ready(page);
   await page.waitForTimeout(500); // let transitions settle
   await page.screenshot({
@@ -333,7 +333,7 @@ const desktop = {
 };
 const text = (value) => (page) => page.getByText(value).first().waitFor();
 
-await shoot("matrix", desktop, "/", text("Study for algorithms midterm"));
+await shoot("matrix", desktop, "/matrix", text("Study for algorithms midterm"));
 await shoot(
   "calendar",
   desktop,
@@ -349,7 +349,7 @@ await shoot(
 await shoot(
   "matrix-dark",
   { ...desktop, colorScheme: "dark" },
-  "/",
+  "/matrix",
   text("Study for algorithms midterm"),
 );
 // newContext() rejects the preset's defaultBrowserType.
@@ -357,7 +357,7 @@ const pixel7 = { ...devices["Pixel 7"], defaultBrowserType: undefined };
 await shoot(
   "mobile",
   { ...pixel7, viewport: { width: 390, height: 844 } },
-  "/",
+  "/matrix",
   text("Submit physics lab report"),
 );
 
@@ -369,7 +369,7 @@ const phone = {
   deviceScaleFactor: 3, // most phones are 3x screens
 };
 const pages = [
-  ["matrix", "/", "Study for algorithms midterm"],
+  ["matrix", "/matrix", "Study for algorithms midterm"],
   ["calendar", "/calendar", "Study for algorithms midterm"],
   ["dashboard", "/dashboard", "Submit physics lab report"],
 ];

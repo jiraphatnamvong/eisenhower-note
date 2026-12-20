@@ -8,8 +8,10 @@ import {
 } from "lucide-react";
 import { usePathname } from "next/navigation";
 
+import { ROUTES } from "@/lib/routes";
+
 export const NAV_ITEMS = [
-  { href: "/", label: "Matrix", icon: LayoutGridIcon, exact: true },
+  { href: ROUTES.matrix, label: "Matrix", icon: LayoutGridIcon, exact: true },
   { href: "/notes", label: "Notes", icon: StickyNoteIcon, exact: false },
   { href: "/calendar", label: "Calendar", icon: CalendarIcon, exact: false },
   { href: "/dashboard", label: "Dashboard", icon: RadarIcon, exact: false },

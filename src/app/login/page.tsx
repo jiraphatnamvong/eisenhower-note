@@ -1,5 +1,6 @@
-import { redirect } from "next/navigation";
+import { permanentRedirect, redirect } from "next/navigation";
 
+import { ROUTES } from "@/lib/routes";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 
@@ -12,19 +13,17 @@ export default async function LoginPage({
 }: {
   searchParams: Promise<{ mode?: string }>;
 }) {
+  // The old address of "Create your account" (before /signup).
   const { mode } = await searchParams;
+  if (mode === "sign-up") permanentRedirect(ROUTES.signUp);
+
   if (isSupabaseConfigured()) {
     const supabase = await createClient();
     const {
       data: { user },
     } = await supabase.auth.getUser().catch(() => ({ data: { user: null } }));
-    if (user) redirect("/");
+    if (user) redirect(ROUTES.matrix);
   }
 
-  return (
-    <LoginScreen
-      configured={isSupabaseConfigured()}
-      initialMode={mode === "sign-up" ? "sign-up" : "sign-in"}
-    />
-  );
+  return <LoginScreen configured={isSupabaseConfigured()} mode="sign-in" />;
 }

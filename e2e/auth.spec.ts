@@ -50,7 +50,8 @@ test.describe("auth", () => {
     const email = uniqueEmail();
 
     await page.goto("/login");
-    await page.getByRole("button", { name: "Sign up" }).click();
+    await page.getByRole("link", { name: "Sign up" }).click();
+    await expect(page).toHaveURL(/\/signup$/);
     await page.getByLabel("Email").fill(email);
     await page.getByLabel("Password").fill(PASSWORD);
     await page.getByRole("button", { name: "Create account" }).click();
@@ -65,7 +66,7 @@ test.describe("auth", () => {
       test.skip(true, "email confirmation is enabled on this project");
     }
 
-    await expect(page).toHaveURL(/\/$/);
+    await expect(page).toHaveURL(/\/matrix$/);
     await expect(page.getByRole("heading", { name: /Inbox/ })).toBeVisible();
 
     // Sign out via the header menu.
@@ -77,7 +78,18 @@ test.describe("auth", () => {
     await page.getByLabel("Email").fill(email);
     await page.getByLabel("Password").fill(PASSWORD);
     await page.getByRole("button", { name: "Sign in", exact: true }).click();
-    await expect(page).toHaveURL(/\/$/);
+    await expect(page).toHaveURL(/\/matrix$/);
+
+    // Signed in, "/" is still the homepage, with a way back in.
+    await page.goto("/");
+    await expect(
+      page.getByRole("heading", {
+        level: 1,
+        name: "Decide what matters. Commit time to it.",
+      }),
+    ).toBeVisible();
+    await page.getByRole("link", { name: "Open workspace" }).click();
+    await expect(page).toHaveURL(/\/matrix$/);
   });
 
   test("Try the demo → sample workspace, Leave demo → homepage", async ({
@@ -86,7 +98,7 @@ test.describe("auth", () => {
     await page.goto("/login");
     await page.getByRole("button", { name: "Try the demo" }).click();
 
-    await expect(page).toHaveURL(/\/$/);
+    await expect(page).toHaveURL(/\/matrix$/);
     const strip = page.getByRole("region", { name: "Guest demo" });
     await expect(strip).toBeVisible();
     // The sample workspace is there: Inbox tasks waiting for triage, a
@@ -120,7 +132,7 @@ test.describe("auth", () => {
     await page.goto("/demo");
     const strip = page.getByRole("region", { name: "Guest demo" });
     await strip.getByRole("button", { name: "Create an account" }).click();
-    await expect(page).toHaveURL(/\/login\?mode=sign-up/);
+    await expect(page).toHaveURL(/\/signup$/);
     await expect(
       page.getByRole("button", { name: "Create account" }),
     ).toBeVisible();
@@ -132,5 +144,29 @@ test.describe("auth", () => {
     await page.getByLabel("Password").fill("wrong-password");
     await page.getByRole("button", { name: "Sign in", exact: true }).click();
     await expect(page.getByRole("alert")).toBeVisible();
+  });
+
+  test("old addresses move permanently to the new ones", async ({
+    request,
+  }) => {
+    for (const [from, to] of [
+      ["/welcome", "/"],
+      ["/review", "/dashboard"],
+      ["/login?mode=sign-up", "/signup"],
+    ]) {
+      const res = await request.get(from, { maxRedirects: 0 });
+      expect(res.status(), from).toBe(308);
+      expect(res.headers()["location"], from).toBe(to);
+    }
+  });
+
+  test("the homepage is the same page for a signed-out visitor", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await expect(page.getByRole("link", { name: "Sign in" })).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "Open workspace" }),
+    ).toHaveCount(0);
   });
 });

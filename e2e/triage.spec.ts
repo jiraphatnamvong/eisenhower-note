@@ -41,7 +41,7 @@ test.describe("triage mode", () => {
 
     await expect(page.getByText("Inbox zero")).toBeVisible();
     await page.getByRole("link", { name: "Back to workspace" }).click();
-    await expect(page).toHaveURL(/\/$/);
+    await expect(page).toHaveURL(/\/matrix$/);
 
     // Tasks landed in their quadrants.
     await expect(
@@ -63,7 +63,7 @@ test.describe("triage mode", () => {
     await page.getByRole("link", { name: /Triage/ }).click();
     await expect(page).toHaveURL(/\/triage/);
     await page.keyboard.press("Escape");
-    await expect(page).toHaveURL(/\/$/);
+    await expect(page).toHaveURL(/\/matrix$/);
     // Task is still in the inbox.
     await expect(
       page.getByRole("button", { name: 'Drag "Plan offsite"' }),

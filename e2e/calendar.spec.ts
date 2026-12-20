@@ -56,7 +56,7 @@ test.describe("calendar", () => {
       page.getByRole("button", { name: /^Schedule "Pay rent", .+ 10:00$/ }),
     ).toBeVisible();
     // …and Save didn't take us anywhere.
-    expect(new URL(page.url()).pathname).toBe("/");
+    expect(new URL(page.url()).pathname).toBe("/matrix");
   });
 
   test("scheduling a task with start/end times timeboxes it", async ({

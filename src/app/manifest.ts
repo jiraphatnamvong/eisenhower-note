@@ -5,7 +5,11 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "Eisenhower Note",
     short_name: "Eisenhower",
     description: "Decide what matters. Commit time to it.",
-    start_url: "/",
+    // The installed app opens on the workspace. `id` stays "/" (what it
+    // was by default when start_url was "/"), so phones that installed the
+    // app before /matrix keep treating it as the same app.
+    id: "/",
+    start_url: "/matrix",
     display: "standalone",
     // Departure Board tokens as hex: --background (light) and --band, the
     // navy header, so the installed app's title bar matches the header.

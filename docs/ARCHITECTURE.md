@@ -65,18 +65,23 @@ marked + DOMPurify (task notes) · Vitest · Playwright.
 
 | Route                                 | Screen                                    | Access    |
 | ------------------------------------- | ----------------------------------------- | --------- |
-| `/`                                   | Matrix: inbox, quadrants, routines        | signed in |
-| `/` (signed out) → `/welcome`         | Homepage (rewritten by the proxy)         | public    |
-| `/notes`                              | Notes                                     | signed in |
+| `/`                                   | Homepage, the same for everyone (static)  | public    |
+| `/matrix`                             | Matrix: inbox, quadrants, routines        | signed in |
+| `/notes`, `/notes/[id]`               | Notes (screen in `notes/layout.tsx`)      | signed in |
 | `/calendar`                           | Calendar: day / week / month              | signed in |
 | `/dashboard`                          | Dashboard                                 | signed in |
 | `/triage`                             | Full-screen triage, without the app shell | signed in |
-| `/review`                             | Redirects to `/dashboard` (old link)      | —         |
-| `/login`                              | Sign in / sign up                         | public    |
+| `/login`, `/signup`                   | Sign in / Create your account             | public    |
 | `/demo`                               | Shareable link: starts the guest demo     | public    |
 | `/forgot-password`, `/reset-password` | Password recovery                         | public    |
 | `/auth/confirm`                       | Email-link landing (route handler)        | public    |
 | `/api/keep-alive`                     | Daily cron: ping + old guests deleted     | cron only |
+
+Addresses shared by several files are in `lib/routes.ts`. Old addresses
+redirect permanently (308): `/welcome` → `/` and `/review` → `/dashboard` in
+`next.config.ts`; `/login?mode=sign-up` → `/signup` and `/notes?note=<id>` →
+`/notes/<id>` in those pages, because a config redirect would carry the old
+query along. The full list and the rules: `docs/SPEC.md` §12.
 
 Signed-in pages share an **app shell** (`components/app-shell/`): header tabs
 on desktop, a bottom tab bar on phones, and four overlays mounted once and
@@ -144,14 +149,14 @@ project's Logs.
 
 **Guest demo.** "Try the demo" (homepage and `/login`, one shared
 `components/auth/demo-button.tsx`) calls the `startDemo` server action. A
-visitor who is already signed in is sent to `/` instead. Otherwise `signInAnonymously()` makes an anonymous Supabase user (a real
+visitor who is already signed in is sent to `/matrix` instead. Otherwise `signInAnonymously()` makes an anonymous Supabase user (a real
 `authenticated` session whose JWT says `is_anonymous`), and the sample
 workspace from `lib/demo.ts` is loaded with `import_backup`, at the
 visitor's local date and UTC offset (sent from the browser; anything odd
 falls back to UTC). RLS needs no change: a guest is just another user.
 `resolveAuth()` reports `isGuest`, which the app shell turns into the demo
 strip. Its two exits are the `leaveDemo` action: sign out, then the
-homepage or `/login?mode=sign-up` (only those two; anything else falls
+homepage or `/signup` (only those two; anything else falls
 back to the homepage). Guests are deleted by `purge_stale_guests()` (migration 0007), a
 `security definer` function that removes anonymous users older than 7 days,
 1,000 a call; their rows go with them through the `on delete cascade` keys.
@@ -179,17 +184,21 @@ limited by Supabase's 30 anonymous sign-ins an hour per IP; a CAPTCHA
 
 ## 5. Auth
 
-1. `src/proxy.ts` runs on every request and refreshes the Supabase session
-   cookie. (Next 16 renamed `middleware.ts` to `proxy.ts`.) Its one routing
-   decision: a request for `/` with definitely no session is rewritten to
-   `/welcome`, the homepage, so the address bar keeps `/`. An auth error
-   that may be a network problem leaves the request alone.
-2. The signed-in layout calls `resolveAuth()`: signed in → render the shell;
-   no session → redirect to `/login`; Supabase not configured or unreachable
+1. `src/proxy.ts` runs on every request except `/` and refreshes the
+   Supabase session cookie. (Next 16 renamed `middleware.ts` to `proxy.ts`.)
+   It decides no routing; the homepage skips it so it can be served static
+   (its header asks the browser whether a session exists). A session
+   Supabase rejects is cleared here.
+2. Both read the session through `lib/auth/session-state.ts`, which sorts a
+   `getUser()` result into signed in / signed out / unknown. A 4xx
+   `AuthApiError` (expired or revoked refresh token, deleted user) counts as
+   signed out; only a network failure, a 5xx or a 429 is unknown.
+3. The signed-in layout calls `resolveAuth()`: signed in → render the shell;
+   signed out → redirect to `/login`; Supabase not configured or unreachable
    → render the shell with a notice instead of crashing.
-3. Sign in, sign up, sign out and password reset are server actions
+4. Sign in, sign up, sign out and password reset are server actions
    (`src/app/actions/auth.ts`).
-4. Password-reset emails link to `/auth/confirm`, which swaps the one-time
+5. Password-reset emails link to `/auth/confirm`, which swaps the one-time
    code for a session and sends you to `/reset-password`.
 
 ---

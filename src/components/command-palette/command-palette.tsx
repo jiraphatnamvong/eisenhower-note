@@ -27,6 +27,7 @@ import {
 } from "@/components/ui/command";
 import { searchNotes, searchTasks } from "@/lib/data";
 import { isRoutine } from "@/lib/routines";
+import { noteHref, ROUTES } from "@/lib/routes";
 import { useUIStore } from "@/lib/store/ui";
 
 /** ⌘K / Ctrl-K palette: actions + full-text task & note search. */
@@ -85,7 +86,7 @@ export function CommandPalette() {
         run(() => {
           // Capture lives on the matrix page.
           requestQuickAddFocus();
-          router.push("/");
+          router.push(ROUTES.matrix);
         }),
     },
     {
@@ -96,7 +97,7 @@ export function CommandPalette() {
     {
       label: "Go to matrix",
       icon: Grid2x2Icon,
-      run: () => run(() => router.push("/")),
+      run: () => run(() => router.push(ROUTES.matrix)),
     },
     {
       label: "Go to notes",
@@ -182,9 +183,7 @@ export function CommandPalette() {
                 <CommandItem
                   key={note.id}
                   value={`note-${note.id}`}
-                  onSelect={() =>
-                    run(() => router.push(`/notes?note=${note.id}`))
-                  }
+                  onSelect={() => run(() => router.push(noteHref(note.id)))}
                 >
                   <span className="truncate">
                     {note.title || "Untitled note"}

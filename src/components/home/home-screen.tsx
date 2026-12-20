@@ -22,14 +22,16 @@ import { BoardBand } from "@/components/board/board";
 import { OutlinedPlate, QuadrantPlate } from "@/components/board/plate";
 import { Button } from "@/components/ui/button";
 import { GUEST_LIFETIME_DAYS } from "@/lib/demo";
+import { ROUTES } from "@/lib/routes";
 import { SITE_AUTHOR, SITE_REPO_URL } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
+import { HomeAccountLink } from "./home-account-link";
 import { TodayBoard } from "./today-board";
 
 /**
- * The public homepage, shown at "/" to signed-out visitors (src/proxy.ts
- * rewrites to /welcome). A station timetable for your day: the first
+ * The public homepage at "/", the same page for everyone (signed in, the
+ * header offers "Open workspace" instead of "Sign in"). A station timetable for your day: the first
  * screen is a board of tasks with departure times, and everything below
  * stays in the app's own board language.
  */
@@ -48,14 +50,7 @@ export function HomeScreen({ configured }: { configured: boolean }) {
             </span>
           </Link>
           <div className="flex-1" />
-          <Button
-            asChild
-            variant="band-outline"
-            size="band"
-            className="max-sm:min-h-11"
-          >
-            <Link href="/login">Sign in</Link>
-          </Button>
+          <HomeAccountLink configured={configured} />
         </div>
       </header>
 
@@ -87,7 +82,7 @@ export function HomeScreen({ configured }: { configured: boolean }) {
                 variant="outline"
                 className="min-h-11 px-5 text-[15px] font-semibold"
               >
-                <Link href="/login?mode=sign-up">Create an account</Link>
+                <Link href={ROUTES.signUp}>Create an account</Link>
               </Button>
             </div>
             <p className="text-muted-foreground mt-4 text-[13px]">
@@ -226,7 +221,7 @@ export function HomeScreen({ configured }: { configured: boolean }) {
                 variant="band-outline"
                 className="min-h-11 px-5 text-[15px]"
               >
-                <Link href="/login?mode=sign-up">Create an account</Link>
+                <Link href={ROUTES.signUp}>Create an account</Link>
               </Button>
             </div>
           </div>

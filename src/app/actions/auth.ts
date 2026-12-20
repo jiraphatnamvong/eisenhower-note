@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 
 import { seedDemoWorkspace } from "@/lib/data/demo";
 import { buildDemoBackup, parseDemoClock } from "@/lib/demo";
+import { ROUTES } from "@/lib/routes";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 
@@ -49,7 +50,7 @@ export async function login(
   }
 
   revalidatePath("/", "layout");
-  redirect("/");
+  redirect(ROUTES.matrix);
 }
 
 export async function signup(
@@ -79,7 +80,7 @@ export async function signup(
   }
 
   revalidatePath("/", "layout");
-  redirect("/");
+  redirect(ROUTES.matrix);
 }
 
 /**
@@ -100,7 +101,7 @@ export async function startDemo(
   const {
     data: { user },
   } = await supabase.auth.getUser().catch(() => ({ data: { user: null } }));
-  if (user) redirect("/");
+  if (user) redirect(ROUTES.matrix);
 
   const { error } = await supabase.auth.signInAnonymously();
 
@@ -134,7 +135,7 @@ export async function startDemo(
   }
 
   revalidatePath("/", "layout");
-  redirect("/");
+  redirect(ROUTES.matrix);
 }
 
 export async function requestPasswordReset(
@@ -221,7 +222,7 @@ export async function signOut() {
 export async function leaveDemo(then: "home" | "sign-up" = "home") {
   await endSession();
   // Server actions take any input: only the two known places count.
-  redirect(then === "sign-up" ? "/login?mode=sign-up" : "/");
+  redirect(then === "sign-up" ? ROUTES.signUp : ROUTES.home);
 }
 
 async function endSession() {

@@ -36,6 +36,14 @@ test.describe("accessibility", () => {
       await expectNoSeriousViolations(page, "login");
     });
 
+    test("sign-up page", async ({ page }) => {
+      await page.goto("/signup");
+      await expect(
+        page.getByRole("button", { name: "Create account" }),
+      ).toBeVisible();
+      await expectNoSeriousViolations(page, "sign-up");
+    });
+
     test("homepage", async ({ page }) => {
       await page.goto("/");
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();

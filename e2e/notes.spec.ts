@@ -150,7 +150,15 @@ test.describe("notes", () => {
       .fill("packing");
     await page.getByRole("option", { name: /Packing list/ }).click();
 
-    await expect(page).toHaveURL(/\/notes\?note=/);
+    await expect(page).toHaveURL(/\/notes\/[^/?]+$/);
+    await expect(page.getByLabel("Note content")).toHaveValue(
+      "Passport, charger",
+    );
+
+    // The note's old link (before /notes/<id>) still opens it.
+    const id = new URL(page.url()).pathname.split("/").pop();
+    await page.goto(`/notes?note=${id}`);
+    await expect(page).toHaveURL(new RegExp(`/notes/${id}$`));
     await expect(page.getByLabel("Note content")).toHaveValue(
       "Passport, charger",
     );

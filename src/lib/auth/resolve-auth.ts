@@ -1,6 +1,8 @@
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 
+import { checkSession } from "./session-state";
+
 /** Why the shell renders without live data: missing config or no connection. */
 export type AuthNotice = "not-configured" | "connection-error" | null;
 
@@ -15,37 +17,24 @@ export type AuthResolution =
   | { kind: "redirect" };
 
 /**
- * Shared guard for authed routes (server components only). Definitive
- * sign-out → "redirect"; unreachable Supabase → render the shell with a
- * visible connection state instead of crashing.
+ * Shared guard for authed routes (server components only). Signed out,
+ * or a session Supabase rejected → "redirect"; unreachable Supabase →
+ * render the shell with a visible connection state instead of crashing.
  */
 export async function resolveAuth(): Promise<AuthResolution> {
   if (!isSupabaseConfigured()) {
     return { kind: "notice", notice: "not-configured" };
   }
 
-  const supabase = await createClient();
+  const { state, user } = await checkSession(await createClient());
 
-  let signedIn = false;
-  let userEmail: string | null = null;
-  let isGuest = false;
-  let errorName: string | null = null;
-  try {
-    const {
-      data: { user },
-      error,
-    } = await supabase.auth.getUser();
-    signedIn = user !== null;
-    userEmail = user?.email ?? null;
-    isGuest = user?.is_anonymous === true;
-    errorName = error?.name ?? null;
-  } catch {
-    errorName = "AuthRetryableFetchError";
+  if (state === "signed-in") {
+    return {
+      kind: "authed",
+      userEmail: user?.email ?? null,
+      isGuest: user?.is_anonymous === true,
+    };
   }
-
-  if (signedIn) return { kind: "authed", userEmail, isGuest };
-  if (!errorName || errorName === "AuthSessionMissingError") {
-    return { kind: "redirect" };
-  }
+  if (state === "signed-out") return { kind: "redirect" };
   return { kind: "notice", notice: "connection-error" };
 }

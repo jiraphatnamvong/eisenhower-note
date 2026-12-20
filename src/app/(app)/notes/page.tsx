@@ -1,14 +1,11 @@
-import { Suspense } from "react";
+import { permanentRedirect } from "next/navigation";
 
-import { NotesScreen } from "@/components/notes/notes-screen";
+import { noteHref } from "@/lib/routes";
 
-export const metadata = { title: "Notes" };
-
-export default function NotesPage() {
-  return (
-    // useSearchParams (deep link from the palette) needs a Suspense boundary.
-    <Suspense>
-      <NotesScreen />
-    </Suspense>
-  );
+/** The screen is in ./layout.tsx. Here: the old deep link `/notes?note=<id>`
+ *  moves to the note's own address. */
+export default async function NotesPage({ searchParams }: PageProps<"/notes">) {
+  const { note } = await searchParams;
+  if (typeof note === "string" && note) permanentRedirect(noteHref(note));
+  return null;
 }
