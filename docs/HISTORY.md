@@ -15,8 +15,33 @@ is in [`SPEC.md`](SPEC.md).
 | **v1.5** | 2026-12-14 | Behind the scenes: local Supabase for development and tests, security upgrades, a daily keep-alive so Supabase never pauses, screenshots, MIT license.     |
 | **v1.6** | 2026-12-14 | Every package up to date (Next.js 16.5, React 19.3, ESLint 10) and the docs brought in line with today's setup.                                            |
 | **v1.7** | 2026-12-17 | A public homepage for signed-out visitors and a one-click guest demo (also at /demo): a private sample workspace, no account, deleted after 7 days.        |
+| **v1.8** | 2026-12-20 | Clear addresses: "/" is always the homepage, the workspace is /matrix, sign-up and each note get their own link; an expired session no longer gets stuck.  |
 
-Live at https://eisenhower-note.vercel.app (Vercel + Supabase). Tags `v1.0` to `v1.7` are on GitHub (`jiraphatnamvong/eisenhower-note`, public, MIT license).
+Live at https://eisenhower-note.vercel.app (Vercel + Supabase). Tags `v1.0` to `v1.8` are on GitHub (`jiraphatnamvong/eisenhower-note`, public, MIT license).
+
+## v1.8 (2026-12-20)
+
+No database changes (PRs #39 to #42).
+
+- **Addresses (#40):** every URL now shows one page, whoever is signed in.
+  `/` is always the homepage (static; signed in, its header offers **Open
+  workspace**), and the Matrix moved to `/matrix`. "Create your account"
+  is its own page, `/signup`, and each note has its own link,
+  `/notes/<id>`. Old addresses redirect permanently (308): `/welcome` →
+  `/`, `/review` → `/dashboard`, `/login?mode=sign-up` → `/signup`,
+  `/notes?note=<id>` → `/notes/<id>`. The installed app opens on
+  `/matrix` (its manifest `id` stays `/`). Rules and the full list:
+  `SPEC.md` §12.
+- **Stuck sessions (#40):** a session Supabase rejects (an expired or
+  revoked token, or a deleted user such as a guest removed after 7 days)
+  showed "Can't reach Supabase" on every visit. It now counts as signed
+  out: the cookies are cleared and the visitor goes to `/login`.
+- **Fixes:** saving a time in the schedule picker keeps you on the page
+  you were on (#39); the logo on the sign-in pages leads to the homepage
+  (#41).
+- **Tests (#42):** the e2e port is set in one place (`E2E_PORT`, default
+  3000), and the suite refuses to run against a server that isn't this
+  app.
 
 ## v1.7 (2026-12-17)
 
