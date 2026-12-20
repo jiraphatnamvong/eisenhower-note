@@ -25,100 +25,100 @@ colors:
   due-ink: "oklch(0.5 0.2 27)"
 typography:
   page-title:
-    fontFamily: "Archivo Narrow, Archivo, sans-serif"
+    fontFamily: "Archivo Narrow, Archivo, Noto Sans Thai, sans-serif"
     fontSize: "1.5rem"
     fontWeight: 700
     letterSpacing: "0.01em"
   band-title:
-    fontFamily: "Archivo Narrow, Archivo, sans-serif"
+    fontFamily: "Archivo Narrow, Archivo, Noto Sans Thai, sans-serif"
     fontSize: "15px"
     fontWeight: 700
     letterSpacing: "0.04em"
   band-count:
-    fontFamily: "Archivo Narrow, Archivo, sans-serif"
+    fontFamily: "Archivo Narrow, Archivo, Noto Sans Thai, sans-serif"
     fontSize: "1.125rem"
     fontWeight: 600
     fontFeature: '"tnum"'
   plate-numeral:
-    fontFamily: "Archivo Narrow, Archivo, sans-serif"
+    fontFamily: "Archivo Narrow, Archivo, Noto Sans Thai, sans-serif"
     fontSize: "17px"
     fontWeight: 700
     lineHeight: 1
     fontFeature: '"tnum"'
   time:
-    fontFamily: "Archivo Narrow, Archivo, sans-serif"
+    fontFamily: "Archivo Narrow, Archivo, Noto Sans Thai, sans-serif"
     fontSize: "16px"
     fontWeight: 700
     lineHeight: 1
     fontFeature: '"tnum"'
   tab:
-    fontFamily: "Archivo Narrow, Archivo, sans-serif"
+    fontFamily: "Archivo Narrow, Archivo, Noto Sans Thai, sans-serif"
     fontSize: "13px"
     fontWeight: 600
     letterSpacing: "0.04em"
   column-head:
-    fontFamily: "Archivo Narrow, Archivo, sans-serif"
+    fontFamily: "Archivo Narrow, Archivo, Noto Sans Thai, sans-serif"
     fontSize: "10.5px"
     fontWeight: 600
     letterSpacing: "0.04em"
   body:
-    fontFamily: "Archivo, sans-serif"
+    fontFamily: "Archivo, Noto Sans Thai, sans-serif"
     fontSize: "15px"
     fontWeight: 500
     lineHeight: 1.375
   remark:
-    fontFamily: "Archivo, sans-serif"
+    fontFamily: "Archivo, Noto Sans Thai, sans-serif"
     fontSize: "12px"
     fontWeight: 400
   time-sm:
-    fontFamily: "Archivo Narrow, Archivo, sans-serif"
+    fontFamily: "Archivo Narrow, Archivo, Noto Sans Thai, sans-serif"
     fontSize: "12px"
     fontWeight: 700
     lineHeight: "18px"
     fontFeature: '"tnum"'
   task-headline:
-    fontFamily: "Archivo, sans-serif"
+    fontFamily: "Archivo, Noto Sans Thai, sans-serif"
     fontSize: "1.5rem"
     fontWeight: 600
     lineHeight: 1.25
   choice-name:
-    fontFamily: "Archivo Narrow, Archivo, sans-serif"
+    fontFamily: "Archivo Narrow, Archivo, Noto Sans Thai, sans-serif"
     fontSize: "1.125rem"
     fontWeight: 700
     letterSpacing: "0.04em"
   note-title:
-    fontFamily: "Archivo, sans-serif"
+    fontFamily: "Archivo, Noto Sans Thai, sans-serif"
     fontSize: "1.75rem"
     fontWeight: 600
     lineHeight: 1.25
   note-body:
-    fontFamily: "Archivo, sans-serif"
+    fontFamily: "Archivo, Noto Sans Thai, sans-serif"
     fontSize: "16px"
     fontWeight: 400
     lineHeight: 1.625
   display-hero:
-    fontFamily: "Archivo Narrow, Archivo, sans-serif"
+    fontFamily: "Archivo Narrow, Archivo, Noto Sans Thai, sans-serif"
     fontSize: "2.75rem"
     fontWeight: 700
     lineHeight: 1.02
     letterSpacing: "0.005em"
   display-section:
-    fontFamily: "Archivo Narrow, Archivo, sans-serif"
+    fontFamily: "Archivo Narrow, Archivo, Noto Sans Thai, sans-serif"
     fontSize: "2rem"
     fontWeight: 700
     lineHeight: 1.25
   display-close:
-    fontFamily: "Archivo Narrow, Archivo, sans-serif"
+    fontFamily: "Archivo Narrow, Archivo, Noto Sans Thai, sans-serif"
     fontSize: "2.25rem"
     fontWeight: 700
     lineHeight: 1.25
   lede:
-    fontFamily: "Archivo, sans-serif"
+    fontFamily: "Archivo, Noto Sans Thai, sans-serif"
     fontSize: "17px"
     fontWeight: 400
     lineHeight: 1.625
   note-sm:
-    fontFamily: "Archivo, sans-serif"
+    fontFamily: "Archivo, Noto Sans Thai, sans-serif"
     fontSize: "13px"
     fontWeight: 400
 rounded:
@@ -419,8 +419,9 @@ On the Triage choice board each quadrant cell takes a lighter **Wash** on hover:
 
 ## Typography
 
-**Display Font:** Archivo Narrow (with Archivo, sans-serif)
-**Body Font:** Archivo (with sans-serif)
+**Display Font:** Archivo Narrow (with Archivo, Noto Sans Thai, sans-serif)
+**Body Font:** Archivo (with Noto Sans Thai, sans-serif)
+**Thai:** Noto Sans Thai, second in every stack, so Latin stays in Archivo and only Thai characters switch. It is loopless, like signage, and variable in weight and width: in the condensed voice (`caps`) it narrows to 87.5% to sit beside Archivo Narrow. It is not preloaded; it downloads on the first page that shows Thai.
 **Label/Mono Font:** Geist Mono is loaded as `font-mono` but carries no role on the Matrix.
 
 **Character:** Archivo Narrow is the board's voice: condensed caps that read like station signage and keep times and counts tight. Archivo carries the human text of each task at a comfortable reading weight.
@@ -459,6 +460,8 @@ The public homepage (`/`, the same page signed in or out) speaks louder than the
 ### Named Rules
 
 **The Condensed Voice Rule.** Bands, tabs, column heads, plates, and times speak in Archivo Narrow with tracking no wider than 0.04em; task text speaks in Archivo. Every time and count uses tabular figures. In code the caps voice is the `caps` utility (Archivo Narrow, 0.04em, uppercase), paired with a size and weight.
+
+**The Thai Room Rule.** Thai stacks vowels and tone marks above and below the letters, so user text never sits on a line height under 1.375 (`leading-snug`), above all in inputs and truncated rows, which clip. Uppercase does nothing to Thai; `caps` only narrows it.
 
 **The Ink Weight Rule.** Title weight encodes importance: Do titles 600, Schedule/Delegate/Inbox/Routines 500, Delete 400 in muted ink.
 
