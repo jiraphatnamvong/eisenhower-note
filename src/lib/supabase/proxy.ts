@@ -1,6 +1,8 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
+import { checkSession } from "@/lib/auth/session-state";
+
 import { SUPABASE_ANON_KEY, SUPABASE_URL } from "./config";
 
 /**
@@ -30,18 +32,15 @@ export async function updateSession(request: NextRequest) {
     },
   });
 
-  let signedOut = false;
-  try {
-    const {
-      data: { user },
-      error,
-    } = await supabase.auth.getUser();
-    // Only a definite "no session" counts; an auth error that may be a
-    // network problem leaves the request alone.
-    signedOut = !user && (!error || error.name === "AuthSessionMissingError");
-  } catch {
-    // Unreachable Supabase (e.g. placeholder credentials): keep going.
+  // Only a definite answer counts; when Supabase may be unreachable the
+  // request goes on untouched.
+  const { state, rejected } = await checkSession(supabase);
+  // A session Supabase turned down (expired, revoked, deleted user) is
+  // dropped here, so its cookies stop coming back on every request.
+  if (rejected) {
+    await supabase.auth.signOut({ scope: "local" }).catch(() => undefined);
   }
+  const signedOut = state === "signed-out";
 
   // Signed-out visitors to "/" see the public homepage at the same URL;
   // signed-in users get the Matrix as before.

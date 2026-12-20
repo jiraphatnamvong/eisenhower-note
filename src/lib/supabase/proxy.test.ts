@@ -3,8 +3,9 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 
 const getUser = vi.fn();
+const signOut = vi.fn().mockResolvedValue({ error: null });
 vi.mock("@supabase/ssr", () => ({
-  createServerClient: () => ({ auth: { getUser } }),
+  createServerClient: () => ({ auth: { getUser, signOut } }),
 }));
 vi.mock("./config", () => ({
   SUPABASE_URL: "http://127.0.0.1:54321",
@@ -50,5 +51,25 @@ describe("updateSession", () => {
     expect(rewrittenTo(await updateSession(request("/")))).toBeNull();
     getUser.mockRejectedValue(new Error("fetch failed"));
     expect(rewrittenTo(await updateSession(request("/")))).toBeNull();
+  });
+
+  it("drops a session Supabase rejected and shows the homepage", async () => {
+    // A guest removed by the 7-day clean-up: the cookie names a deleted user.
+    getUser.mockResolvedValue({
+      data: { user: null },
+      error: { name: "AuthApiError", status: 403 },
+    });
+    const res = await updateSession(request("/"));
+    expect(signOut).toHaveBeenCalledWith({ scope: "local" });
+    expect(rewrittenTo(res)).toBe("http://localhost:3000/welcome");
+  });
+
+  it("keeps the session when Supabase is only unreachable", async () => {
+    getUser.mockResolvedValue({
+      data: { user: null },
+      error: { name: "AuthApiError", status: 503 },
+    });
+    await updateSession(request("/"));
+    expect(signOut).not.toHaveBeenCalled();
   });
 });
