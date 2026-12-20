@@ -69,8 +69,13 @@ test.describe("calendar", () => {
       start: "10:00",
       end: "11:00",
     });
-    // The row on the Matrix shows the plate…
-    await expect(page.getByText(/[A-Z][a-z]{2} 10:00/)).toBeVisible();
+    // The row on the Matrix shows the plate: yellow until 11:00 today,
+    // MISSED after that, so the test passes at any hour.
+    await expect(
+      page.getByRole("button", {
+        name: /^Schedule "Write Q3 report", (\w{3} 10:00|missed 10:00 on \w{3})$/,
+      }),
+    ).toBeVisible();
 
     // …and the block appears on the calendar with its time range.
     await goToCalendar(page);

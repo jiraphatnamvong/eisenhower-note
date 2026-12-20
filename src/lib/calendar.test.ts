@@ -158,7 +158,7 @@ describe("scheduledLabel", () => {
       new Date("2026-09-07T00:00:00"),
       new Date("2026-09-07T08:00:00"), // Monday morning
     );
-    expect(label).toBe("Mon 9:00");
+    expect(label?.label).toBe("Mon 9:00");
   });
 
   it("is null when the task has no blocks", () => {
@@ -174,7 +174,7 @@ describe("scheduledLabel", () => {
       new Date("2026-09-07T00:00:00"),
       new Date("2026-09-09T08:00:00"), // Wednesday
     );
-    expect(label).toBe("Wed 9:00");
+    expect(label?.label).toBe("Wed 9:00");
   });
 
   it("rolls a weekly series to next week once this week's slot has passed", () => {
@@ -192,10 +192,10 @@ describe("scheduledLabel", () => {
       new Date("2026-09-07T00:00:00"), // current week (Mon)
       new Date("2026-09-13T08:00:00"), // Sunday
     );
-    expect(label).toBe("Sat 9:00");
+    expect(label?.label).toBe("Sat 9:00");
   });
 
-  it("still shows a past one-off block from this week", () => {
+  it("shows a past one-off from this week as missed", () => {
     const label = scheduledLabel(
       "t1",
       [
@@ -207,10 +207,71 @@ describe("scheduledLabel", () => {
       new Date("2026-09-07T00:00:00"),
       new Date("2026-09-13T08:00:00"), // Sunday
     );
-    expect(label).toBe("Tue 9:00");
+    expect(label).toEqual({ label: "Tue 9:00", missed: true });
   });
 
   const MON = new Date("2026-09-07T00:00:00");
+
+  it("marks a slot missed the moment it ends, even earlier today", () => {
+    const slot = {
+      start_at: "2026-09-08T09:00:00",
+      end_at: "2026-09-08T10:00:00",
+    };
+    const tue = (time: string) => new Date(`2026-09-08T${time}`);
+    expect(scheduledLabel("t1", [block(slot)], MON, tue("09:30:00"))).toEqual({
+      label: "Tue 9:00",
+      missed: false,
+    });
+    expect(scheduledLabel("t1", [block(slot)], MON, tue("10:00:00"))).toEqual({
+      label: "Tue 9:00",
+      missed: true,
+    });
+  });
+
+  it("prefers any upcoming slot over a missed one", () => {
+    const label = scheduledLabel(
+      "t1",
+      [
+        block({ id: "missed" }), // Monday 9:00, over
+        block({
+          id: "next",
+          start_at: "2026-09-10T14:00:00",
+          end_at: "2026-09-10T15:00:00",
+        }),
+      ],
+      MON,
+      new Date("2026-09-08T08:00:00"),
+    );
+    expect(label).toEqual({ label: "Thu 14:00", missed: false });
+  });
+
+  it("shows the latest missed slot when several were missed", () => {
+    const label = scheduledLabel(
+      "t1",
+      [
+        block({ id: "mon" }),
+        block({
+          id: "tue",
+          start_at: "2026-09-08T16:00:00",
+          end_at: "2026-09-08T17:00:00",
+        }),
+      ],
+      MON,
+      new Date("2026-09-09T08:00:00"),
+    );
+    expect(label).toEqual({ label: "Tue 16:00", missed: true });
+  });
+
+  it("forgets a missed slot from an earlier week", () => {
+    expect(
+      scheduledLabel(
+        "t1",
+        [block({})],
+        new Date("2026-09-14T00:00:00"),
+        new Date("2026-09-15T08:00:00"),
+      ),
+    ).toBeNull();
+  });
 
   it("shows a slot booked only for later weeks, with its date", () => {
     // Regression: only this week's one-off blocks used to count, so a task
@@ -226,7 +287,7 @@ describe("scheduledLabel", () => {
       MON,
       new Date("2026-09-07T08:00:00"),
     );
-    expect(label).toBe("Sep 15 9:00");
+    expect(label?.label).toBe("Sep 15 9:00");
   });
 
   it("uses the weekday for anything in the next 6 days, even next week", () => {
@@ -241,7 +302,7 @@ describe("scheduledLabel", () => {
       MON,
       new Date("2026-09-12T08:00:00"), // Saturday
     );
-    expect(label).toBe("Mon 9:00");
+    expect(label?.label).toBe("Mon 9:00");
   });
 
   it("picks the earliest upcoming slot among several", () => {
@@ -259,7 +320,7 @@ describe("scheduledLabel", () => {
       MON,
       new Date("2026-09-08T08:00:00"), // Tuesday
     );
-    expect(label).toBe("Thu 14:30");
+    expect(label?.label).toBe("Thu 14:30");
   });
 
   it("shows a series that hasn't started yet at its first date", () => {
@@ -269,7 +330,7 @@ describe("scheduledLabel", () => {
       MON,
       new Date("2026-09-07T08:00:00"),
     );
-    expect(label).toBe("Oct 1 7:00");
+    expect(label?.label).toBe("Oct 1 7:00");
   });
 
   it("forgets a series that has ended", () => {

@@ -542,7 +542,7 @@ Plain and flat; color carries meaning, not the button.
 
 ### TIME Cell (signature)
 
-The one control every row leads with. Without a slot: a 4.25rem by 36px dashed Field Stroke outline reading `--:--` in muted condensed figures; on hover, the stroke and text darken to foreground. With a slot: a Signal Yellow plate with the day in 10px caps over the zero-padded 24h time (`SUN / 09:00`). Either state opens the schedule picker.
+The one control every row leads with. Without a slot: a 4.25rem by 36px dashed Field Stroke outline reading `--:--` in muted condensed figures; on hover, the stroke and text darken to foreground. With a slot: a Signal Yellow plate with the day in 10px caps over the zero-padded 24h time (`SUN / 09:00`). Missed (a one-off slot from this week that ended with the task still open): the same footprint in Muted Surface with a solid foreground/20 stroke and muted text, `MISSED` in 10px caps over the time struck through; hover darkens it like the empty cell. Never yellow (the time is no longer to come) and never red (red is for deadlines). Every state opens the schedule picker.
 
 ### Quadrant Plate
 

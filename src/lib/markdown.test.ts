@@ -70,3 +70,36 @@ describe("countChecklist", () => {
     expect(countChecklist("no items")).toEqual({ done: 0, total: 0 });
   });
 });
+
+describe("checklist indexes match the rendered checkboxes", () => {
+  const boxes = (md: string) =>
+    (renderMarkdown(md).match(/type="checkbox"/g) ?? []).length;
+
+  it.each([
+    ["a fenced code block", "- [ ] real\n\n```\n- [ ] code\n```\n- [ ] after"],
+    ["a tilde fence", "~~~md\n- [x] code\n~~~\n- [ ] real"],
+    ["a longer fence", "````\n```\n- [ ] code\n```\n````\n- [ ] real"],
+    ["a blockquote", "> - [ ] quoted\n- [x] plain"],
+    ["nested items", "- [ ] parent\n  - [x] child\n    - [ ] grandchild"],
+    ["no space after the box", "- [ ]nope\n- [ ] yes"],
+    ["ordered lists", "1. [ ] one\n2. [x] two"],
+  ])("with %s", (_, md) => {
+    expect(countChecklist(md).total).toBe(boxes(md));
+  });
+
+  it("skips code when toggling, so the clicked box is the one that flips", () => {
+    const md = "```\n- [ ] code\n```\n- [ ] real";
+    expect(toggleChecklistItem(md, 0)).toBe("```\n- [ ] code\n```\n- [x] real");
+  });
+
+  it("toggles an item inside a blockquote", () => {
+    expect(toggleChecklistItem("> - [ ] quoted", 0)).toBe("> - [x] quoted");
+  });
+
+  it("counts done items outside code only", () => {
+    expect(countChecklist("- [x] a\n```\n- [x] b\n```\n- [ ] c")).toEqual({
+      done: 1,
+      total: 2,
+    });
+  });
+});
