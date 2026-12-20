@@ -71,6 +71,34 @@ test.describe("notes", () => {
     await expect(page.getByLabel("Note content")).toHaveValue("- milk\n- eggs");
   });
 
+  test("Preview renders formatting and math, and prices stay text", async ({
+    page,
+  }) => {
+    await signInAndWipe(page);
+    await page.goto("/notes");
+    await page.getByRole("button", { name: "New note" }).first().click();
+    await page.getByLabel("Note title").fill("Stats");
+    await page
+      .getByLabel("Note content")
+      .fill(
+        "Reject when $|z| > 1.96$.\n\nLunch was $5 and coffee $3.\n\n- [ ] redo $n = 25$",
+      );
+    await expect(page.getByText("Saved")).toBeVisible({ timeout: 10_000 });
+
+    await page.getByRole("button", { name: "Preview" }).click();
+    const board = page.getByRole("region", { name: "Notes" });
+    // KaTeX loads on demand, then typesets the formulas.
+    await expect(board.locator(".katex").first()).toBeVisible();
+    await expect(board.locator(".katex")).toHaveCount(2);
+    await expect(board.getByText("Lunch was $5 and coffee $3.")).toBeVisible();
+
+    // A tick in Preview edits the text and autosaves.
+    await board.getByRole("checkbox").check();
+    await expect(page.getByText("Saved")).toBeVisible({ timeout: 10_000 });
+    await page.getByRole("button", { name: "Edit" }).click();
+    await expect(page.getByLabel("Note content")).toHaveValue(/- \[x\] redo/);
+  });
+
   test("delete a note returns to the empty state", async ({ page }) => {
     await signInAndWipe(page);
     await page.goto("/notes");

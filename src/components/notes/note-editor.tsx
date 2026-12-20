@@ -1,6 +1,13 @@
 "use client";
 
-import { PlusIcon, StickyNoteIcon, Trash2Icon } from "lucide-react";
+import {
+  EyeIcon,
+  PencilLineIcon,
+  PlusIcon,
+  StickyNoteIcon,
+  Trash2Icon,
+} from "lucide-react";
+import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -8,8 +15,19 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { OutlinedPlate } from "@/components/board/plate";
 import type { Note } from "@/lib/data";
 import { useDeleteNote, useUpdateNote } from "@/lib/hooks/use-notes";
+import { toggleChecklistItem } from "@/lib/markdown";
 
 import { NoteSwitcher } from "./note-switcher";
+
+// The renderer (marked, DOMPurify, and KaTeX when a note has math) loads
+// only once Preview is opened.
+const MarkdownView = dynamic(
+  () => import("@/components/task/markdown-view").then((m) => m.MarkdownView),
+  {
+    ssr: false,
+    loading: () => <p className="text-muted-foreground text-sm">Rendering…</p>,
+  },
+);
 
 function NewNoteButton({
   onNew,
@@ -53,6 +71,9 @@ export function NoteEditor({
   const updateNote = useUpdateNote();
   const deleteNote = useDeleteNote();
   const [confirmDelete, setConfirmDelete] = useState(false);
+  // Writing is the default; Preview shows formatting, math and clickable
+  // checklists.
+  const [preview, setPreview] = useState(false);
   const bodyRef = useRef<HTMLTextAreaElement>(null);
 
   const [title, setTitle] = useState(note.title);
@@ -115,6 +136,15 @@ export function NoteEditor({
         >
           {dirty || updateNote.isPending ? "Saving…" : "Saved"}
         </span>
+        <Button
+          variant="band-ghost"
+          size="band-icon"
+          onClick={() => setPreview((v) => !v)}
+          aria-label={preview ? "Edit" : "Preview"}
+          title={preview ? "Back to writing" : "Preview formatting and math"}
+        >
+          {preview ? <PencilLineIcon aria-hidden /> : <EyeIcon aria-hidden />}
+        </Button>
         <NewNoteButton onNew={onNew} pending={newPending} />
         <Button
           variant="band-ghost"
@@ -142,14 +172,33 @@ export function NoteEditor({
             aria-hidden
             className="bg-border group-focus-within/fields:bg-ring my-4 h-px transition-colors"
           />
-          <textarea
-            ref={bodyRef}
-            value={content}
-            onChange={(e) => setContent(e.target.value)}
-            placeholder="Write in markdown…"
-            aria-label="Note content"
-            className="placeholder:text-muted-foreground [field-sizing:content] min-h-[50vh] w-full flex-1 resize-none overflow-hidden bg-transparent text-base leading-relaxed caret-[var(--ring)] outline-none"
-          />
+          {preview ? (
+            <div className="min-h-[50vh] flex-1">
+              {content.trim() ? (
+                <MarkdownView
+                  markdown={content}
+                  size="page"
+                  // A tick edits the text, which autosaves like typing.
+                  onToggleItem={(index) =>
+                    setContent((c) => toggleChecklistItem(c, index))
+                  }
+                />
+              ) : (
+                <p className="text-muted-foreground text-base">
+                  Nothing to preview yet.
+                </p>
+              )}
+            </div>
+          ) : (
+            <textarea
+              ref={bodyRef}
+              value={content}
+              onChange={(e) => setContent(e.target.value)}
+              placeholder="Write in markdown…"
+              aria-label="Note content"
+              className="placeholder:text-muted-foreground [field-sizing:content] min-h-[50vh] w-full flex-1 resize-none overflow-hidden bg-transparent text-base leading-relaxed caret-[var(--ring)] outline-none"
+            />
+          )}
         </div>
       </div>
 
