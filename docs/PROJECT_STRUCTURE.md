@@ -18,14 +18,13 @@ Dependencies only point downwards: `app → components → lib`, never back up.
 src/
 ├── app/                      Routes (Next.js App Router). Keep these thin.
 │   ├── (app)/                Signed-in pages; layout.tsx = auth guard + AppShell
-│   │   ├── page.tsx          /           → <MatrixScreen />
+│   │   ├── matrix/           /matrix     → <MatrixScreen />
 │   │   ├── calendar/         /calendar   → <CalendarScreen />
 │   │   ├── dashboard/        /dashboard  → <DashboardScreen />
-│   │   └── notes/            /notes      → <NotesScreen />
+│   │   └── notes/            /notes, /notes/[id] → <NotesScreen /> (in notes/layout.tsx; the pages render nothing)
+│   ├── page.tsx              /           → <HomeScreen /> (the homepage, static, the same for everyone)
 │   ├── triage/               /triage     → <TriageScreen /> (full screen, no shell)
-│   ├── review/               /review     → redirects to /dashboard (old v1.0 URL)
-│   ├── welcome/              homepage → <HomeScreen /> (proxy.ts shows it at "/" when signed out)
-│   ├── login/ forgot-password/ reset-password/   → <LoginScreen /> etc. (signed out)
+│   ├── login/ signup/ forgot-password/ reset-password/   → <LoginScreen /> etc. (signed out)
 │   ├── demo/                 /demo → <DemoLaunch /> (starts the guest demo on arrival)
 │   ├── auth/confirm/route.ts Email-link landing: code → session → /reset-password
 │   ├── api/keep-alive/route.ts   Daily Vercel cron: one query so Supabase isn't paused, then old guests deleted
@@ -37,7 +36,7 @@ src/
 │   ├── robots.ts · sitemap.ts   search engines: only the homepage and sign-in pages are public
 │   ├── providers.tsx         TanStack Query, theme and toast providers
 │   └── layout.tsx            Fonts, <html>, providers
-├── proxy.ts                  Refreshes the Supabase session on every request (Next 16's middleware); signed-out "/" → homepage
+├── proxy.ts                  Refreshes the Supabase session on every request but "/" (Next 16's middleware); no routing
 │
 ├── components/
 │   ├── app-shell/            Chrome around every signed-in page
@@ -54,6 +53,7 @@ src/
 │   │   └── login-screen.tsx · forgot-password-screen.tsx · reset-password-screen.tsx
 │   ├── home/                 The public homepage
 │   │   ├── home-screen.tsx     sections: offer + Today board, quadrants, screenshots, features, close
+│   │   ├── home-account-link.tsx  header: "Sign in", or "Open workspace" when the browser holds a session
 │   │   └── today-board.tsx     sample "Today" board; press --:-- to give the last task a time
 │   ├── board/                Departure Board primitives used by every page
 │   │   ├── board.tsx           <Board> (navy band + rows), <BoardBand>, BoardRows, BoardEmpty
@@ -88,7 +88,7 @@ src/
 │   │   ├── today-board.tsx     Today at a glance (timeboxes + routines)
 │   │   └── export-row.tsx      Export & backup
 │   ├── notes/                /notes
-│   │   ├── notes-screen.tsx    which note is open (?note=), empty state
+│   │   ├── notes-screen.tsx    which note is open (/notes/<id>), empty state
 │   │   ├── note-editor.tsx     band + title/body fields + autosave
 │   │   └── note-switcher.tsx   the note list popover
 │   ├── triage/triage-screen.tsx   /triage sorting desk
@@ -102,7 +102,8 @@ src/
     ├── supabase/             Client/server Supabase setup (+ anon.ts: no-session client for the cron)
     ├── cron.ts               Checks the cron request's CRON_SECRET
     ├── demo.ts               The guest demo's sample workspace (a backup for import_backup)
-    ├── auth/                 resolveAuth() for route guards
+    ├── auth/                 resolveAuth() for route guards; session-state.ts: signed in / out / unknown
+    ├── routes.ts             Addresses several files link to (/, /matrix, /signup, /notes/<id>)
     ├── store/ui.ts           Zustand UI state (open sheet, calendar view, palette)
     ├── site.ts               The site's address, name and description (metadata, robots, sitemap)
     ├── quadrants.ts          Quadrant names, hints, and per-quadrant classes
@@ -137,7 +138,8 @@ vercel.json                   Vercel Cron schedule (daily /api/keep-alive)
 | I want to…                                | Go to                                                                                                                                              |
 | ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Change the public homepage                | `components/home/` (screenshots come from `docs/screenshots/`, so re-shooting them updates the page)                                               |
-| Add a page                                | `src/app/(app)/<name>/page.tsx` + `components/<name>/<name>-screen.tsx`, then `app-shell/nav-items.ts`                                             |
+| Add a page                                | `src/app/(app)/<name>/page.tsx` + `components/<name>/<name>-screen.tsx`, then `app-shell/nav-items.ts` (URL rules: `docs/SPEC.md` §12)             |
+| Move or rename a URL                      | `lib/routes.ts`, a permanent redirect in `next.config.ts` (or the page, if a query decides it), `robots.ts`, `docs/SPEC.md` §12                    |
 | Change a color, font, radius              | `src/app/globals.css` (tokens) — and record it in `DESIGN.md`                                                                                      |
 | Change a quadrant's name, hint, or colors | `src/lib/quadrants.ts` (+ the `--qN` / `--color-qN-wash` tokens in `globals.css`)                                                                  |
 | Change how a task row looks               | `components/task/task-row.tsx` (time cell: `time-cell.tsx`)                                                                                        |

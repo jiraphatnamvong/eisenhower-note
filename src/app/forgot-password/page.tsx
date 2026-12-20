@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
+import { ROUTES } from "@/lib/routes";
 
 import { ForgotPasswordScreen } from "@/components/auth/forgot-password-screen";
 
@@ -17,7 +18,7 @@ export default async function ForgotPasswordPage({
     const {
       data: { user },
     } = await supabase.auth.getUser().catch(() => ({ data: { user: null } }));
-    if (user) redirect("/");
+    if (user) redirect(ROUTES.matrix);
   }
 
   const { error } = await searchParams;

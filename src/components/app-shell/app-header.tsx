@@ -24,6 +24,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useTasks } from "@/lib/hooks/use-tasks";
+import { ROUTES } from "@/lib/routes";
 import { useUIStore } from "@/lib/store/ui";
 import { triageQueue } from "@/lib/triage";
 import { cn } from "@/lib/utils";
@@ -58,14 +59,14 @@ export function AppHeader({
   // Capture lives on the matrix page — go there first when elsewhere.
   function onNewTask() {
     requestQuickAddFocus();
-    if (pathname !== "/") router.push("/");
+    if (pathname !== ROUTES.matrix) router.push(ROUTES.matrix);
   }
 
   return (
     <header className="bg-band text-band-foreground shrink-0">
       <div className="flex h-14 items-center gap-2 px-3 sm:gap-3 sm:px-4 lg:px-5">
         <Link
-          href="/"
+          href={ROUTES.matrix}
           className="focus-visible:ring-band-foreground -ml-1 flex min-h-11 items-center gap-2.5 rounded-sm px-1 outline-none focus-visible:ring-2"
         >
           <BrandMark />

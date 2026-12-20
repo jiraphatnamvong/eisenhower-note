@@ -22,9 +22,9 @@ what a user can do, this file changes in the same commit.
   slots, today's routines.
 - Hold markdown notes with checklists on each task, plus standalone notes.
 - Search tasks and notes from a command palette (Ctrl K / ⌘K).
-- Show signed-out visitors a **homepage** at `/` that explains the app, and
-  let them **try it without an account**: "Try the demo" opens a private
-  sample workspace (§11).
+- Show a **homepage** at `/` that explains the app, and let visitors **try
+  it without an account**: "Try the demo" opens a private sample workspace
+  (§11). The workspace itself starts at `/matrix` (§12).
 - Export everything as JSON (re-importable), Markdown, or a calendar file
   (.ics).
 - Sync between devices, work on phone and desktop, in light or dark theme,
@@ -252,7 +252,7 @@ Reopening doesn't restart them by itself; the **Resume** toast does.
 ### Can't
 
 - Show a weekly review: time per quadrant, share of time on Q2, or trends.
-  (There was one in v1.0; it was removed. `/review` now redirects here.)
+  (There was one in v1.0; it was removed. `/review` now redirects here, §12.)
 
 ---
 
@@ -263,7 +263,7 @@ Reopening doesn't restart them by itself; the **Resume** toast does.
 - Create, rename and delete notes (delete asks first and is permanent).
 - Type and have it **autosaved** (0.8 seconds after you stop, and when you
   switch notes).
-- Switch notes from a list; each note has its own link (`?note=<id>`).
+- Switch notes from a list; each note has its own link (`/notes/<id>`).
 - Find notes from the palette search.
 
 ### Can't
@@ -328,12 +328,16 @@ On the Dashboard's **Export & backup** row. Files are named
 
 ### Can
 
-- **See a homepage when signed out**: `/` explains the app (a sample "Today"
-  board where pressing the dashed `--:--` gives the last task a time, the
-  four quadrants, screenshots of the real pages) and links to Try the demo,
-  Create an account (`/login?mode=sign-up`) and Sign in. Signed in, `/` is
-  the Matrix. Other app pages still send signed-out visitors to `/login`.
-- **Sign up and sign in with email + password**; reset a forgotten password by
+- **See the homepage**: `/` explains the app (a sample "Today" board where
+  pressing the dashed `--:--` gives the last task a time, the four
+  quadrants, screenshots of the real pages) and links to Try the demo,
+  Create an account (`/signup`) and Sign in. It is the same page signed in
+  or out; signed in, the header's **Sign in** becomes **Open workspace**
+  (`/matrix`). The app's pages send signed-out visitors to `/login`.
+- **Sign up** (`/signup`, "Create your account") **and sign in** (`/login`)
+  **with email + password**; each page links to the other (**Sign up** /
+  **Sign in**). Signing in, signing up or starting the demo opens the
+  Matrix. Reset a forgotten password by
   email (new password 6+ characters). Whether sign-up needs email
   confirmation is a Supabase setting.
 - **Try the demo** without an account: the button on the homepage and the
@@ -378,3 +382,32 @@ On the Dashboard's **Export & backup** row. Files are named
   connection returns. Nothing is stored for offline use.
 - Share tasks or collaborate. Each account sees only its own data (enforced
   by the database).
+
+---
+
+## 12. URLs
+
+`/` is always the homepage; nothing about the address depends on being
+signed in. App pages are short, lowercase, one word each, with no `/app`
+prefix. Old addresses keep working through permanent (308) redirects,
+straight to the new page; they stay for good.
+
+| Address                                   | Page                                                         | Who                                |
+| ----------------------------------------- | ------------------------------------------------------------ | ---------------------------------- |
+| `/`                                       | Homepage                                                     | everyone                           |
+| `/login` · `/signup` · `/forgot-password` | Sign in · Create your account · reset request                | signed out (signed in → `/matrix`) |
+| `/reset-password`                         | Choose a new password (from the email link)                  | recovery session                   |
+| `/demo`                                   | Starts the guest demo                                        | everyone (signed in → `/matrix`)   |
+| `/matrix`                                 | Matrix (the workspace's start; the installed app opens here) | signed in                          |
+| `/notes` · `/notes/<id>`                  | Notes · one note                                             | signed in                          |
+| `/calendar` · `/dashboard` · `/triage`    | Calendar · Dashboard · Triage                                | signed in                          |
+
+Signed-out visitors to a signed-in page go to `/login`, and so does a
+session Supabase no longer accepts (expired, or its user deleted, such as a
+guest after 7 days); only when Supabase can't be reached does the page stay
+with a "Can't reach Supabase" notice.
+
+**Old addresses → new**: `/welcome` → `/`, `/review` → `/dashboard`,
+`/login?mode=sign-up` → `/signup`, `/notes?note=<id>` → `/notes/<id>`. Before
+v1.7, `/` showed the Matrix to signed-in users; such a bookmark now opens the
+homepage, whose **Open workspace** leads back.

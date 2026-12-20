@@ -43,19 +43,19 @@ async function signInOrSignUp(page: Page, email: string) {
   await page.getByLabel("Password").fill(E2E_PASSWORD);
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   try {
-    await page.waitForURL(/\/$/, { timeout: 8_000 });
+    await page.waitForURL(/\/matrix$/, { timeout: 8_000 });
     return; // worker account already exists
   } catch {
     // fall through to sign-up
   }
 
   for (let attempt = 0; attempt < 3; attempt++) {
-    await page.getByRole("button", { name: "Sign up" }).click();
+    await page.goto("/signup");
     await page.getByLabel("Email").fill(email);
     await page.getByLabel("Password").fill(E2E_PASSWORD);
     await page.getByRole("button", { name: "Create account" }).click();
     try {
-      await page.waitForURL(/\/$/, { timeout: 15_000 });
+      await page.waitForURL(/\/matrix$/, { timeout: 15_000 });
       return;
     } catch {
       // Possibly rate-limited — wait and retry.
@@ -269,7 +269,7 @@ export async function signInAndWipe(page: Page) {
   // Refresh via the token endpoint if the stored JWT is near expiry, then
   // navigate (the proxy also refreshes cookies as a second layer).
   await ensureFreshSession(page);
-  await page.goto("/");
+  await page.goto("/matrix");
   if (page.url().includes("/login")) {
     // Stored session is fully dead — sign this slot's account in again
     // (creating it if this slot has never run before).

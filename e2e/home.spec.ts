@@ -28,7 +28,7 @@ test.describe("homepage (signed out)", () => {
   test("Create an account opens sign-up", async ({ page }) => {
     await page.goto("/");
     await page.getByRole("link", { name: "Create an account" }).first().click();
-    await expect(page).toHaveURL(/\/login\?mode=sign-up/);
+    await expect(page).toHaveURL(/\/signup$/);
     await expect(
       page.getByRole("button", { name: "Create account" }),
     ).toBeVisible();
@@ -42,14 +42,18 @@ test.describe("homepage (signed out)", () => {
     await expect(
       page.getByRole("region", { name: "Guest demo" }),
     ).toBeVisible();
+    await expect(page).toHaveURL(/\/matrix$/);
     await expect(page.getByText("Finish lab report 4")).toBeVisible();
-    // Signed in now: "/" is the Matrix, not the homepage.
+    // Signed in now: "/" is still the homepage, offering the way back.
     await page.goto("/");
     await expect(
       page.getByRole("heading", {
         name: "Decide what matters. Commit time to it.",
       }),
-    ).toHaveCount(0);
+    ).toBeVisible();
+    await page.getByRole("link", { name: "Open workspace" }).click();
+    await expect(page).toHaveURL(/\/matrix$/);
+    await expect(page.getByText("Finish lab report 4")).toBeVisible();
   });
 });
 
@@ -58,7 +62,7 @@ test.describe("/demo link", () => {
     page,
   }) => {
     await page.goto("/demo");
-    await expect(page).toHaveURL(/\/$/);
+    await expect(page).toHaveURL(/\/matrix$/);
     await expect(
       page.getByRole("region", { name: "Guest demo" }),
     ).toBeVisible();
@@ -66,7 +70,7 @@ test.describe("/demo link", () => {
 
     // Already a guest: /demo goes back to the same workspace, no new guest.
     await page.goto("/demo");
-    await expect(page).toHaveURL(/\/$/);
+    await expect(page).toHaveURL(/\/matrix$/);
     await expect(
       page.getByRole("region", { name: "Guest demo" }),
     ).toBeVisible();

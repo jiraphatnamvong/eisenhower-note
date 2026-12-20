@@ -1,5 +1,7 @@
 import { MatrixScreen } from "@/components/matrix/matrix-screen";
 
-export default async function HomePage() {
+export const metadata = { title: "Matrix" };
+
+export default function MatrixPage() {
   return <MatrixScreen />;
 }

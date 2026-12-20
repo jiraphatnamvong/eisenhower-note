@@ -6,6 +6,7 @@ import { useActionState, useState } from "react";
 import { login, signup, type AuthFormState } from "@/app/actions/auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { ROUTES } from "@/lib/routes";
 
 import {
   AuthBoard,
@@ -17,16 +18,15 @@ import { DemoButton } from "./demo-button";
 
 const initialState: AuthFormState = {};
 
-/** /login — sign in, or switch in place to create an account. */
+/** /login signs in; /signup ("Create your account") makes an account. Each
+ *  links to the other, so the address always names the form on screen. */
 export function LoginScreen({
   configured,
-  initialMode = "sign-in",
+  mode,
 }: {
   configured: boolean;
-  /** `/login?mode=sign-up` opens on "Create your account". */
-  initialMode?: "sign-in" | "sign-up";
+  mode: "sign-in" | "sign-up";
 }) {
-  const [mode, setMode] = useState(initialMode);
   const action = mode === "sign-in" ? login : signup;
   const [state, formAction, pending] = useActionState(action, initialState);
   const [demoPending, setDemoPending] = useState(false);
@@ -55,13 +55,12 @@ export function LoginScreen({
           {mode === "sign-in"
             ? "Don’t have an account?"
             : "Already have an account?"}
-          <button
-            type="button"
-            onClick={() => setMode(mode === "sign-in" ? "sign-up" : "sign-in")}
-            className={`${authLinkClass} min-h-11 px-1`}
+          <Link
+            href={mode === "sign-in" ? ROUTES.signUp : ROUTES.login}
+            className={`${authLinkClass} inline-flex min-h-11 items-center px-1`}
           >
             {mode === "sign-in" ? "Sign up" : "Sign in"}
-          </button>
+          </Link>
         </>
       }
     >

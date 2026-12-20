@@ -447,7 +447,7 @@ On the Triage choice board each quadrant cell takes a lighter **Wash** on hover:
 
 ### Homepage display ramp
 
-The public homepage (signed-out `/`) speaks louder than the app, in the same condensed voice. These steps live on the homepage only; app screens never use them.
+The public homepage (`/`, the same page signed in or out) speaks louder than the app, in the same condensed voice. These steps live on the homepage only; app screens never use them.
 
 - **Hero** (700, 2.75rem, 3.75rem from `sm`, 4.25rem from `lg`; line-height 1.02, 0.005em, Narrow, balanced): the one h1, "Decide what matters. Commit time to it."
 - **Section head** (700, 2rem, 2.5rem from `sm`, line-height 1.25, Narrow, balanced): each section's h2.
@@ -472,7 +472,7 @@ At `xl` (1280px) the page is two columns: a left column up to 23rem holding the 
 
 The Calendar's Week view stacks a toolbar, the week strip, the NOW band, an optional Due row, and one day's timetable. From `lg` the strip is seven equal columns (8px gaps); below `lg` it is a horizontally snap-scrolling row of 9rem boards. The timetable is a single-day, 24-hour axis at 56px per hour with a 3.5rem hour gutter, auto-scrolled to the current hour (or 07:00 on other days); overlapping blocks split into side-by-side lanes. Day view is the NOW band and timetable alone. Month is a seven-column grid under an Enamel Navy weekday band, days outside the month on a muted fill. Phone toolbar controls grow to 44px.
 
-Notes is one Writing Board: a centered board up to 56rem (12px page padding on phones, 20px from `sm`) that fills at least the viewport height and grows with its note (`flex: 1 0 auto`), so a long note scrolls the page, never the board. Inside, the fields sit in a centered column capped at 72ch with 16px side padding (40px from `sm`), 20px top (32px from `sm`), 32px bottom. The open note is owned by the URL (`/notes?note=<id>`, also the palette's deep link) and falls back to the most recently edited note; switching replaces the URL without scrolling.
+Notes is one Writing Board: a centered board up to 56rem (12px page padding on phones, 20px from `sm`) that fills at least the viewport height and grows with its note (`flex: 1 0 auto`), so a long note scrolls the page, never the board. Inside, the fields sit in a centered column capped at 72ch with 16px side padding (40px from `sm`), 20px top (32px from `sm`), 32px bottom. The open note is owned by the URL (`/notes/<id>`, also the palette's deep link) and falls back to the most recently edited note; switching replaces the URL without scrolling.
 
 The Dashboard is a centered column up to 80rem (12px padding and gaps on phones, 20px padding and 16px gaps from `sm`): the page title row, then from `lg` two columns at 2fr / 1fr, the Due & overdue board left and Today at a glance right (top-aligned), then a full-width Export & backup row. Below `lg` the three stack in that order.
 
@@ -639,7 +639,7 @@ The station entrance: the same board, with the brand where a plate would be.
 - **Form:** 16px padding (20px from `sm`): 14px 600 labels over 44px fields, an optional right-aligned 12px text link beside the label ("Forgot password?"), then a full-width 44px primary button. Errors are 14px 500 Error Red text announced as alerts; a confirmation ("check your email", "password updated") is a neutral muted box with a check icon, never green: green is Q2.
 - **Demo section** (sign in only): under a seam after the form, at the form's padding: "Just looking? Open a sample workspace. No account needed." in 14px muted ink over a full-width 44px outline button in ink, 600, "Try the demo" with a trailing arrow line icon ("Opening the demo…" while it works). Outline, never primary or yellow: signing in stays the board's main action, and the demo commits no time. Its error uses the form's Error Red line.
 - **Demo launch** (`/demo`): the same board titled "Guest demo", lede on the 7-day deletion, a 44px status row "Opening the demo…" with a 16px spinning loader line icon (held still under reduced motion), and a footer strip "Home · Sign in". On failure the status row gives way to the Error Red line over a full-width 44px primary "Try again".
-- **Footer strip:** a 48px row under a seam with the way across or back in 14px muted ink and a 600 primary text link ("Don’t have an account? Sign up", "Remembered it? Back to sign in"), the link padded to a 44px hit area.
+- **Footer strip:** a 48px row under a seam with the way across or back in 14px muted ink and a 600 primary text link ("Don’t have an account? Sign up" on /login, "Already have an account? Sign in" on /signup, "Remembered it? Back to sign in"; each goes to the other page), the link padded to a 44px hit area.
 
 ### Demo Strip (guests only)
 
@@ -649,7 +649,7 @@ A notice, not a board: the same neutral muted strip as the setup notice, shown u
 
 A product page built from the app's own boards: no illustrations, no floating screenshots, no invented testimonials.
 
-- **Header band:** 56px Enamel Navy, content capped at 80rem: the brand mark and condensed wordmark as a home link (44px tall), right-aligned Sign in as a band-outline button (44px on phones).
+- **Header band:** 56px Enamel Navy, content capped at 80rem: the brand mark and condensed wordmark as a home link (44px tall), right-aligned Sign in as a band-outline button (44px on phones); when the browser holds a session it reads "Open workspace" and leads to the Matrix, same button.
 - **Hero:** the Hero head, the Lede, then Try the demo (primary) beside Create an account (outline, 44px, 600 15px, 20px padding), 12px apart, and a Small note under them.
 - **Quadrant list:** one seamed board, not four cards: a 4px-cornered 1px Rule Gray frame over a `gap-px` grid (two columns from `sm`), each cell Board White with 20px padding (24px from `sm`): a 32px quadrant plate, then the name and hint, then the body line.
 - **Screen frames:** each real-app capture is a figure framed as a board: a 4px-cornered Rule Gray frame, a Board Band (outlined plate with a line icon, the page name as an h3 in band-title caps, a hint), then the capture edge to edge. The captures are made by `npm run screenshots`, cropped below the app's own header so the frame's band is the only band, and cut on a row seam. Four versions per page, desktop and phone in light and dark; only the one matching the breakpoint (`sm`) and theme shows.

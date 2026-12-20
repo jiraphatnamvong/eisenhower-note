@@ -16,6 +16,7 @@ import { useTasks, useUpdateTask } from "@/lib/hooks/use-tasks";
 import { useRealtimeSync } from "@/lib/hooks/use-realtime-sync";
 import { deadlineRemark, formatDeadline, formatEst } from "@/lib/format";
 import { QUADRANTS } from "@/lib/quadrants";
+import { ROUTES } from "@/lib/routes";
 import { triageQueue } from "@/lib/triage";
 import { cn } from "@/lib/utils";
 import { SupabaseNotice } from "@/components/app-shell/supabase-notice";
@@ -58,7 +59,7 @@ export function TriageScreen({ notice }: { notice: AuthNotice }) {
         return;
       }
       if (e.key === "Escape") {
-        router.push("/");
+        router.push(ROUTES.matrix);
         return;
       }
       const quadrant = Number(e.key);
@@ -82,7 +83,7 @@ export function TriageScreen({ notice }: { notice: AuthNotice }) {
             </p>
           )}
           <Link
-            href="/"
+            href={ROUTES.matrix}
             aria-label="Exit triage"
             className="text-band-muted hover:text-band-foreground focus-visible:ring-band-foreground ml-auto grid min-h-11 min-w-11 place-items-center rounded-sm outline-none focus-visible:ring-2"
           >
@@ -273,7 +274,7 @@ function InboxZero() {
           Every task has a quadrant.
         </p>
         <Button asChild className="mt-6 min-h-11 px-5">
-          <Link href="/">Back to workspace</Link>
+          <Link href={ROUTES.matrix}>Back to workspace</Link>
         </Button>
       </div>
     </section>

@@ -1,29 +1,30 @@
 "use client";
 
 import { PlusIcon, StickyNoteIcon } from "lucide-react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { BoardBand } from "@/components/board/board";
 import { OutlinedPlate } from "@/components/board/plate";
 import { LoadingStatus, SkeletonBar } from "@/components/board/skeleton";
 import { useCreateNote, useNotes } from "@/lib/hooks/use-notes";
+import { noteHref, ROUTES } from "@/lib/routes";
 
 import { NoteEditor } from "./note-editor";
 
 /**
  * Notes: one wide writing board. The band is the only chrome — a
  * switcher listing every note, New note, the save state, and delete. The
- * open note lives in the URL (`?note=<id>`, also the palette's deep link),
- * falling back to the most recently edited note.
+ * open note lives in the URL (`/notes/<id>`, also the palette's deep link),
+ * falling back to the most recently edited note. Rendered by the notes
+ * layout, so switching notes keeps this screen mounted.
  */
 export function NotesScreen() {
   const notesQuery = useNotes();
   const notes = notesQuery.data;
   const createNote = useCreateNote();
   const router = useRouter();
-  const searchParams = useSearchParams();
-  const selectedId = searchParams.get("note");
+  const selectedId = useParams<{ id?: string }>().id ?? null;
   // The note created in this visit opens with the title ready to type.
   const [justCreated, setJustCreated] = useState<string | null>(null);
 
@@ -33,7 +34,7 @@ export function NotesScreen() {
   const selected = notes?.find((n) => n.id === selectedId) ?? recent[0] ?? null;
 
   function open(id: string | null) {
-    router.replace(id ? `/notes?note=${id}` : "/notes", { scroll: false });
+    router.replace(id ? noteHref(id) : ROUTES.notes, { scroll: false });
   }
 
   function newNote() {
