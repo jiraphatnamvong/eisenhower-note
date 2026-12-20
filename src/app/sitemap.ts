@@ -2,11 +2,8 @@ import type { MetadataRoute } from "next";
 
 import { SITE_URL } from "@/lib/site";
 
-// The public pages worth indexing: the homepage, sign in and sign up.
+// The one page worth ranking: the homepage. Sign-in pages stay crawlable
+// (robots.ts) and reachable from it, but aren't put forward to search.
 export default function sitemap(): MetadataRoute.Sitemap {
-  return [
-    { url: `${SITE_URL}/`, changeFrequency: "monthly", priority: 1 },
-    { url: `${SITE_URL}/login`, changeFrequency: "yearly", priority: 0.5 },
-    { url: `${SITE_URL}/signup`, changeFrequency: "yearly", priority: 0.5 },
-  ];
+  return [{ url: `${SITE_URL}/`, changeFrequency: "monthly", priority: 1 }];
 }
