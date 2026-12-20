@@ -4,6 +4,8 @@ import { test as base, expect, type Page } from "@playwright/test";
 import fs from "node:fs";
 import path from "node:path";
 
+import { E2E_BASE_URL } from "./server";
+
 loadEnvConfig(process.cwd());
 
 /** Real credentials in .env.local (not the .env.example placeholders). */
@@ -81,7 +83,7 @@ export const test = base.extend<
       if (storedSessionEmail(file) !== email) {
         fs.mkdirSync(AUTH_DIR, { recursive: true });
         const context = await browser.newContext({
-          baseURL: "http://localhost:3000",
+          baseURL: E2E_BASE_URL,
         });
         const page = await context.newPage();
         await signInOrSignUp(page, email);
@@ -99,9 +101,7 @@ export const test = base.extend<
     async ({ context }, use, testInfo) => {
       await use();
       const { email, file } = slotAccount(testInfo.parallelIndex);
-      const found = decodeSessionCookie(
-        await context.cookies("http://localhost:3000"),
-      );
+      const found = decodeSessionCookie(await context.cookies(E2E_BASE_URL));
       // Only ever write this slot's own session back (tests that sign out,
       // or use another account, must not overwrite the slot's file).
       if (found && tokenEmail(found.session.access_token) === email) {
@@ -194,9 +194,7 @@ function storedSessionEmail(file: string): string | undefined {
  */
 async function ensureFreshSession(page: Page) {
   const context = page.context();
-  const found = decodeSessionCookie(
-    await context.cookies("http://localhost:3000"),
-  );
+  const found = decodeSessionCookie(await context.cookies(E2E_BASE_URL));
   if (!found) return; // no session — caller handles the login fallback
 
   const { session, cookieName } = found;
@@ -231,9 +229,7 @@ async function ensureFreshSession(page: Page) {
 
 /** Decode the @supabase/ssr session cookie into an access token. */
 async function accessToken(page: Page): Promise<string> {
-  const found = decodeSessionCookie(
-    await page.context().cookies("http://localhost:3000"),
-  );
+  const found = decodeSessionCookie(await page.context().cookies(E2E_BASE_URL));
   if (!found) throw new Error("no access token in session cookie");
   return found.session.access_token;
 }

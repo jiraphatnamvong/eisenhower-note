@@ -72,18 +72,18 @@ Supabase setup, local and production:
 
 ## Scripts
 
-| Command                        | Purpose                                                                                                 |
-| ------------------------------ | ------------------------------------------------------------------------------------------------------- |
-| `npm run dev`                  | Dev server with hot reload                                                                              |
-| `npm run build` / `start`      | Production build / serve                                                                                |
-| `npm run test`                 | Unit tests and database tests (migrations run on in-process PGlite)                                     |
-| `npm run test:e2e`             | Browser tests (Playwright, desktop + phone) on a production build; `CI=1` never reuses a running server |
-| `npm run lint` / `format`      | ESLint / Prettier                                                                                       |
-| `npm run screenshots`          | Retake `docs/screenshots/` with a demo account on the local Supabase (app running on port 3000)         |
-| `npm run db:start` / `db:stop` | Start / stop the local Supabase in Docker (migrations applied on start)                                 |
-| `npm run db:status`            | Local Supabase URLs and keys (paste the publishable key into `.env.local`)                              |
-| `npm run db:reset`             | Rebuild the local database from `supabase/migrations/` (local data is lost)                             |
-| `npm run db:migrate:prod`      | Apply migrations to production: the owner, in a terminal (`docs/RELEASING.md`)                          |
+| Command                        | Purpose                                                                                                                                 |
+| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run dev`                  | Dev server with hot reload                                                                                                              |
+| `npm run build` / `start`      | Production build / serve                                                                                                                |
+| `npm run test`                 | Unit tests and database tests (migrations run on in-process PGlite)                                                                     |
+| `npm run test:e2e`             | Browser tests (Playwright, desktop + phone) on a production build; `CI=1` never reuses a running server; port `E2E_PORT` (default 3000) |
+| `npm run lint` / `format`      | ESLint / Prettier                                                                                                                       |
+| `npm run screenshots`          | Retake `docs/screenshots/` with a demo account on the local Supabase (app running on port 3000)                                         |
+| `npm run db:start` / `db:stop` | Start / stop the local Supabase in Docker (migrations applied on start)                                                                 |
+| `npm run db:status`            | Local Supabase URLs and keys (paste the publishable key into `.env.local`)                                                              |
+| `npm run db:reset`             | Rebuild the local database from `supabase/migrations/` (local data is lost)                                                             |
+| `npm run db:migrate:prod`      | Apply migrations to production: the owner, in a terminal (`docs/RELEASING.md`)                                                          |
 
 ## Project structure
 
