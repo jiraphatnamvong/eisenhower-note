@@ -1,15 +1,52 @@
 import DOMPurify from "dompurify";
-import { marked } from "marked";
+import { Marked } from "marked";
 
-// Task notes are Markdown, rendered sanitized. Checklist items
-// (`- [ ]` / `- [x]`) are toggled by rewriting the source line.
+// Task notes and Notes-page notes are Markdown, rendered sanitized.
+// Checklist items (`- [ ]` / `- [x]`) are toggled by rewriting the source
+// line. Math ($…$, $$…$$, ```math) renders through the parser in
+// markdown-math.ts, which loads KaTeX only for notes that contain math.
 
-marked.setOptions({ gfm: true, breaks: true });
+export const MARKDOWN_OPTIONS = { gfm: true, breaks: true } as const;
 
-/** Markdown → sanitized HTML. Checkboxes are enabled (not disabled). */
-export function renderMarkdown(markdown: string): string {
-  const raw = marked.parse(markdown, { async: false });
-  const sanitized = DOMPurify.sanitize(raw);
+const plainParser = new Marked(MARKDOWN_OPTIONS);
+
+// Links in notes open in a new tab, so a click never leaves the app.
+// Registered on first render, not at import: this module is also imported
+// on the server (checklist helpers), where DOMPurify has no DOM or hooks.
+let linkHookAdded = false;
+function addLinkHook() {
+  if (linkHookAdded) return;
+  linkHookAdded = true;
+  DOMPurify.addHook("afterSanitizeAttributes", (node) => {
+    if (node.tagName === "A" && node.getAttribute("href")) {
+      node.setAttribute("target", "_blank");
+      node.setAttribute("rel", "noopener noreferrer");
+    }
+  });
+}
+
+/** Whether a note might contain math, so the math parser is worth
+ *  loading. Cheap and generous: the parser decides what really is. */
+export function hasMath(markdown: string): boolean {
+  return markdown.includes("$") || /^\s*```math/m.test(markdown);
+}
+
+/**
+ * Markdown → sanitized HTML. Checkboxes are enabled (not disabled). Pass
+ * the math parser to render formulas; without it, `$…$` stays text.
+ */
+export function renderMarkdown(
+  markdown: string,
+  parser: Marked = plainParser,
+): string {
+  addLinkHook();
+  const raw = parser.parse(markdown, { async: false });
+  const sanitized = DOMPurify.sanitize(raw, {
+    // DOMPurify drops KaTeX's <annotation> tag (an mXSS risk) but keeps
+    // its text, which would make screen readers read the TeX source too.
+    // Drop the text with it.
+    ADD_FORBID_CONTENTS: ["annotation"],
+  });
   // marked renders task-list checkboxes disabled; ours are clickable.
   return sanitized.replace(
     /<input([^>]*?) disabled=""([^>]*?)>/g,

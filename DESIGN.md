@@ -621,7 +621,9 @@ One task on the board, four platforms laid out as the matrix. Full-screen, outsi
 One wide board for the open note; its band is the only chrome.
 
 - **Band:** a 48px minimum Enamel Navy strip: an outlined plate (inset white/40 ring) with a sticky-note line icon, the Note Switcher trigger, then right-aligned the save state ("Saved" / "Saving…" in 13px 600 0.04em condensed caps, band-muted, in a polite live region), New note (a 36px band-outline button: 1px white/25 border to white/50 with a white/8 fill on hover, plus icon and 14px 600 label; icon-only on phones in a 44px hit area, name kept for assistive tech), and a 44px delete icon button (band-muted, band-white with a white/8 fill on hover). Delete asks first ("Delete this note?", a destructive Delete confirm).
-- **Body:** the note fields (see Inputs), title over seam over body.
+- **Band (cont.):** before New note, a 44px band-ghost toggle: an eye icon named "Preview" while writing, a pencil named "Edit" while previewing.
+- **Body:** the note fields (see Inputs), title over seam over body. In Preview the body field gives way to the rendered note at reading size (16px, relaxed leading), with no frame.
+- **Rendered markdown (Preview here and in the task editor):** headings in 600 weight; lists, with checklist items losing their bullet (the checkbox is the marker); links in primary ink, underlined, opening in a new tab; code on the muted fill with 3px corners (blocks 4px, scrolling sideways); quotes behind a 1px rule; tables ruled with 1px seams and a muted header row, no stripes; math set by KaTeX in its own Latin Modern faces, display formulas centred and scrolling sideways when wide. KaTeX and its fonts load only for a note that contains math.
 - **Empty state:** a band with the outlined plate, NOTES in band-title caps and a tabular 0, then centered on the board: "No notes yet — capture a thought." in 15px muted ink over a 44px primary New note button with a plus icon. No illustration.
 
 ### Panel (task editor, schedule picker)

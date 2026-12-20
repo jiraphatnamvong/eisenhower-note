@@ -70,15 +70,15 @@ what a user can do, this file changes in the same commit.
   Matrix, a deadline on the Dashboard, a search result, or one of the task's
   slots on the Calendar timetable or the Dashboard:
 
-  | Field         | Options                                                                  |
-  | ------------- | ------------------------------------------------------------------------ |
-  | Title         | Required, can't be blank                                                 |
-  | Type          | Task · Routine (a routine also needs **Repeats**: Daily · Weekly)        |
-  | Quadrant      | Inbox · 1 · 2 · 3 · 4                                                    |
-  | Deadline      | A calendar day, or none                                                  |
-  | Est. duration | None · 30m · 1h · 2h · 3h                                                |
-  | Notes         | Markdown with Edit / Preview; ticking a `- [ ]` checklist item saves now |
-  | Scheduled     | The task's slots, each with ✕ to remove it                               |
+  | Field         | Options                                                                                    |
+  | ------------- | ------------------------------------------------------------------------------------------ |
+  | Title         | Required, can't be blank                                                                   |
+  | Type          | Task · Routine (a routine also needs **Repeats**: Daily · Weekly)                          |
+  | Quadrant      | Inbox · 1 · 2 · 3 · 4                                                                      |
+  | Deadline      | A calendar day, or none                                                                    |
+  | Est. duration | None · 30m · 1h · 2h · 3h                                                                  |
+  | Notes         | Markdown (with `$…$` math) with Edit / Preview; ticking a `- [ ]` checklist item saves now |
+  | Scheduled     | The task's slots, each with ✕ to remove it                                                 |
 
   **Save** writes all fields at once and closes the sheet.
 
@@ -269,11 +269,21 @@ Reopening doesn't restart them by itself; the **Resume** toast does.
   switch notes).
 - Switch notes from a list; each note has its own link (`/notes/<id>`).
 - Find notes from the palette search.
+- Switch between **Edit** (the default) and **Preview**, which shows the
+  markdown formatted: headings, lists, tables, code, links (they open in a
+  new tab) and checklists you can tick (a tick edits the text and
+  autosaves).
+- Write **math** in LaTeX, here and in task notes: `$…$` inside a line,
+  `$$…$$` on their own lines (or a ` ```math ` block) for a formula
+  on its own line. Prices stay text: a `$` only opens math at the start or
+  after a space, and only closes it before a space, punctuation or the line's
+  end, so "$5 and $10" is not math. A mistake shows as red text instead of
+  breaking the note. The export keeps the `$…$` source.
 
 ### Can't
 
-- See formatting: the body is plain text, even though it's stored as
-  markdown. (Task notes, by contrast, do render markdown.)
+- Format while you type: formatting shows only in Preview.
+- Insert math from a toolbar or button: it's typed.
 - Link a note to a task.
 - See another device's edits to the note you have open: its text is kept
   as you left it, so a refresh never overwrites your typing. (The list and
