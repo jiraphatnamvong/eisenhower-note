@@ -33,7 +33,7 @@ src/
 │   ├── manifest.ts           PWA manifest
 │   ├── icon.svg · apple-icon.png · favicon.ico   app icons (scripts/generate-icons.mjs)
 │   ├── opengraph-image.png · twitter-image.png   link-preview image (+ .alt.txt), same script
-│   ├── robots.ts · sitemap.ts   search engines: only the homepage and sign-in pages are public
+│   ├── robots.ts · sitemap.ts   search engines: the homepage and sign-in pages are crawlable; the sitemap lists only the homepage
 │   ├── providers.tsx         TanStack Query, theme and toast providers
 │   └── layout.tsx            Fonts, <html>, providers
 ├── proxy.ts                  Refreshes the Supabase session on every request but "/" (Next 16's middleware); no routing
@@ -105,7 +105,7 @@ src/
     ├── auth/                 resolveAuth() for route guards; session-state.ts: signed in / out / unknown
     ├── routes.ts             Addresses several files link to (/, /matrix, /signup, /notes/<id>)
     ├── store/ui.ts           Zustand UI state (open sheet, calendar view, palette)
-    ├── site.ts               The site's address, name and description (metadata, robots, sitemap)
+    ├── site.ts               The site's address, name, search title and description (metadata, JSON-LD, robots, sitemap)
     ├── quadrants.ts          Quadrant names, hints, and per-quadrant classes
     ├── format.ts             Deadlines, estimates, durations as text
     ├── calendar.ts           Blocks (expand, lanes, geometry) and deadlines (isDueOn, isOverdue)

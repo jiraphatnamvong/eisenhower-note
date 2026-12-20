@@ -10,6 +10,12 @@ export const SITE_NAME = "Eisenhower Note";
 export const SITE_DESCRIPTION =
   "An Eisenhower matrix and a calendar in one: sort tasks by urgency and importance, then give what matters a time slot.";
 
+/**
+ * The homepage's title in search results. It names the method people search
+ * for ("Eisenhower matrix"); the tagline stays on the page and share image.
+ */
+export const SITE_SEARCH_TITLE = `${SITE_NAME} — Eisenhower matrix and calendar in one`;
+
 /** Short line under the name (share image, manifest). */
 export const SITE_TAGLINE = "Decide what matters. Commit time to it.";
 
