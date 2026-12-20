@@ -1,5 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo, Archivo_Narrow, Geist_Mono } from "next/font/google";
+import {
+  Archivo,
+  Archivo_Narrow,
+  Geist_Mono,
+  Noto_Sans_Thai,
+} from "next/font/google";
 import "./globals.css";
 
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
@@ -15,6 +20,19 @@ const archivo = Archivo({
 const archivoNarrow = Archivo_Narrow({
   variable: "--font-archivo-narrow",
   subsets: ["latin"],
+});
+
+// Archivo has no Thai letters. Noto Sans Thai (loopless, like signage)
+// comes second in every stack, so Latin stays in Archivo and only Thai
+// characters use it. Its width axis lets Thai in the condensed voice
+// narrow to match Archivo Narrow (see `caps`). Not preloaded: the file
+// (one per subset, all weights and widths) downloads only on a page that
+// shows Thai, so the homepage stays light.
+const notoSansThai = Noto_Sans_Thai({
+  variable: "--font-thai",
+  subsets: ["thai"],
+  axes: ["wdth"],
+  preload: false,
 });
 
 const geistMono = Geist_Mono({
@@ -57,7 +75,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${archivo.variable} ${archivoNarrow.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${archivo.variable} ${archivoNarrow.variable} ${notoSansThai.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">
         <Providers>{children}</Providers>

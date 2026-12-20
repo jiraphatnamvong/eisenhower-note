@@ -200,7 +200,7 @@ function TaskOnBoard({ task, remaining }: { task: Task; remaining: number }) {
         countHidden
       />
       <div className="px-4 py-5 sm:px-6 sm:py-7">
-        <h2 className="text-[1.5rem] leading-tight font-semibold text-pretty sm:text-[1.75rem]">
+        <h2 className="text-[1.5rem] leading-snug font-semibold text-pretty sm:text-[1.75rem]">
           {task.title}
         </h2>
         {(deadline || est) && (

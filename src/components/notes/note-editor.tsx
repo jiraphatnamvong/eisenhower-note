@@ -136,7 +136,7 @@ export function NoteEditor({
             placeholder="Untitled note"
             aria-label="Note title"
             autoFocus={autoFocusTitle}
-            className="placeholder:text-muted-foreground/70 w-full bg-transparent text-[1.75rem] leading-tight font-semibold caret-[var(--ring)] outline-none"
+            className="placeholder:text-muted-foreground/70 w-full bg-transparent text-[1.75rem] leading-snug font-semibold caret-[var(--ring)] outline-none"
           />
           <div
             aria-hidden
