@@ -1,12 +1,14 @@
 import { CheckIcon } from "lucide-react";
+import Link from "next/link";
 
 import { BrandMark } from "@/components/app-shell/brand-mark";
 import { SupabaseNotice } from "@/components/app-shell/supabase-notice";
+import { ROUTES } from "@/lib/routes";
 
 /**
  * The station entrance: one centered board for the signed-out screens
  * (sign in / sign up, forgot password, choose a new password). Enamel band
- * with the brand mark and the screen's title, a lede strip, the form, an
+ * with the brand mark (a link to the homepage) and the screen's title, a lede strip, the form, an
  * optional aside section, and an optional footer strip for the way back.
  */
 export function AuthBoard({
@@ -31,7 +33,15 @@ export function AuthBoard({
     <main className="bg-background text-foreground flex min-h-dvh items-start justify-center px-3 pt-10 pb-8 sm:items-center sm:px-5 sm:py-10">
       <section className="bg-card w-full max-w-[24rem] overflow-hidden rounded-[4px] border">
         <div className="bg-band text-band-foreground flex min-h-12 items-center gap-3 px-3">
-          <BrandMark />
+          {/* The way back to the homepage. Negative margins keep the 44px
+              target from moving the mark or the title. */}
+          <Link
+            href={ROUTES.home}
+            aria-label="Eisenhower Note homepage"
+            className="focus-visible:ring-band-foreground -mx-2.5 grid min-h-11 min-w-11 place-items-center rounded-sm outline-none focus-visible:ring-2"
+          >
+            <BrandMark />
+          </Link>
           <h1 className="caps text-[15px] font-bold">{title}</h1>
         </div>
         <p className="text-muted-foreground bg-muted/70 border-b px-4 py-2.5 text-[13px] sm:px-5">

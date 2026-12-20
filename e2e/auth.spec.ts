@@ -169,4 +169,22 @@ test.describe("auth", () => {
       page.getByRole("link", { name: "Open workspace" }),
     ).toHaveCount(0);
   });
+
+  test("the logo on the sign-in page leads to the homepage", async ({
+    page,
+  }) => {
+    for (const from of ["/login", "/signup", "/forgot-password"]) {
+      await page.goto(from);
+      await page
+        .getByRole("link", { name: "Eisenhower Note homepage" })
+        .click();
+      await expect(page, from).toHaveURL(/\/$/);
+      await expect(
+        page.getByRole("heading", {
+          level: 1,
+          name: "Decide what matters. Commit time to it.",
+        }),
+      ).toBeVisible();
+    }
+  });
 });
