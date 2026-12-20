@@ -258,11 +258,21 @@ const MONTHS = [
   "Dec",
 ];
 
+/** What a task's TIME plate shows: its slot as "Tue 9:00" (or "Oct 6 9:00"
+ *  further out), and whether that slot has already ended unworked. */
+export interface ScheduledSlot {
+  label: string;
+  /** A one-off slot from this week that has ended while the task is still
+   *  open: no longer a commitment, so it must not look like one. */
+  missed: boolean;
+}
+
 /**
- * Short badge text for a task's next scheduled slot, or null when it has
- * none: "Tue 9:00" within the next 6 days, "Oct 6 9:00" further out (so a
- * weekday never means next week). A one-off block from earlier this week
- * still shows its (past) slot rather than vanishing.
+ * A task's TIME plate, or null when it has no slot: its next slot that
+ * hasn't ended yet, labelled "Tue 9:00" within the next 6 days and
+ * "Oct 6 9:00" further out (so a weekday never means next week). With no
+ * such slot, a one-off from earlier this week shows as missed rather than
+ * vanishing; the latest one wins.
  *
  * `blocks` must include every block from `weekStart` onward plus all series
  * (useUpcomingBlocks), or later slots are missed.
@@ -272,7 +282,7 @@ export function scheduledLabel(
   blocks: Block[],
   weekStart: Date,
   now: Date = new Date(),
-): string | null {
+): ScheduledSlot | null {
   return scheduledLabels(blocks, weekStart, now).get(taskId) ?? null;
 }
 
@@ -282,36 +292,49 @@ export function scheduledLabels(
   blocks: Block[],
   weekStart: Date,
   now: Date = new Date(),
-): Map<string, string> {
+): Map<string, ScheduledSlot> {
   const todayStart = startOfDay(now);
   const upcoming = new Map<string, Date>();
-  const pastThisWeek = new Map<string, Date>();
+  const missed = new Map<string, Date>();
   for (const block of blocks) {
-    const next = nextOccurrence(block, todayStart);
-    if (next) {
-      const current = upcoming.get(block.task_id);
-      if (!current || next < current) upcoming.set(block.task_id, next);
-      continue;
+    let next: Date | null;
+    if (block.recurrence === "none") {
+      // A one-off counts until it ends, so a slot in progress is still on.
+      const start = new Date(block.start_at);
+      if (new Date(block.end_at) > now) {
+        next = start;
+      } else {
+        if (start >= weekStart) {
+          const latest = missed.get(block.task_id);
+          if (!latest || start > latest) missed.set(block.task_id, start);
+        }
+        continue;
+      }
+    } else {
+      next = nextOccurrence(block, todayStart);
     }
-    const start = new Date(block.start_at);
-    if (block.recurrence === "none" && start >= weekStart) {
-      const current = pastThisWeek.get(block.task_id);
-      if (!current || start < current) pastThisWeek.set(block.task_id, start);
-    }
+    if (!next) continue;
+    const current = upcoming.get(block.task_id);
+    if (!current || next < current) upcoming.set(block.task_id, next);
   }
 
   const soon = addDays(todayStart, 7);
-  const labels = new Map<string, string>();
-  for (const taskId of new Set([...upcoming.keys(), ...pastThisWeek.keys()])) {
-    const d = upcoming.get(taskId) ?? pastThisWeek.get(taskId)!;
+  const label = (d: Date) => {
     const day =
       d < soon
         ? WEEKDAYS[d.getDay()]
         : `${MONTHS[d.getMonth()]} ${d.getDate()}`;
     const minutes = String(d.getMinutes()).padStart(2, "0");
-    labels.set(taskId, `${day} ${d.getHours()}:${minutes}`);
+    return `${day} ${d.getHours()}:${minutes}`;
+  };
+  const slots = new Map<string, ScheduledSlot>();
+  for (const [taskId, d] of missed) {
+    slots.set(taskId, { label: label(d), missed: true });
   }
-  return labels;
+  for (const [taskId, d] of upcoming) {
+    slots.set(taskId, { label: label(d), missed: false });
+  }
+  return slots;
 }
 
 /**

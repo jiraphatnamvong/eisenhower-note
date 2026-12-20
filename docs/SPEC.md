@@ -142,7 +142,11 @@ changed" time (`updated_at`).
   Inbox has tasks): one Inbox task at a time, oldest first. Press **1–4** or
   tap a quadrant; **Esc** or ✕ to leave. Ends with "Inbox zero".
 - See each task's **next slot** in its time cell: "Tue 9:00" if it's within
-  the next 6 days, "Oct 6 9:00" if later, or `--:--` if it has none.
+  the next 6 days, "Oct 6 9:00" if later, or `--:--` if it has none. A slot
+  counts until it ends. A one-off slot from this week that has ended while
+  the task is still open shows as a grey **MISSED** plate with the time
+  struck out (never yellow, which means time still to come), until you give
+  the task a new time or the week ends.
 
 ### Can't
 
