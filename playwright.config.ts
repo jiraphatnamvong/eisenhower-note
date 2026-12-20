@@ -1,6 +1,7 @@
 import { loadEnvConfig } from "@next/env";
 import { defineConfig, devices } from "@playwright/test";
 
+import { E2E_BASE_URL, E2E_PORT } from "./e2e/server";
 import { isLocalSupabaseUrl } from "./src/lib/supabase/config";
 
 // The suite signs up test accounts and wipes their data, so it only runs
@@ -22,11 +23,13 @@ if (!isPlaceholder && !isLocalSupabaseUrl(supabaseUrl)) {
 
 export default defineConfig({
   testDir: "./e2e",
+  // Checks the server on E2E_BASE_URL is this app before any test runs.
+  globalSetup: "./e2e/global-setup.ts",
   fullyParallel: true,
   retries: 2,
   reporter: "list",
   use: {
-    baseURL: "http://localhost:3000",
+    baseURL: E2E_BASE_URL,
     trace: "on-first-retry",
   },
   projects: [
@@ -45,9 +48,11 @@ export default defineConfig({
   webServer: {
     // Production build: fast + deterministic (dev-server compiles caused
     // flaky timeouts under parallel load).
-    command: "npm run build && npm run start",
-    url: "http://localhost:3000",
-    // Without CI a running dev server is reused. The guard above only reads
+    // Port: E2E_PORT (e2e/server.ts), 3000 by default.
+    command: `npm run build && npm run start -- -p ${E2E_PORT}`,
+    url: E2E_BASE_URL,
+    // Without CI a running server on the port is reused; the global setup
+    // refuses it if it isn't this app. The Supabase guard above only reads
     // .env.local, so restart that server after changing .env.local.
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,

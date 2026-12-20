@@ -24,9 +24,12 @@ migrations 0001–0004 (see `docs/HISTORY.md`).
 - `npm run db:migrate:prod` is for the owner to run in a terminal (typed
   confirmation); never run it for them. Release steps:
   `docs/RELEASING.md`
-- `CI=1 npx playwright test` — full e2e on a **production build** (needs port
-  3000 free; stop the dev server first). Without `CI=1` it reuses a running
-  dev server, which is fine for a single spec file.
+- `CI=1 npx playwright test` — full e2e on a **production build** (needs its
+  port free; stop the dev server first). Without `CI=1` it reuses a running
+  dev server, which is fine for a single spec file. The port is `E2E_PORT`
+  (default 3000, set in `e2e/server.ts` only): if another project holds 3000,
+  run with `$env:E2E_PORT=3100`. Before any test, `e2e/global-setup.ts`
+  refuses a server on that port that isn't this app.
 
 ## Where things live
 
