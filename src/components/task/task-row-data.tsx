@@ -3,14 +3,16 @@
 import { addDays, startOfWeek } from "date-fns";
 import { createContext, useContext, useMemo } from "react";
 
-import { scheduledLabels } from "@/lib/calendar";
+import { scheduledLabels, type ScheduledSlot } from "@/lib/calendar";
 import { useUpcomingBlocks } from "@/lib/hooks/use-blocks";
+import { useNowMinute } from "@/lib/hooks/use-now-minute";
 import { useCompletions } from "@/lib/hooks/use-completions";
 import { completionSet } from "@/lib/routines";
 
 interface TaskRowData {
-  /** Next slot label per task id ("Tue 9:00", "Oct 6 9:00"). */
-  scheduled: Map<string, string>;
+  /** TIME plate per task id: its next slot ("Tue 9:00", "Oct 6 9:00"), or
+   *  a missed one-off from earlier this week. */
+  scheduled: Map<string, ScheduledSlot>;
   /** `${taskId}:${yyyy-MM-dd}` keys of routine check-offs this week. */
   completions: Set<string>;
 }
@@ -35,12 +37,19 @@ export function TaskRowDataProvider({
     weekStart,
     addDays(weekStart, 7),
   );
+  // Ticks each minute, so a slot turns MISSED the minute it ends. Null
+  // during the server render, where "now" is taken at render time.
+  const nowMinute = useNowMinute()?.getTime() ?? null;
   const value = useMemo(
     () => ({
-      scheduled: scheduledLabels(blocks ?? [], new Date(weekKey)),
+      scheduled: scheduledLabels(
+        blocks ?? [],
+        new Date(weekKey),
+        nowMinute === null ? new Date() : new Date(nowMinute),
+      ),
       completions: completionSet(completions ?? []),
     }),
-    [blocks, completions, weekKey],
+    [blocks, completions, weekKey, nowMinute],
   );
   return (
     <TaskRowDataContext.Provider value={value}>
