@@ -336,7 +336,7 @@ On the Dashboard's **Export & backup** row. Files are named
   (`/matrix`). The app's pages send signed-out visitors to `/login`.
 - **Sign up** (`/signup`, "Create your account") **and sign in** (`/login`)
   **with email + password**; each page links to the other (**Sign up** /
-  **Sign in**). Signing in, signing up or starting the demo opens the
+  **Sign in**), and the logo on these pages leads back to the homepage. Signing in, signing up or starting the demo opens the
   Matrix. Reset a forgotten password by
   email (new password 6+ characters). Whether sign-up needs email
   confirmation is a Supabase setting.

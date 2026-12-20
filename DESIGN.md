@@ -633,7 +633,7 @@ The band's signature: every note, one click away.
 
 The station entrance: the same board, with the brand where a plate would be.
 
-- **Band:** a 48px minimum Enamel Navy strip: the brand mark, then the screen's title as its page heading in band-title caps ("Eisenhower Note" on sign in, "Reset your password", "Choose a new password").
+- **Band:** a 48px minimum Enamel Navy strip: the brand mark as a link to the homepage (a 44px target, "Eisenhower Note homepage", band-white focus ring), then the screen's title as its page heading in band-title caps ("Eisenhower Note" on sign in, "Reset your password", "Choose a new password").
 - **Lede strip:** 13px muted ink on muted/70, one line under the band ("Sign in to your workspace" / "Create your account"), divided by a seam.
 - **Setup notice** (Supabase not configured): a 12px strip on the muted fill under the lede, the same neutral notice as the app shell's. Never yellow.
 - **Form:** 16px padding (20px from `sm`): 14px 600 labels over 44px fields, an optional right-aligned 12px text link beside the label ("Forgot password?"), then a full-width 44px primary button. Errors are 14px 500 Error Red text announced as alerts; a confirmation ("check your email", "password updated") is a neutral muted box with a check icon, never green: green is Q2.
