@@ -92,6 +92,11 @@ export function TaskSheet() {
   const closeTask = useUIStore((s) => s.closeTask);
   const { data: tasks } = useTasks();
   const task = tasks?.find((t) => t.id === selectedTaskId);
+  // Keep showing the last task while the panel slides away, so it never
+  // leaves as an empty frame.
+  const [lastTask, setLastTask] = useState(task);
+  if (task && task !== lastTask) setLastTask(task);
+  const shown = task ?? lastTask;
 
   return (
     <Sheet
@@ -100,8 +105,13 @@ export function TaskSheet() {
         if (!open) closeTask();
       }}
     >
-      <SheetContent className="w-full p-0 sm:max-w-md">
-        {task && <TaskForm key={task.id} task={task} />}
+      {/* Phones: a near-full-height bottom sheet (a long form with a
+          keyboard). From sm: a right-hand panel. */}
+      <SheetContent
+        side="adaptive"
+        className="gap-0 max-sm:h-[calc(100dvh-2.5rem)]"
+      >
+        {shown && <TaskForm key={shown.id} task={shown} />}
       </SheetContent>
     </Sheet>
   );
@@ -184,16 +194,19 @@ function TaskForm({ task }: { task: Task }) {
 
   return (
     <>
-      <SheetHeader className="border-b">
-        <SheetTitle className="flex items-center gap-2">
+      <SheetHeader>
+        <SheetTitle className="flex items-center gap-2.5">
           Edit {isRoutine(task) ? "routine" : "task"}
-          <Badge variant="outline" className="font-normal">
+          <Badge
+            variant="outline"
+            className="border-band-muted/50 text-band-muted font-sans font-normal tracking-normal normal-case"
+          >
             {statusLabel(task)}
           </Badge>
         </SheetTitle>
       </SheetHeader>
 
-      <div className="flex-1 space-y-4 overflow-y-auto p-4 text-sm">
+      <div className="flex-1 space-y-4 overflow-y-auto overscroll-contain p-4 text-sm">
         <div className="space-y-1.5">
           <Label>Status</Label>
           {task.status === "done" ? (
